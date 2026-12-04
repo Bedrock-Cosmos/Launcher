@@ -27,6 +27,7 @@ namespace BedrockCosmos.App.UI
         public string Title { get; set; }
         public string ThumbnailUrl { get; set; }
         public bool IsEnabled { get; set; }
+        public bool IsNew { get; set; }
         public ItemRarity Rarity { get; set; } = ItemRarity.None; // Optional.
         public object Tag { get; set; }
         public override string ToString() => Title ?? Id ?? base.ToString();

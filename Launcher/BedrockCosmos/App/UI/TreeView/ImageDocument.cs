@@ -669,6 +669,50 @@ namespace BedrockCosmos.App.UI
             return CategoryRole.Standard;
         }
 
+        public List<ImageCategory> GetMissingCategories(ImageDocument defaults, bool includeExisting = false)
+        {
+            var have = new HashSet<string>(
+                Categories.SelectMany(c => c.Items).Select(i => i.Id).Where(id => !string.IsNullOrEmpty(id)),
+                StringComparer.OrdinalIgnoreCase);
+
+            var result = new List<ImageCategory>();
+            foreach (var category in defaults.Categories)
+            {
+                var available = category.Items
+                    .Where(i => !string.IsNullOrEmpty(i.Id) && (includeExisting || !have.Contains(i.Id)))
+                    .ToList();
+
+                if (available.Count > 0)
+                    result.Add(new ImageCategory { Name = category.Name, Items = available, IsExpanded = true });
+            }
+            return result;
+        }
+
+        public List<ImageItem> AddItemsFrom(ImageDocument source, IEnumerable<(ImageItem Item, string CategoryName)> placements)
+        {
+            var added = new List<ImageItem>();
+            foreach (var p in placements)
+            {
+                string name = CapeMenuEditor.NormalizeCategoryName(p.CategoryName);
+                ImageCategory target = FindCategoryForMerge(name);
+
+                if (target == null)
+                {
+                    target = new ImageCategory { Name = name };
+                    Categories.Add(target);
+                }
+
+                target.IsExpanded = true;
+                target.Items.Add(p.Item); // Keeps original marketplace ID.
+
+                if (source._itemNodes.TryGetValue(p.Item, out var node))
+                    _itemNodes[p.Item] = (JsonObject)node.DeepClone();
+
+                added.Add(p.Item);
+            }
+            return added;
+        }
+
         private static JsonObject BuildStandardHeaderText(string value)
         {
             var text = ParseObject(StandardHeaderTextJson);

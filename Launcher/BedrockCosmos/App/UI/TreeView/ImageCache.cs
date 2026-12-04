@@ -21,14 +21,17 @@ namespace BedrockCosmos.App.UI
     // Cache loads thumbnails to RAM, with a max of MaxMemoryEntries loaded at one time.
     internal static class ImageCache
     {
-        private const int MaxMemoryEntries = 250; // Max thumbnails in RAM at once.
+        private const int MaxMemoryEntries = 300; // Max thumbnails in RAM at once.
 
         private const int DecodeSize = 64; // Cache size, e.g. 64x64 pixels.
+        private const int PreviewSize = 128;
 
         private static readonly Dictionary<string, Image> Memory = new Dictionary<string, Image>();
         private static readonly LinkedList<string> RecencyOrder = new LinkedList<string>();
         private static readonly Dictionary<string, LinkedListNode<string>> RecencyNodes = new Dictionary<string, LinkedListNode<string>>();
         private static readonly HashSet<string> InFlight = new HashSet<string>();
+        private static readonly Dictionary<string, DateTime> FailedUntil = new Dictionary<string, DateTime>();
+        private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(60);
         private static readonly object Lock = new object();
 
         // Raised on a background thread once a thumbnail finishes loading.
@@ -63,17 +66,37 @@ namespace BedrockCosmos.App.UI
                 if (Memory.ContainsKey(id) || InFlight.Contains(id))
                     return;
 
+                if (FailedUntil.TryGetValue(id, out var until) && DateTime.UtcNow < until)
+                    return;
+
                 InFlight.Add(id);
             }
 
             ThreadPool.QueueUserWorkItem(_ => LoadWorker(id, url));
         }
 
+        public static void RequestPreview(string id, string url, Action<string, Bitmap> onLoaded)
+        {
+            if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(url) || onLoaded == null)
+                return;
+
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                Bitmap preview;
+
+                try { preview = DownloadAndDownscale(url, PreviewSize); }
+                catch { return; } // Keep showing placeholder.
+
+                try { onLoaded(id, preview); }
+                catch { preview.Dispose(); }
+            });
+        }
+
         private static void LoadWorker(string id, string url)
         {
             try
             {
-                Bitmap thumbnail;
+                Bitmap thumbnail = DownloadAndDownscale(url, DecodeSize);
 
                 using (var client = new WebClient())
                 {
@@ -90,18 +113,36 @@ namespace BedrockCosmos.App.UI
                 {
                     StoreInMemory(id, thumbnail);
                     InFlight.Remove(id);
+                    FailedUntil.Remove(id);
                 }
             }
             catch
             {
-                // Called if URL or connection is bad, can be re-requested.
+                // URL or connection is bad: back off before this id can be re-requested.
                 lock (Lock)
                 {
                     InFlight.Remove(id);
+                    FailedUntil[id] = DateTime.UtcNow + RetryDelay;
                 }
+
+                return;
             }
 
             RaiseImageLoaded(id);
+        }
+
+        private static Bitmap DownloadAndDownscale(string url, int size)
+        {
+            using (var client = new WebClient())
+            {
+                byte[] bytes = client.DownloadData(url);
+
+                using (var memoryStream = new MemoryStream(bytes))
+                using (var fullSize = Image.FromStream(memoryStream))
+                {
+                    return DownscaleTo(fullSize, size);
+                }
+            }
         }
 
         // Notifies every subscriber individually, isolating each one in its own try/catch.

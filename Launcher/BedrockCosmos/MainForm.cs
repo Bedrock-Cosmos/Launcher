@@ -10,11 +10,9 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Xml.Linq;
 
 // =============================================================================
 // Bedrock Cosmos - Copyright (c) 2026
@@ -271,20 +269,20 @@ namespace BedrockCosmos
                 ShowNodeCountButton.PressedBackColor = Color.FromArgb(0, 188, 71);
             }
 
+            // Menu Editor - Show Warning Dialogs
+            if (SettingsManager.EditorWarningDialogs)
+            {
+                ShowWarningDialogsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
+                ShowWarningDialogsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
+                ShowWarningDialogsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
+            }
+
             // Menu Editor - Show Node IDs
             if (SettingsManager.EditorNodeIds)
             {
                 ShowNodeIdsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
                 ShowNodeIdsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
                 ShowNodeIdsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
-
-            // Menu Editor - Show Confirmation Dialogs
-            if (SettingsManager.EditorConfirmationDialogs)
-            {
-                ShowConfirmationDialogsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                ShowConfirmationDialogsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                ShowConfirmationDialogsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
             }
 
             // Logging
@@ -816,8 +814,13 @@ namespace BedrockCosmos
             PasteNodeButton.Enabled = CapeTreeView.CanPaste;
             RenameNodeButton.Enabled = CapeTreeView.CanRename;
             RemoveNodeButton.Enabled = CapeTreeView.CanDelete;
+            EnableMenuItemToggle.Checked = false;
+            UpdateSelectedNodeUI();
+        }
 
-            if (!(currentNodes > 1))
+        private void UpdateSelectedNodeUI()
+        {
+            if (CapeTreeView.SelectedNodes.Count <= 1)
             {
                 var node = CapeTreeView.SelectedNodes.FirstOrDefault();
 
@@ -825,21 +828,23 @@ namespace BedrockCosmos
                 {
                     case ImageItem item:
                         NodeStatus.Text = $"{item.Title}";
-                        if (SettingsManager.EditorNodeIds) { NodeStatus.Text = NodeStatus.Text + $"\n{item.Id}"; }
+                        NodeUuidLabel.Text = item.Id;
+                        if (SettingsManager.EditorNodeIds) { NodeUuidLabel.Visible = true; }
                         NodeRarityComboBox.Text = item.Rarity.ToString();
                         break;
 
                     case ImageCategory category:
                         NodeStatus.Text = category.Name;
+                        NodeUuidLabel.Visible = false;
                         NodeRarityComboBox.Text = "-";
                         break;
 
                     default:
-                        NodeStatus.Text = string.Empty; // Nothing selected
+                        NodeStatus.Text = string.Empty; // Nothing selected.
+                        NodeUuidLabel.Visible = false;
                         NodeRarityComboBox.Text = "-";
                         break;
                 }
-
                 UpdateNodePreview();
                 MultipleNodesIcon.Visible = false;
             }
@@ -848,25 +853,67 @@ namespace BedrockCosmos
                 NodeStatus.Text = $"{CapeTreeView.GetSelectedNodeCount()} nodes selected.";
                 NodeRarityComboBox.Text = "-";
                 MultipleNodesIcon.Visible = true;
+                NodeUuidLabel.Visible = false;
             }
-
-            EnableMenuItemToggle.Checked = false;
         }
+
+        private string _previewRequestId;
 
         private void UpdateNodePreview()
         {
             var item = CapeTreeView.SelectedItems.FirstOrDefault();
 
-            Image copy = null;
-            if (item != null)
+            if (item == null)
             {
-                copy = ImageCache.TryGetCopy(item.Id);
-                if (copy == null)
-                    ImageCache.RequestLoad(item.Id, item.ThumbnailUrl); // Not in memory yet, ImageLoaded will call back.
+                _previewRequestId = null;
+                SetPreviewImage(null);
+                return;
             }
 
+            if (item.Id == _previewRequestId)
+                return;
+
+            _previewRequestId = item.Id;
+
+            SetPreviewImage(ImageCache.TryGetCopy(item.Id)); // 64x thumbnail is used first if cached.
+            ImageCache.RequestPreview(item.Id, item.ThumbnailUrl, OnPreviewLoaded);
+        }
+
+        // Background thread.
+        private void OnPreviewLoaded(string id, Bitmap bitmap)
+        {
+            if (IsDisposed || !IsHandleCreated)
+            {
+                bitmap.Dispose();
+                return;
+            }
+
+            try
+            {
+                BeginInvoke((Action)(() => ApplyPreview(id, bitmap)));
+            }
+            catch (InvalidOperationException)
+            {
+                bitmap.Dispose();
+            }
+        }
+
+        // UI thread.
+        private void ApplyPreview(string id, Bitmap bitmap)
+        {
+            if (IsDisposed || id != _previewRequestId)
+            {
+                bitmap.Dispose();
+                return;
+            }
+
+            SetPreviewImage(bitmap);
+        }
+
+        private void SetPreviewImage(Image image)
+        {
             var old = ActiveNodePreview.ButtonImage;
-            ActiveNodePreview.ButtonImage = copy;
+            ActiveNodePreview.ButtonImage = image;
             old?.Dispose();
         }
 
@@ -891,6 +938,24 @@ namespace BedrockCosmos
             ShowNodeCountButton.PressedBackColor = color;
         }
 
+        private void ShowWarningDialogsButton_Click(object sender, EventArgs e)
+        {
+            if (ShowWarningDialogsButton.NormalBackColor != Color.FromArgb(75, 75, 75))
+            {
+                SettingsManager.EditorWarningDialogs = false;
+                ShowWarningDialogsButton.NormalBackColor = Color.FromArgb(75, 75, 75);
+                ShowWarningDialogsButton.HoverBackColor = Color.FromArgb(75, 75, 75);
+                ShowWarningDialogsButton.PressedBackColor = Color.FromArgb(75, 75, 75);
+            }
+            else
+            {
+                SettingsManager.EditorWarningDialogs = true;
+                ShowWarningDialogsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
+                ShowWarningDialogsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
+                ShowWarningDialogsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
+            }
+        }
+
         private void ShowNodeIdsButton_Click(object sender, EventArgs e)
         {
             if (ShowNodeIdsButton.NormalBackColor != Color.FromArgb(75, 75, 75))
@@ -899,6 +964,7 @@ namespace BedrockCosmos
                 ShowNodeIdsButton.NormalBackColor = Color.FromArgb(75, 75, 75);
                 ShowNodeIdsButton.HoverBackColor = Color.FromArgb(75, 75, 75);
                 ShowNodeIdsButton.PressedBackColor = Color.FromArgb(75, 75, 75);
+                NodeUuidLabel.Visible = false;
             }
             else
             {
@@ -906,24 +972,7 @@ namespace BedrockCosmos
                 ShowNodeIdsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
                 ShowNodeIdsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
                 ShowNodeIdsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
-        }
-
-        private void ShowConfirmationDialogsButton_Click(object sender, EventArgs e)
-        {
-            if (ShowConfirmationDialogsButton.NormalBackColor != Color.FromArgb(75, 75, 75))
-            {
-                SettingsManager.EditorConfirmationDialogs = false;
-                ShowConfirmationDialogsButton.NormalBackColor = Color.FromArgb(75, 75, 75);
-                ShowConfirmationDialogsButton.HoverBackColor = Color.FromArgb(75, 75, 75);
-                ShowConfirmationDialogsButton.PressedBackColor = Color.FromArgb(75, 75, 75);
-            }
-            else
-            {
-                SettingsManager.EditorConfirmationDialogs = true;
-                ShowConfirmationDialogsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                ShowConfirmationDialogsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                ShowConfirmationDialogsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
+                UpdateSelectedNodeUI();
             }
         }
 
@@ -954,7 +1003,31 @@ namespace BedrockCosmos
 
         private void AddNodeButton_Click(object sender, EventArgs e)
         {
-            CapeTreeView.AddItem("New Cape", thumbnailUrl: null);
+            if (capesDocument == null)
+                return;
+
+            string json = File.ReadAllText(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"));
+            ImageDocument defaults = ImageDocument.LoadFromMarketplaceJson(json);
+            CapeMenuEditor.ApplyHeaderTitleOverrides(defaults.Categories);
+
+            bool allowDuplicates = !CapeTreeView.GenerateNewIdOnCopy && CapeTreeView.AllowCopying;
+            var available = capesDocument.GetMissingCategories(defaults, includeExisting: allowDuplicates);
+            if (available.Count == 0)
+            {
+                NodeStatus.Text = "Your menu already has every default item.";
+                return;
+            }
+
+            using (var dialog = new AddItemsDialog(available, capesDocument.Categories))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                var added = capesDocument.AddItemsFrom(defaults, dialog.Placements);
+                CapeTreeView.LoadData(capesDocument.Categories);
+                CapeTreeView.SelectNodes(added.Cast<object>());
+                NodeStatus.Text = $"{added.Count} node{(added.Count == 1 ? "" : "s")} added!";
+            }
         }
 
         private void RemoveNodeButton_Click(object sender, EventArgs e)
@@ -964,7 +1037,7 @@ namespace BedrockCosmos
 
         private void CapeTreeView_BeforeDelete(object sender, NodesCancelEventArgs e)
         {
-            if (!SettingsManager.EditorConfirmationDialogs)
+            if (!SettingsManager.EditorWarningDialogs)
                 return;
 
             int count = CapeTreeView.GetSelectedNodeCount();
@@ -986,7 +1059,7 @@ namespace BedrockCosmos
 
         private void ResetNodesButton_Click(object sender, EventArgs e)
         {
-            if (SettingsManager.EditorConfirmationDialogs)
+            if (SettingsManager.EditorWarningDialogs)
             {
                 DialogResult result = StyledMessageBox.Show(
                 this,
@@ -1014,26 +1087,7 @@ namespace BedrockCosmos
 
         private void CapeTreeView_AfterRename(object sender, RenameEventArgs e)
         {
-            if (CapeTreeView.SelectedNodes.Count == 1)
-            {
-                var node = CapeTreeView.SelectedNodes.FirstOrDefault();
-
-                switch (node)
-                {
-                    case ImageItem item:
-                        NodeStatus.Text = $"{item.Title}";
-                        if (SettingsManager.EditorNodeIds) { NodeStatus.Text = NodeStatus.Text + $"\n{item.Id}"; }
-                        break;
-
-                    case ImageCategory category:
-                        NodeStatus.Text = category.Name;
-                        break;
-
-                    default:
-                        NodeStatus.Text = string.Empty; // Nothing selected
-                        break;
-                }
-            }
+            UpdateSelectedNodeUI();
         }
 
         private void CopyNodeButton_Click(object sender, EventArgs e)
@@ -1114,8 +1168,8 @@ namespace BedrockCosmos
                 Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
                 InitialDirectory = userProfile,
                 Title = "Select a JSON file",
-                CheckFileExists = true,
-                AutoUpgradeEnabled = false // Force legacy file dialogue, fixes (Windows?) memory being left behind.
+                CheckFileExists = true
+                //AutoUpgradeEnabled = false // Force legacy file dialogue.
             })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
@@ -1150,7 +1204,7 @@ namespace BedrockCosmos
                 CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
                 CapeTreeView.LoadData(capesDocument.Categories);
 
-                if (SettingsManager.EditorConfirmationDialogs && result.HadDuplicates)
+                if (SettingsManager.EditorWarningDialogs && result.HadDuplicates)
                 {
                     DialogResult resultNote = StyledMessageBox.Show(
                     this,

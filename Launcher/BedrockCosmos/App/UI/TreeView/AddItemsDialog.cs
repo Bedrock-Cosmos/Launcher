@@ -1,0 +1,302 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace BedrockCosmos.App.UI
+{
+    public sealed class AddItemsDialog : Form
+    {
+        private enum DestinationKind { Original, Existing, New }
+
+        private sealed class DestinationOption
+        {
+            public DestinationKind Kind;
+            public string Text;
+            public override string ToString() => Text;
+        }
+
+        private static readonly Color BackgroundColor = Color.FromArgb(20, 20, 20);
+        private static readonly Color FieldColor = Color.FromArgb(30, 30, 30);
+        private static readonly Color TextColor = Color.FromArgb(153, 153, 153);
+
+        private readonly ImageTreeView _picker;
+        private readonly DarkComboBox _destination;
+        private readonly TextBox _newCategoryBox;
+        private readonly Label _summary;
+        private readonly Button _addButton;
+        private readonly Button _cancelButton;
+
+        // Item to name of its category.
+        private readonly Dictionary<ImageItem, string> _originalCategory = new Dictionary<ImageItem, string>();
+
+        // Filled when the user clicks Add.
+        public List<(ImageItem Item, string CategoryName)> Placements { get; private set; } =
+            new List<(ImageItem Item, string CategoryName)>();
+
+        // missingCategories: categories from the default JSON containing ONLY items the user doesn't have.
+        // userCategories: the user's current categories (including custom ones) for the destination dropdown.
+        public AddItemsDialog(IEnumerable<ImageCategory> missingCategories, IEnumerable<ImageCategory> userCategories)
+        {
+            var missing = missingCategories.ToList();
+            foreach (var category in missing)
+                foreach (var item in category.Items)
+                    _originalCategory[item] = category.Name;
+
+            Text = "Add Nodes";
+            StartPosition = FormStartPosition.CenterParent;
+            ShowInTaskbar = false;
+            MinimizeBox = false;
+            MaximizeBox = false;
+            MinimumSize = new Size(560, 480);
+            Size = new Size(640, 600);
+            BackColor = BackgroundColor;
+            ForeColor = TextColor;
+            Font = new Font("Segoe UI", 9f);
+
+            _picker = new ImageTreeView
+            {
+                Dock = DockStyle.Fill,
+                MultiSelectOnClick = true,
+                SearchMode = ImageTreeView.SearchBarMode.Active,
+                ShowItemCountInHeader = true,
+                AllowDragging = false,
+                AllowCopying = false,
+                AllowCutting = false,
+                AllowPasting = false,
+                AllowDeleting = false,
+                AllowRenaming = false,
+                ShowContextMenu = false
+            };
+            _picker.LoadData(missing);
+            _picker.SelectionChanged += (s, e) => UpdateState();
+
+            var footer = new Panel { Dock = DockStyle.Bottom, Height = 112 };
+
+            var destinationLabel = new Label
+            {
+                Text = "Add to",
+                AutoSize = true,
+                Location = new Point(12, 17)
+            };
+
+            _destination = new DarkComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = FieldColor,
+                ForeColor = Color.White,
+                Location = new Point(70, 13),
+                Width = footer.Width - 70 - 12,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            };
+
+            _destination.Items.Add(new DestinationOption { Kind = DestinationKind.Original, Text = "(Original Category)" });
+            _destination.Items.Add(new DestinationOption { Kind = DestinationKind.New, Text = "(New Category)" });
+            foreach (var category in userCategories)
+                _destination.Items.Add(new DestinationOption { Kind = DestinationKind.Existing, Text = category.Name });
+            _destination.SelectedIndex = 0;
+            _destination.SelectedIndexChanged += (s, e) =>
+            {
+                UpdateState();
+                if (SelectedOption.Kind == DestinationKind.New)
+                    _newCategoryBox.Focus();
+            };
+
+            _newCategoryBox = new TextBox
+            {
+                BorderStyle = BorderStyle.FixedSingle,
+                BackColor = FieldColor,
+                ForeColor = TextColor,
+                Location = new Point(70, 43),
+                Width = footer.Width - 70 - 12,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Visible = false
+            };
+            _newCategoryBox.TextChanged += (s, e) => UpdateState();
+
+            _summary = new Label
+            {
+                AutoSize = true,
+                Location = new Point(12, 82),
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
+            };
+
+            _cancelButton = new Button
+            {
+                Text = "Cancel",
+                DialogResult = DialogResult.Cancel,
+                FlatStyle = FlatStyle.Flat,
+                Size = new Size(80, 28),
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Right
+            };
+            _cancelButton.Location = new Point(footer.Width - 12 - _cancelButton.Width, 76);
+
+            _addButton = new Button
+            {
+                Text = "Add selected",
+                FlatStyle = FlatStyle.Flat,
+                Size = new Size(110, 28),
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Right
+            };
+            _addButton.Location = new Point(_cancelButton.Left - 8 - _addButton.Width, 76);
+            _addButton.Click += AddButton_Click;
+
+            footer.Controls.AddRange(new Control[] { destinationLabel, _destination, _newCategoryBox, _summary, _addButton, _cancelButton });
+
+            Controls.Add(_picker);
+            Controls.Add(footer);
+
+            AcceptButton = _addButton;
+            CancelButton = _cancelButton;
+
+            UpdateState();
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            if (Owner != null)
+                Icon = Owner.Icon;
+
+            base.OnLoad(e);
+        }
+
+        private DestinationOption SelectedOption => (DestinationOption)_destination.SelectedItem;
+
+        private List<ImageItem> GetPickedItems()
+        {
+            return _picker.SelectedItems
+                .Concat(_picker.SelectedCategories.SelectMany(c => c.Items))
+                .Distinct()
+                .ToList();
+        }
+
+        private void UpdateState()
+        {
+            int count = GetPickedItems().Count;
+
+            _newCategoryBox.Visible = SelectedOption.Kind == DestinationKind.New;
+            _summary.ForeColor = TextColor;
+            _summary.Text = count == 0
+                ? "Select nodes to add"
+                : $"{count} node{(count == 1 ? "" : "s")} selected";
+            _addButton.Visible = count > 0;
+        }
+
+        private void AddButton_Click(object sender, EventArgs e)
+        {
+            var picked = GetPickedItems();
+            if (picked.Count == 0)
+                return;
+
+            var option = SelectedOption;
+            string newName = _newCategoryBox.Text.Trim();
+
+            if (option.Kind == DestinationKind.New && newName.Length == 0)
+            {
+                _summary.ForeColor = Color.IndianRed;
+                _summary.Text = "Enter a name for the new category.";
+                _newCategoryBox.Focus();
+                return;
+            }
+
+            Placements = picked
+                .Select(item => (item, ResolveCategoryName(item, option, newName)))
+                .ToList();
+
+            DialogResult = DialogResult.OK;
+        }
+
+        private string ResolveCategoryName(ImageItem item, DestinationOption option, string newName)
+        {
+            switch (option.Kind)
+            {
+                case DestinationKind.Existing: return option.Text;
+                case DestinationKind.New: return newName;
+                default: return _originalCategory[item];
+            }
+        }
+    }
+
+    internal sealed class DarkComboBox : ComboBox
+    {
+        public Color FieldColor { get; set; } = Color.FromArgb(30, 30, 30);
+        public Color HoverItemColor { get; set; } = Color.FromArgb(45, 45, 45);
+        public Color TextColor { get; set; } = Color.FromArgb(153, 153, 153);
+        public Color BorderColor { get; set; } = Color.FromArgb(75, 75, 75);
+        public Color HoverBorderColor { get; set; } = Color.FromArgb(105, 105, 105);
+        public Color FocusBorderColor { get; set; } = Color.FromArgb(0, 188, 71);
+
+        private bool _hot;
+
+        public DarkComboBox()
+        {
+            SetStyle(ControlStyles.UserPaint |
+                     ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer |
+                     ControlStyles.ResizeRedraw, true);
+
+            DropDownStyle = ComboBoxStyle.DropDownList;
+            DrawMode = DrawMode.OwnerDrawFixed;
+            ItemHeight = 20;
+            BackColor = FieldColor;
+            ForeColor = TextColor;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            int buttonWidth = SystemInformation.HorizontalScrollBarArrowWidth + 2;
+            Color border = Focused ? FocusBorderColor : (_hot ? HoverBorderColor : BorderColor);
+
+            using (var fill = new SolidBrush(FieldColor))
+                g.FillRectangle(fill, 0, 0, Width, Height);
+
+            // Selected text.
+            if (SelectedIndex >= 0)
+            {
+                var textBounds = new Rectangle(4, 0, Math.Max(0, Width - buttonWidth - 8), Height);
+                TextRenderer.DrawText(g, GetItemText(SelectedItem), Font, textBounds, TextColor,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            }
+
+            // Arrow.
+            int cx = Width - buttonWidth / 2 - 1;
+            int cy = Height / 2;
+            using (var arrow = new SolidBrush(TextColor))
+                g.FillPolygon(arrow, new[]
+                {
+                    new Point(cx - 4, cy - 2),
+                    new Point(cx + 4, cy - 2),
+                    new Point(cx, cy + 2)
+                });
+
+            using (var borderPen = new Pen(border))
+                g.DrawRectangle(borderPen, 0, 0, Width - 1, Height - 1);
+        }
+
+        // Paints the rows of the open list.
+        protected override void OnDrawItem(DrawItemEventArgs e)
+        {
+            if (e.Index < 0)
+                return;
+
+            bool hot = (e.State & DrawItemState.Selected) != 0;
+
+            using (var back = new SolidBrush(hot ? HoverItemColor : FieldColor))
+                e.Graphics.FillRectangle(back, e.Bounds);
+
+            var textBounds = new Rectangle(e.Bounds.X + 4, e.Bounds.Y, e.Bounds.Width - 4, e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, GetItemText(Items[e.Index]), Font, textBounds, TextColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        }
+
+        protected override void OnSelectedIndexChanged(EventArgs e) { base.OnSelectedIndexChanged(e); Invalidate(); }
+        protected override void OnDropDownClosed(EventArgs e) { base.OnDropDownClosed(e); Invalidate(); }
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); _hot = true; Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hot = false; Invalidate(); }
+        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+    }
+}

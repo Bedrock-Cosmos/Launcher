@@ -214,6 +214,9 @@
     <Compile Include="App\UI\TransparentTabControl.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="App\UI\TreeView\AddItemsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="App\UI\TreeView\ImageCategory.cs" />
     <Compile Include="App\UI\TreeView\ImageDocument.cs" />
     <Compile Include="App\UI\TreeView\ImageTreeView.cs">

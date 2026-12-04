@@ -75,7 +75,8 @@
             this.LanguageDescriptionLabel = new System.Windows.Forms.Label();
             this.LanguageComboBox = new BedrockCosmos.App.UI.GradientComboBox();
             this.MenuEditorPage = new System.Windows.Forms.TabPage();
-            this.ShowConfirmationDialogsButton = new BedrockCosmos.App.UI.RoundButton();
+            this.NodeUuidLabel = new System.Windows.Forms.Label();
+            this.ShowWarningDialogsButton = new BedrockCosmos.App.UI.RoundButton();
             this.MultipleNodesIcon = new System.Windows.Forms.PictureBox();
             this.ActiveNodePreview = new BedrockCosmos.App.UI.RoundButton();
             this.ShowNodeIdsButton = new BedrockCosmos.App.UI.RoundButton();
@@ -835,7 +836,8 @@
             // MenuEditorPage
             // 
             this.MenuEditorPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.MenuEditorPage.Controls.Add(this.ShowConfirmationDialogsButton);
+            this.MenuEditorPage.Controls.Add(this.NodeUuidLabel);
+            this.MenuEditorPage.Controls.Add(this.ShowWarningDialogsButton);
             this.MenuEditorPage.Controls.Add(this.MultipleNodesIcon);
             this.MenuEditorPage.Controls.Add(this.ActiveNodePreview);
             this.MenuEditorPage.Controls.Add(this.ShowNodeIdsButton);
@@ -869,40 +871,53 @@
             this.MenuEditorPage.TabIndex = 6;
             this.MenuEditorPage.Text = "Menu Editor";
             // 
-            // ShowConfirmationDialogsButton
+            // NodeUuidLabel
             // 
-            this.ShowConfirmationDialogsButton.BackColor = System.Drawing.Color.Transparent;
-            this.ShowConfirmationDialogsButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("ShowConfirmationDialogsButton.ButtonImage")));
-            this.ShowConfirmationDialogsButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.ShowConfirmationDialogsButton.ButtonImageSize = new System.Drawing.Size(24, 24);
-            this.ShowConfirmationDialogsButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.ShowConfirmationDialogsButton.DialogResult = System.Windows.Forms.DialogResult.None;
-            this.ShowConfirmationDialogsButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.ShowConfirmationDialogsButton.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.ShowConfirmationDialogsButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.ShowConfirmationDialogsButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
-            this.ShowConfirmationDialogsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
-            this.ShowConfirmationDialogsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.ShowConfirmationDialogsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ShowConfirmationDialogsButton.Location = new System.Drawing.Point(15, 142);
-            this.ShowConfirmationDialogsButton.MinimumSize = new System.Drawing.Size(30, 30);
-            this.ShowConfirmationDialogsButton.Name = "ShowConfirmationDialogsButton";
-            this.ShowConfirmationDialogsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
-            this.ShowConfirmationDialogsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-            this.ShowConfirmationDialogsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
-            this.ShowConfirmationDialogsButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.ShowConfirmationDialogsButton.Radius = 5;
-            this.ShowConfirmationDialogsButton.Size = new System.Drawing.Size(32, 32);
-            this.ShowConfirmationDialogsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            this.ShowConfirmationDialogsButton.TabIndex = 40;
-            this.ShowConfirmationDialogsButton.TooltipText = "Show Confirmation Dialogs";
-            this.ShowConfirmationDialogsButton.Click += new System.EventHandler(this.ShowConfirmationDialogsButton_Click);
+            this.NodeUuidLabel.BackColor = System.Drawing.Color.Transparent;
+            this.NodeUuidLabel.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.NodeUuidLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeUuidLabel.Location = new System.Drawing.Point(539, 328);
+            this.NodeUuidLabel.Name = "NodeUuidLabel";
+            this.NodeUuidLabel.Size = new System.Drawing.Size(251, 13);
+            this.NodeUuidLabel.TabIndex = 41;
+            this.NodeUuidLabel.Text = "00000000-0000-4000-0000-000000000000";
+            this.NodeUuidLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.NodeUuidLabel.Visible = false;
+            // 
+            // ShowWarningDialogsButton
+            // 
+            this.ShowWarningDialogsButton.BackColor = System.Drawing.Color.Transparent;
+            this.ShowWarningDialogsButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("ShowWarningDialogsButton.ButtonImage")));
+            this.ShowWarningDialogsButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.ShowWarningDialogsButton.ButtonImageSize = new System.Drawing.Size(24, 24);
+            this.ShowWarningDialogsButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ShowWarningDialogsButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.ShowWarningDialogsButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.ShowWarningDialogsButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.ShowWarningDialogsButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowWarningDialogsButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowWarningDialogsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowWarningDialogsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowWarningDialogsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.ShowWarningDialogsButton.Location = new System.Drawing.Point(15, 111);
+            this.ShowWarningDialogsButton.MinimumSize = new System.Drawing.Size(30, 30);
+            this.ShowWarningDialogsButton.Name = "ShowWarningDialogsButton";
+            this.ShowWarningDialogsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowWarningDialogsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.ShowWarningDialogsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowWarningDialogsButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowWarningDialogsButton.Radius = 5;
+            this.ShowWarningDialogsButton.Size = new System.Drawing.Size(32, 32);
+            this.ShowWarningDialogsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.ShowWarningDialogsButton.TabIndex = 40;
+            this.ShowWarningDialogsButton.TooltipText = "Show Warning Dialogs";
+            this.ShowWarningDialogsButton.Click += new System.EventHandler(this.ShowWarningDialogsButton_Click);
             // 
             // MultipleNodesIcon
             // 
             this.MultipleNodesIcon.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("MultipleNodesIcon.BackgroundImage")));
             this.MultipleNodesIcon.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.MultipleNodesIcon.Location = new System.Drawing.Point(731, 188);
+            this.MultipleNodesIcon.Location = new System.Drawing.Point(731, 225);
             this.MultipleNodesIcon.Name = "MultipleNodesIcon";
             this.MultipleNodesIcon.Size = new System.Drawing.Size(32, 32);
             this.MultipleNodesIcon.TabIndex = 4;
@@ -925,7 +940,7 @@
             this.ActiveNodePreview.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ActiveNodePreview.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ActiveNodePreview.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ActiveNodePreview.Location = new System.Drawing.Point(600, 93);
+            this.ActiveNodePreview.Location = new System.Drawing.Point(600, 130);
             this.ActiveNodePreview.MinimumSize = new System.Drawing.Size(10, 10);
             this.ActiveNodePreview.Name = "ActiveNodePreview";
             this.ActiveNodePreview.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -952,7 +967,7 @@
             this.ShowNodeIdsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ShowNodeIdsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ShowNodeIdsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ShowNodeIdsButton.Location = new System.Drawing.Point(15, 111);
+            this.ShowNodeIdsButton.Location = new System.Drawing.Point(15, 142);
             this.ShowNodeIdsButton.MinimumSize = new System.Drawing.Size(30, 30);
             this.ShowNodeIdsButton.Name = "ShowNodeIdsButton";
             this.ShowNodeIdsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1321,7 +1336,7 @@
             this.CapeTreeView.DropIndicatorColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.CapeTreeView.EnabledHighlightColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.CapeTreeView.EpicRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(163)))), ((int)(((byte)(73)))), ((int)(((byte)(214)))));
-            this.CapeTreeView.GenerateNewIdOnCopy = false;
+            this.CapeTreeView.GenerateNewIdOnCopy = true;
             this.CapeTreeView.HeaderHeight = 30;
             this.CapeTreeView.HeaderTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.CapeTreeView.HideDisabledContextMenuItems = false;
@@ -1341,8 +1356,7 @@
             this.CapeTreeView.SearchBarBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.CapeTreeView.SearchBarIconColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.CapeTreeView.SearchBarTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CapeTreeView.SearchDebounceMilliseconds = 250;
-            this.CapeTreeView.SearchMode = BedrockCosmos.App.UI.ImageTreeView.SearchBarMode.Active;
+            this.CapeTreeView.SearchDebounceMilliseconds = 175;
             this.CapeTreeView.SelectedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.CapeTreeView.SelectedHeaderTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
             this.CapeTreeView.ShowItemCountInHeader = true;
@@ -2092,7 +2106,7 @@
         private App.UI.RoundButton ActiveNodePreview;
         private App.UI.ImageTreeView CapeTreeView;
         private System.Windows.Forms.PictureBox MultipleNodesIcon;
-        private App.UI.RoundButton ShowConfirmationDialogsButton;
+        private App.UI.RoundButton ShowWarningDialogsButton;
         private App.UI.RoundButton CapeMenuEditorButton;
         private App.UI.RoundButton SkinPackMenuEditorButton;
         private App.UI.CustomScrollBarPanel SettingsPanel;
@@ -2100,6 +2114,7 @@
         private System.Windows.Forms.Label CapeMenuEditorTitleLabel;
         private System.Windows.Forms.Label SkinPackMenuEditorDescriptionLabel;
         private System.Windows.Forms.Label CapeMenuEditorDescriptionLabel;
+        private System.Windows.Forms.Label NodeUuidLabel;
     }
 }
 

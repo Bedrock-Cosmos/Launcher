@@ -229,6 +229,7 @@ namespace BedrockCosmos.App.UI
         [Category("Behavior"), DefaultValue(true)] public bool AllowDeleting { get; set; } = true;
         [Category("Behavior"), DefaultValue(true)] public bool AllowDragging { get; set; } = true;
         [Category("Behavior"), DefaultValue(true)] public bool AllowRenaming { get; set; } = true;
+        [Category("Behavior"), DefaultValue(true)] public bool ShowContextMenu { get; set; } = true;
 
         public bool CanCopy => AllowCopying && _selectionOrder.Count > 0;
         public bool CanCut => AllowCutting && _selectionOrder.Count > 0;
@@ -356,6 +357,14 @@ namespace BedrockCosmos.App.UI
 
                 _renameTextBox?.Dispose();
                 _renameFont?.Dispose();
+
+                // Cached paint objects.
+                _headerFont?.Dispose();
+                _itemFont?.Dispose();
+                _noResultsFont?.Dispose();
+                _headerFormat?.Dispose();
+                _itemLabelFormat?.Dispose();
+                _noResultsFormat?.Dispose();
             }
 
             base.Dispose(disposing);
@@ -446,7 +455,7 @@ namespace BedrockCosmos.App.UI
 
         // Debounce for searching for fast typing
         private readonly Timer _searchDebounceTimer = new Timer();
-        private int _searchDebounceMs = 250;
+        private int _searchDebounceMs = 175;
 
         private sealed class FilterResult
         {
@@ -762,14 +771,52 @@ namespace BedrockCosmos.App.UI
             }
         }
 
+        // Fonts and StringFormats used by OnPaint. Created once on first use and reused.
+        private Font _headerFont;
+        private Font _itemFont;
+        private Font _noResultsFont;
+        private StringFormat _headerFormat;
+        private StringFormat _itemLabelFormat;
+        private StringFormat _noResultsFormat;
+
+        private Font HeaderFont =>
+            _headerFont ?? (_headerFont = new Font("Segoe UI", 10f, FontStyle.Bold));
+
+        private Font ItemFont =>
+            _itemFont ?? (_itemFont = new Font("Segoe UI", 7.5f));
+
+        private Font NoResultsFont =>
+            _noResultsFont ?? (_noResultsFont = new Font("Segoe UI", 9f));
+
+        private StringFormat HeaderFormat =>
+            _headerFormat ?? (_headerFormat = new StringFormat
+            {
+                LineAlignment = StringAlignment.Center,
+                Trimming = StringTrimming.EllipsisCharacter,
+                FormatFlags = StringFormatFlags.NoWrap
+            });
+
+        private StringFormat ItemLabelFormat =>
+            _itemLabelFormat ?? (_itemLabelFormat = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                Trimming = StringTrimming.EllipsisCharacter,
+                FormatFlags = StringFormatFlags.NoWrap
+            });
+
+        private StringFormat NoResultsFormat =>
+            _noResultsFormat ?? (_noResultsFormat = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Near
+            });
+
         private void DrawNoResults(Graphics g)
         {
-            using (var font = new Font("Segoe UI", 9f))
             using (var brush = new SolidBrush(SearchBarTextColor))
-            using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near })
             {
                 var rect = new RectangleF(0, 16, ClientSize.Width - ScrollBarWidth, 24);
-                g.DrawString("No results", font, brush, rect, format);
+                g.DrawString("No results", NoResultsFont, brush, rect, NoResultsFormat);
             }
         }
 
@@ -1230,18 +1277,11 @@ namespace BedrockCosmos.App.UI
             string label = _showItemCountInHeader
                 ? $"{category.Name} ({category.Items.Count})"
                 : category.Name;
-            using (var font = new Font("Segoe UI", 10f, FontStyle.Bold))
             using (var textBrush = new SolidBrush(selected ? SelectedHeaderTextColor : HeaderTextColor))
-            using (var format = new StringFormat
-            {
-                LineAlignment = StringAlignment.Center,
-                Trimming = StringTrimming.EllipsisCharacter,
-                FormatFlags = StringFormatFlags.NoWrap
-            })
             {
                 int textWidth = Math.Max(0, indicatorX - HeaderTextStartX - 8);
                 var textRect = new RectangleF(HeaderTextStartX, drawTop, textWidth, row.Height);
-                g.DrawString(label, font, textBrush, textRect, format);
+                g.DrawString(label, HeaderFont, textBrush, textRect, HeaderFormat);
             }
 
             if (_isDragging && _draggedItems != null && _dropTargetCategory == category && _dropTargetBeforeItem == null)
@@ -1324,13 +1364,13 @@ namespace BedrockCosmos.App.UI
                     using (var pen = new Pen(borderColor, borderWidth))
                         g.DrawPath(pen, path);
                 }
-            }
 
-            if (beingDragged || (_clipboardIsCut && _clipboard.Contains(item)))
-            {
-                // "Ghost" look for items currently being dragged or Cut.
-                using (var fadeBrush = new SolidBrush(Color.FromArgb(140, IdleBackColor)))
-                    g.FillPath(fadeBrush, RoundedRect(cellRect, CornerRadius));
+                if (beingDragged || (_clipboardIsCut && _clipboard.Contains(item)))
+                {
+                    // "Ghost" look for items currently being dragged or Cut. Reuses the cell's path.
+                    using (var fadeBrush = new SolidBrush(Color.FromArgb(140, IdleBackColor)))
+                        g.FillPath(fadeBrush, path);
+                }
             }
 
             const int inset = 6;
@@ -1350,19 +1390,16 @@ namespace BedrockCosmos.App.UI
                     g.DrawImage(thumbnail, imageRect);
             }
 
-            using (var font = new Font("Segoe UI", 7.5f))
             using (var brush = new SolidBrush(
                 hasRarity && _showRarityColors == RarityDisplayMode.BackgroundAndNames ? rarityColor : ItemTitleColor))
-            using (var format = new StringFormat
-            {
-                Alignment = StringAlignment.Center,
-                Trimming = StringTrimming.EllipsisCharacter,
-                FormatFlags = StringFormatFlags.NoWrap
-            })
             {
                 var labelRect = new RectangleF(x - 4, y + ItemSize + 2, ItemSize + 8, ItemLabelHeight);
-                g.DrawString(item.Title, font, brush, labelRect, format);
+                g.DrawString(item.Title, ItemFont, brush, labelRect, ItemLabelFormat);
             }
+
+            if (item.IsNew)
+                using (var brush = new SolidBrush(EnabledHighlightColor))
+                    g.FillEllipse(brush, x + ItemSize - 12, y + 3, 9, 9);
         }
 
         // Gets the display color for a rarity, false if none or rarity is turned off.
@@ -1852,7 +1889,8 @@ namespace BedrockCosmos.App.UI
             else if (!_selectionSet.Contains(hit.Node))
                 SelectNode(hit.Node);
 
-            _contextMenu.Show(this, location);
+            if (ShowContextMenu)
+                _contextMenu.Show(this, location);
         }
 
         private sealed class DarkContextMenuRenderer : ToolStripProfessionalRenderer
@@ -2913,6 +2951,19 @@ namespace BedrockCosmos.App.UI
                 _shiftAnchor = node;
             }
 
+            Invalidate();
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void SelectNodes(IEnumerable<object> nodes)
+        {
+            var list = nodes.ToList();
+            ClearSelectionInternal();
+            foreach (var node in list)
+                AddToSelection(node);
+
+            _shiftAnchor = list.LastOrDefault();
+            ScrollNodesIntoView(list);
             Invalidate();
             SelectionChanged?.Invoke(this, EventArgs.Empty);
         }
