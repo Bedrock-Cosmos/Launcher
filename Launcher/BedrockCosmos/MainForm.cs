@@ -1226,7 +1226,7 @@ namespace BedrockCosmos
 
             if (clicked == merge)
             {
-                ImageDocument.MergeResult result = capesDocument.MergeFromMarketplaceJson(jsonContent, CapeTreeView.GenerateNewIdOnCopy);
+                ImageDocument.MergeResult result = capesDocument.MergeFromMarketplaceJson(jsonContent, !CapeTreeView.GenerateNewIdOnCopy);
                 CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
                 CapeTreeView.LoadData(capesDocument.Categories);
 

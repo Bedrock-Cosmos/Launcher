@@ -466,6 +466,15 @@ namespace BedrockCosmos.App.UI
             if (Categories.Count > 0 && GetOrCreateRowNode(Categories[0])["components"] is JsonArray topComponents)
                 topComponents.Add(ParseObject(PersonaDefaultButtonJson));
 
+            foreach (var category in Categories)
+            {
+                foreach (var item in category.Items)
+                {
+                    if (_itemNodes.TryGetValue(item, out var node) && node.Parent is JsonArray staleArray)
+                        staleArray.Remove(node);
+                }
+            }
+
             foreach (var pair in itemListComponentsByCategory)
                 RebuildItemsArray(pair.component, pair.category); // Rebuild each item list in the category's current order.
 
