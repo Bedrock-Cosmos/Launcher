@@ -25,8 +25,8 @@ namespace BedrockCosmos.App.UI
         private readonly DarkComboBox _destination;
         private readonly TextBox _newCategoryBox;
         private readonly Label _summary;
-        private readonly Button _addButton;
-        private readonly Button _cancelButton;
+        private readonly DarkButton _addButton;
+        private readonly DarkButton _cancelButton;
 
         // Item to name of its category.
         private readonly Dictionary<ImageItem, string> _originalCategory = new Dictionary<ImageItem, string>();
@@ -123,7 +123,7 @@ namespace BedrockCosmos.App.UI
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
 
-            _cancelButton = new Button
+            _cancelButton = new DarkButton
             {
                 Text = "Cancel",
                 DialogResult = DialogResult.Cancel,
@@ -133,7 +133,7 @@ namespace BedrockCosmos.App.UI
             };
             _cancelButton.Location = new Point(footer.Width - 12 - _cancelButton.Width, 76);
 
-            _addButton = new Button
+            _addButton = new DarkButton
             {
                 Text = "Add selected",
                 FlatStyle = FlatStyle.Flat,
@@ -181,7 +181,7 @@ namespace BedrockCosmos.App.UI
             _summary.Text = count == 0
                 ? "Select nodes to add"
                 : $"{count} node{(count == 1 ? "" : "s")} selected";
-            _addButton.Visible = count > 0;
+            _addButton.Enabled = count > 0;
         }
 
         private void AddButton_Click(object sender, EventArgs e)
@@ -224,11 +224,15 @@ namespace BedrockCosmos.App.UI
         public Color FieldColor { get; set; } = Color.FromArgb(30, 30, 30);
         public Color HoverItemColor { get; set; } = Color.FromArgb(45, 45, 45);
         public Color TextColor { get; set; } = Color.FromArgb(153, 153, 153);
-        public Color BorderColor { get; set; } = Color.FromArgb(75, 75, 75);
-        public Color HoverBorderColor { get; set; } = Color.FromArgb(105, 105, 105);
-        public Color FocusBorderColor { get; set; } = Color.FromArgb(0, 188, 71);
+        public Color BorderColor { get; set; } = Color.FromArgb(105, 105, 105);
+        public Color HoverBorderColor { get; set; } = Color.FromArgb(125, 125, 125);
+        public Color FocusBorderColor { get; set; } = Color.FromArgb(105, 105, 105);
 
         private bool _hot;
+        private const int TextInset = 3;
+        private const TextFormatFlags TextFlags =
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
+            TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding;
 
         public DarkComboBox()
         {
@@ -256,9 +260,8 @@ namespace BedrockCosmos.App.UI
             // Selected text.
             if (SelectedIndex >= 0)
             {
-                var textBounds = new Rectangle(4, 0, Math.Max(0, Width - buttonWidth - 8), Height);
-                TextRenderer.DrawText(g, GetItemText(SelectedItem), Font, textBounds, TextColor,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                var textBounds = new Rectangle(TextInset, 0, Math.Max(0, Width - buttonWidth - TextInset - 4), Height);
+                TextRenderer.DrawText(g, GetItemText(SelectedItem), Font, textBounds, TextColor, TextFlags);
             }
 
             // Arrow.
@@ -287,9 +290,8 @@ namespace BedrockCosmos.App.UI
             using (var back = new SolidBrush(hot ? HoverItemColor : FieldColor))
                 e.Graphics.FillRectangle(back, e.Bounds);
 
-            var textBounds = new Rectangle(e.Bounds.X + 4, e.Bounds.Y, e.Bounds.Width - 4, e.Bounds.Height);
-            TextRenderer.DrawText(e.Graphics, GetItemText(Items[e.Index]), Font, textBounds, TextColor,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            var textBounds = new Rectangle(e.Bounds.X + TextInset, e.Bounds.Y, e.Bounds.Width - TextInset, e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, GetItemText(Items[e.Index]), Font, textBounds, TextColor, TextFlags);
         }
 
         protected override void OnSelectedIndexChanged(EventArgs e) { base.OnSelectedIndexChanged(e); Invalidate(); }
@@ -298,5 +300,73 @@ namespace BedrockCosmos.App.UI
         protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hot = false; Invalidate(); }
         protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
         protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+    }
+
+    internal sealed class DarkButton : Button
+    {
+        public Color FillColor { get; set; } = Color.FromArgb(30, 30, 30);
+        public Color HoverFillColor { get; set; } = Color.FromArgb(45, 45, 45);
+        public Color PressedFillColor { get; set; } = Color.FromArgb(55, 55, 55);
+        public Color TextColor { get; set; } = Color.FromArgb(200, 200, 200);
+        public Color BorderColor { get; set; } = Color.FromArgb(75, 75, 75);
+        public Color FocusBorderColor { get; set; } = Color.FromArgb(75, 75, 75);
+        public int FocusBorderSize { get; set; } = 0;
+
+        public Color DisabledFillColor { get; set; } = Color.FromArgb(25, 25, 25);
+        public Color DisabledTextColor { get; set; } = Color.FromArgb(90, 90, 90);
+        public Color DisabledBorderColor { get; set; } = Color.FromArgb(45, 45, 45);
+
+        private bool _hot, _down, _isDefault;
+
+        public DarkButton()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            FlatStyle = FlatStyle.Flat;
+        }
+
+        public override void NotifyDefault(bool value)
+        {
+            base.NotifyDefault(value);
+            _isDefault = value;
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            Color fill, border, text;
+
+            if (!Enabled)
+            {
+                fill = DisabledFillColor; border = DisabledBorderColor; text = DisabledTextColor;
+            }
+            else
+            {
+                fill = _down ? PressedFillColor : (_hot ? HoverFillColor : FillColor);
+                text = TextColor;
+                border = (Focused || _isDefault) ? FocusBorderColor : BorderColor;
+            }
+
+            int size = (Enabled && (Focused || _isDefault)) ? Math.Max(1, FocusBorderSize) : 1;
+
+            using (var b = new SolidBrush(fill))
+                g.FillRectangle(b, ClientRectangle);
+
+            using (var pen = new Pen(border, size) { Alignment = System.Drawing.Drawing2D.PenAlignment.Inset })
+                g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+
+            TextRenderer.DrawText(g, Text, Font, ClientRectangle, text,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); _hot = true; Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hot = false; _down = false; Invalidate(); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); _down = true; Invalidate(); }
+        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _down = false; Invalidate(); }
+        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+        protected override void OnEnabledChanged(EventArgs e) { base.OnEnabledChanged(e); Invalidate(); }
     }
 }

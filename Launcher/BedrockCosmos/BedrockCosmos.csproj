@@ -243,6 +243,9 @@
     <Compile Include="Proxy\ProxyEventArgsBaseExtensions.cs" />
     <Compile Include="Proxy\ProxyController.cs" />
     <Compile Include="Proxy\ProxyClientState.cs" />
+    <None Include="Texts\pt_BR.lang">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Include="Texts\ru_RU.lang">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

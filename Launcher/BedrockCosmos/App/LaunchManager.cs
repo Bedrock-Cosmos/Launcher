@@ -119,7 +119,12 @@ namespace BedrockCosmos.App
         {
             if (_latestResponsesVersion > _currentResponsesVersion)
             {
-                CosmosConsole.WriteLine($"Launcher update found (v{_latestResponsesVersion}).");
+                CosmosConsole.WriteLine($"Responses update found (v{_latestResponsesVersion}).");
+                return true;
+            }
+            else if (!JsonData.JsonsExist())
+            {
+                CosmosConsole.WriteLine($"One or more LauncherJsons files missing, redownloading responses (v{_latestResponsesVersion}).");
                 return true;
             }
             else
@@ -150,18 +155,14 @@ namespace BedrockCosmos.App
                         Directory.Delete(PathDefinitions.ResponsesDirectory, true);
                     });
                 }
-
-                if (!Directory.Exists(PathDefinitions.ResponsesDirectory))
-                    Directory.Move(PathDefinitions.CosmosAppData + "Responses-" + latestResponsesVersionStr, PathDefinitions.ResponsesDirectory);
-                else // Workaround if old directory was not deleted due to accessing elsewhere
-                    await AsyncHttpOperations.MoveFolderContentsAsync(PathDefinitions.CosmosAppData + "Responses-" + latestResponsesVersionStr, PathDefinitions.ResponsesDirectory, true);
+                await AsyncHttpOperations.MoveDirectoryAsync(PathDefinitions.CosmosAppData + "Responses-" + latestResponsesVersionStr, PathDefinitions.ResponsesDirectory, 3);
 
                 File.WriteAllText(PathDefinitions.MiscDirectory + @"ResponsesVersion.txt", latestResponsesVersionStr);
                 _currentResponsesVersion = _latestResponsesVersion;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                CosmosConsole.WriteLine("Unable to download file. Download canceled.");
+                CosmosConsole.WriteLine($"Zip download was unable to be completed due to {ex.GetType().Name}: {ex.Message}");
             }
         }
 

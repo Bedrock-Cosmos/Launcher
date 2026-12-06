@@ -1,0 +1,182 @@
+TERMOS DE SERVIÇO:
+1. Aceitação dos Termos
+Ao baixar, instalar ou utilizar o Bedrock Cosmos, você concorda em ficar vinculado a estes Termos de Serviço. Caso não concorde com estes termos, não utilize nosso launcher ou nossos serviços.
+
+2. Descrição do Serviço
+O Bedrock Cosmos é um proxy personalizado para o Minecraft Bedrock Edition que opera localmente no seu dispositivo, oferecendo os seguintes recursos:
+
+- Capas personalizadas: Adiciona capas personalizadas ao seu jogo e permite que você envie e utilize seus próprios designs de capa.
+- Conteúdo oculto do Marketplace: Revela conteúdos do Marketplace que podem estar ocultos ou indisponíveis em determinadas plataformas ou regiões.
+- Funcionalidade restaurada em pacotes de skins: Corrige e restaura a funcionalidade de pacotes de skins selecionados, reintroduzindo capas, animações e skins que haviam sido removidas anteriormente.
+- Pacotes de skins personalizados: Adiciona ao seu jogo diversos pacotes de skins personalizados, criados pelos desenvolvedores da Bedrock Cosmos.
+
+O serviço é oferecido gratuitamente, é totalmente de código aberto e funciona inteiramente como um proxy local, sem coletar quaisquer dados do usuário.
+
+3. Responsabilidades do usuário
+Ao utilizar o Bedrock Cosmos, você concorda em:
+
+- Utilize o launcher apenas com cópias do Minecraft Bedrock Edition adquiridas de forma legítima
+- Cumpra todas as leis e regulamentações aplicáveis
+- Não utilize o launcher para quaisquer fins ilegais ou não autorizados
+- Não utilize o launcher para aplicar golpes, assediar, abusar ou causar danos a terceiros
+- Não distribua versões modificadas do launcher sem a devida atribuição
+
+4. Uso de Conta e Servidor
+Ao utilizar o Bedrock Cosmos em ambientes multijogador, você reconhece que os administradores de servidores podem ter suas próprias regras referentes a conteúdo personalizado. Não nos responsabilizamos por quaisquer restrições ou banimentos impostos por servidores de terceiros.
+
+5. Propriedade Intelectual
+O Bedrock Cosmos é um software de código aberto, licenciado conforme os termos especificados em nosso repositório no GitHub. Embora você tenha liberdade para visualizar e modificar o código, de acordo com os termos da licença, é obrigatório fornecer a devida atribuição ao compartilhar ou distribuir o software.
+
+Capas personalizadas e outros conteúdos criados pela comunidade permanecem como propriedade de seus respectivos criadores. Minecraft, Minecraft Bedrock Edition e marcas registradas relacionadas são de propriedade da Mojang Studios e da Microsoft.
+
+6. Isenção de Garantias
+O Bedrock Cosmos é fornecido "no estado em que se encontra", sem garantias de qualquer tipo, sejam elas expressas ou implícitas. Não garantimos que o launcher estará livre de erros, disponível de forma contínua ou imediatamente seguro caso uma vulnerabilidade seja descoberta. O uso do launcher é por sua conta e risco.
+
+7. Limitação de Responsabilidade
+Na extensão máxima permitida por lei, a Bedrock Cosmos e seus desenvolvedores não serão responsáveis ​​por quaisquer danos indiretos, incidentais, especiais, consequenciais ou punitivos, nem por qualquer perda de lucros ou receitas sejam eles incorridos direta ou indiretamente, ou por qualquer perda de dados, uso, reputação ou outras perdas intangíveis decorrentes de:
+
+- O seu uso ou a sua incapacidade de usar o launcher
+- Qualquer acesso ou uso não autorizado dos nossos serviços e/ou servidores
+- Quaisquer bugs ou vulnerabilidades encontrados no launcher
+- Quaisquer erros ou omissões na funcionalidade do launcher
+- Quaisquer ações tomadas pela Mojang Studios, pela Microsoft ou por administradores de servidores em resposta ao seu uso do launcher
+
+8. Serviços e Conteúdo de Terceiros
+O Bedrock Cosmos interage com servidores de Minecraft operados pela Mojang Studios e pela Microsoft. Não somos afiliados, endossados ​​ou patrocinados pela Mojang Studios ou pela Microsoft. Quaisquer problemas relacionados aos serviços do Minecraft devem ser encaminhados aos seus canais de suporte oficiais.
+
+9. Modificações no Serviço
+Reservamo-nos o direito de modificar, suspender ou descontinuar o Bedrock Cosmos a qualquer momento, sem aviso prévio. Também podemos atualizar estes Termos de Serviço periodicamente. A continuidade do uso do launcher após as alterações constitui a aceitação dos termos modificados.
+
+10. Conteúdo Gerado pelo Usuário
+Ao enviar designs de capas personalizados ou pacotes de skins por meio do nosso servidor no Discord para inclusão no Bedrock Cosmos, armazenaremos o arquivo da sua capa, juntamente com o seu nome de usuário do Discord, para fins de atribuição de autoria. Isso permite que nós e outros usuários identifiquemos quem criou cada item cosmético dentro do aplicativo.
+
+Ao enviar capas personalizadas ou pacotes de skins, você nos concede uma licença não exclusiva, mundial e isenta de royalties para usar, exibir e distribuir esse conteúdo dentro do launcher e para outros usuários do Bedrock Cosmos. Os itens cosméticos enviados por você poderão passar a fazer parte do aplicativo e serão atribuídos ao seu nome de usuário do Discord.
+
+Você declara que possui o direito de conceder esta licença e que os designs de suas capas/skins não infringem direitos de terceiros, incluindo direitos autorais, marcas registradas ou outros direitos de propriedade intelectual.
+
+Você pode solicitar a exclusão das capas/skins enviadas a qualquer momento, entrando em contato conosco por meio do nosso servidor no Discord. Após recebermos sua solicitação, removeremos o(s) item(ns) cosmético(s) do nosso banco de dados e do aplicativo.
+
+11. Usos Proibidos
+Você concorda em não utilizar o Bedrock Cosmos para:
+
+- Violar qualquer lei local, estadual, nacional ou internacional
+- Infringir ou violar nossos direitos de propriedade intelectual ou os direitos de propriedade intelectual de terceiros
+- Carregar ou transmitir vírus ou qualquer outro tipo de código malicioso
+- Tentar obter acesso não autorizado a quaisquer sistemas ou redes
+- Adotar qualquer conduta que restrinja ou iniba o uso do launcher por outras pessoas
+- Passar-se por, ou tentar passar-se por, Bedrock Cosmos, nossos desenvolvedores ou qualquer outro usuário
+
+12. Restrições de Idade
+O Bedrock Cosmos destina-se a usuários que atendam aos requisitos mínimos de idade para o Minecraft Bedrock Edition em sua jurisdição. Se você tiver menos de 13 anos de idade (ou a idade mínima aplicável em sua jurisdição), deverá obter o consentimento dos seus pais ou responsáveis ​​para utilizar nossos serviços.
+
+13. Privacidade
+O uso do Bedrock Cosmos também é regido pela nossa Política de Privacidade. Por favor, analise nossa Política de Privacidade para compreender nossas práticas de coleta e uso de dados.
+
+14. Rescisão
+Reservamo-nos o direito de encerrar ou suspender seu acesso ao Bedrock Cosmos imediatamente, sem aviso prévio ou responsabilidade, por qualquer motivo, incluindo a violação destes Termos de Serviço.
+
+15. Legislação Aplicável
+Estes Termos de Serviço serão regidos e interpretados de acordo com as leis aplicáveis, independentemente de conflitos com normas de outras jurisdições.
+
+16. Indenização
+Ao utilizar o Bedrock Cosmos, você concorda em indenizar, defender e isentar de responsabilidade os desenvolvedores, colaboradores e distribuidores do software contra quaisquer reivindicações, danos, perdas, responsabilidades e despesas (incluindo honorários advocatícios) decorrentes de:
+
+- Seu uso ou uso indevido deste software;
+- Sua violação dos Termos de Serviço do Minecraft;
+- Qualquer alegação de que o seu uso infringe direitos de terceiros;
+- Qualquer modificação que você realize no software.
+
+17. Conformidade com a DMCA e Remoção de Conteúdo
+Caso a Mojang/Microsoft ou qualquer representante autorizado considere que este software infringe seus direitos, entre em contato com nossa equipe pelo e-mail contact@bedrock-cosmos.app ou por meio de nosso servidor no Discord. Nós nos comprometemos a:
+
+- Responder prontamente a solicitações válidas de remoção de conteúdo (DMCA);
+- Remover conteúdo infrator, caso seja legalmente exigido;
+- Cooperar integralmente com os titulares dos direitos.
+
+18. Independência das Cláusulas (Severabilidade)
+Se qualquer disposição destes Termos de Serviço for considerada inexequível ou inválida, tal disposição será limitada ou eliminada na medida mínima necessária, de modo que os demais termos permaneçam em pleno vigor e efeito.
+
+19. Fale Conosco
+Para dúvidas sobre estes Termos de Serviço, entre em contato conosco por meio de nosso servidor no Discord, pelo e-mail contact@bedrock-cosmos.app ou pelo nosso repositório no GitHub.
+
+20. Reconhecimento
+Ao utilizar o Bedrock Cosmos, você reconhece que leu, compreendeu e concorda em estar vinculado a estes Termos de Serviço.
+
+
+
+POLÍTICA DE PRIVACIDADE:
+1. Introdução
+Bem-vindo ao Bedrock Cosmos. Respeitamos a sua privacidade e estamos comprometidos em proteger as suas informações pessoais. Esta Política de Privacidade explica como coletamos, usamos e protegemos as suas informações ao utilizar o nosso launcher e os nossos serviços.
+
+2. Informações que Coletamos
+O Bedrock Cosmos coleta dados mínimos de uso, que são registrados temporariamente em nossos servidores. O launcher funciona inteiramente como um proxy no lado do cliente (client-side), sendo que todas as respostas dentro do jogo são processadas no seu dispositivo local.
+
+Métricas de Uso: Ao utilizar o launcher do Bedrock Cosmos, nossa API registra o seu endereço IP para fins de monitoramento diário de uso. Esses registros são mantidos apenas até a meia-noite (horário do Leste dos EUA) de cada dia, momento em que são automaticamente excluídos. Os endereços IP são coletados exclusivamente para mensurar o uso agregado e não estão vinculados à sua identidade ou conta.
+
+Processamento de Conteúdo: O launcher comunica-se com nossa API para adicionar pacotes de recursos (resource packs) e dados de itens do Bedrock Cosmos aos seus dados de DLC atuais. Isso permite que você acesse pacotes de recursos e mundos por meio do launcher. Essa chamada de API transmite os seus dados de DLC existentes para o nosso servidor para processamento; não armazenamos permanentemente os seus dados de DLC após a conclusão da solicitação da API.
+
+Envio de Itens Cosméticos Personalizados: Caso você opte, voluntariamente, por enviar designs personalizados de capas ou skins através do nosso servidor no Discord para inclusão no Bedrock Cosmos, coletaremos e armazenaremos esses arquivos, juntamente com o seu nome de usuário do Discord, para identificá-lo como o criador. Esse processo é totalmente opcional e ocorre apenas quando você envia conteúdo ativamente dentro da nossa comunidade. As capas e skins enviadas podem ser disponibilizadas a todos os usuários do Bedrock Cosmos por meio do launcher.
+
+Discord: Se você entrar em nosso servidor no Discord para obter suporte ou interagir com a comunidade, a política de privacidade do próprio Discord aplica-se a essa interação. Podemos visualizar o seu nome de usuário do Discord e qualquer conteúdo que você compartilhe voluntariamente no servidor; no entanto, isso é algo distinto do launcher do Bedrock Cosmos.
+
+Nós NÃO coletamos:
+
+- Informações pessoais (nome, e-mail, endereço, etc.)
+- Informações técnicas sobre o hardware do seu dispositivo
+- Credenciais da sua conta Minecraft
+- Dados sobre a sua jogabilidade ou interações dentro do jogo
+
+3. Como utilizamos suas informações
+Utilizamos os dados limitados descritos acima para as seguintes finalidades:
+
+Métricas de uso: Endereços IP são contabilizados para compreender o uso diário ativo do launcher, de forma agregada. Eles não são utilizados para identificar usuários individualmente, rastrear comportamentos ou compartilhar informações com terceiros.
+
+Processamento de conteúdo: Seus dados de DLC são processados ​​por meio de nossa API exclusivamente para adicionar pacotes de recursos e itens de mundo, viabilizando as funcionalidades do launcher. Esses dados não são armazenados, analisados ​​ou utilizados para qualquer outra finalidade.
+
+Envio de itens cosméticos personalizados: Caso você envie designs de capas ou skins personalizados por meio de nosso servidor no Discord, poderemos utilizar esses arquivos para disponibilizá-los a todos os usuários do Bedrock Cosmos através do launcher. Se aceitos, os itens cosméticos enviados passam a integrar a coleção compartilhada da comunidade.
+
+O processamento a seguir ocorre localmente em seu dispositivo, incluindo:
+
+- Adição de capas personalizadas à sua experiência de jogo
+- Exibição de conteúdo oculto do marketplace
+- Restauração de recursos ausentes em pacotes de skins (capas, animações, skins)
+
+4. Armazenamento e segurança de dados
+Métricas de uso: Os endereços IP coletados para métricas de uso são armazenados em nossos servidores por um período máximo de 24 horas, sendo excluídos permanentemente todos os dias à meia-noite (horário do Leste dos EUA). Não associamos endereços IP a contas de usuários individuais, nem os mantemos além desse período.
+
+Processamento de conteúdo: Os dados de DLC transmitidos à nossa API são processados ​​de forma temporária para adicionar o conteúdo extra do Bedrock Cosmos e não são mantidos em nossos servidores após a conclusão da solicitação.
+
+Envio de itens cosméticos personalizados: Designs de capas e skins enviados voluntariamente por você por meio de nosso servidor no Discord são armazenados em nosso banco de dados, juntamente com seu nome de usuário no Discord, para fins de atribuição de autoria. Isso permite que nós e outros usuários identifiquemos o criador de cada design. Os arquivos enviados não contêm, por si só, nenhuma informação pessoal adicional além do seu nome de usuário no Discord.
+
+5. Serviços de Terceiros
+O Bedrock Cosmos pode interagir com serviços de terceiros:
+
+- Discord: Para suporte à comunidade e engajamento dos usuários.
+- GitHub: Para hospedagem e distribuição do código-fonte e das versões (releases) do aplicativo.
+- Serviços do Minecraft: O launcher atua como um proxy para os servidores do Minecraft Bedrock.
+
+Esses serviços de terceiros possuem suas próprias Políticas de Privacidade. Recomendamos que você as analise, uma vez que não nos responsabilizamos pelas práticas de privacidade adotadas por eles.
+
+6. Cookies e Rastreamento
+O launcher do Bedrock Cosmos não utiliza cookies nem tecnologias de rastreamento baseadas em navegador. O launcher coleta endereços IP por meio de nossa API para fins de métricas de uso diário, conforme descrito na Seção 2; no entanto, esses dados são agregados e excluídos diariamente.
+
+Nosso site (bedrock-cosmos.app) possui funcionalidades mínimas e não utiliza cookies de rastreamento ou ferramentas de análise (analytics), exceto pelos registros básicos de servidor web, que são padrão em qualquer site.
+
+7. Privacidade de Crianças
+O Bedrock Cosmos não é voltado para crianças menores de 13 anos. Não coletamos, intencionalmente, informações pessoais de crianças com menos de 13 anos. Se você for pai, mãe ou responsável legal e acreditar que seu filho(a) nos forneceu informações pessoais, entre em contato conosco.
+
+8. Seus Direitos
+Como o Bedrock Cosmos não coleta dados pessoais por meio do launcher, não existem dados de usuário para você acessar ou modificar. O launcher opera inteiramente de forma local em seu dispositivo.
+
+Envio de Itens Cosméticos Personalizados: Caso você tenha enviado capas ou skins personalizadas para uso no Bedrock Cosmos, você tem o direito de solicitar a exclusão desses itens a qualquer momento. Basta entrar em contato conosco pelo nosso servidor no Discord informando o seu pedido de exclusão; removeremos o(s) item(ns) cosmético(s) enviado(s) de nosso banco de dados e do aplicativo.
+
+9. Alterações a esta Política de Privacidade
+Podemos atualizar esta Política de Privacidade periodicamente. Notificaremos os usuários sobre quaisquer alterações significativas publicando a nova Política de Privacidade nesta página e atualizando a data de "Última atualização". O uso contínuo do Bedrock Cosmos após as alterações constitui a aceitação da política atualizada.
+
+10. Transparência de Código Aberto (Open Source)
+O Bedrock Cosmos é totalmente de código aberto e está disponível no GitHub. Você pode analisar todo o nosso código-fonte para verificar que não ocorre coleta de dados. Acreditamos na transparência total e incentivamos os usuários com conhecimento técnico a examinarem o código por conta própria, a fim de confirmar nossas declarações sobre privacidade.
+
+A natureza de código aberto do projeto garante que qualquer coleta de dados seria imediatamente visível para a comunidade, proporcionando uma camada adicional de responsabilidade e confiança.
+
+11. Entre em contato conosco
+Para dúvidas sobre esta Política de Privacidade, entre em contato conosco por meio do nosso servidor no Discord, pelo e-mail contact@bedrock-cosmos.app ou através do nosso repositório no GitHub.

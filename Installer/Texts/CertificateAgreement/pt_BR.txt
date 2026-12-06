@@ -1,0 +1,9 @@
+ACORDO DE CERTIFICADO:
+O Bedrock Cosmos exige que o certificado raiz do Titanium Proxy seja instalado na primeira execução do sistema de proxy. O certificado do Titanium Proxy permite que nosso aplicativo leia e modifique as respostas da API do Minecraft, a fim de exibir nossos menus personalizados dentro do jogo.
+
+É ALTAMENTE RECOMENDÁVEL que você não instale certificados raiz provenientes de fontes em que não confia, uma vez que eles podem ser utilizados para realizar ataques de phishing e roubo de credenciais. O Bedrock Cosmos permanecerá sempre como código aberto (open source), permitindo que os usuários verifiquem diretamente como nosso proxy processa os dados em seus sistemas.
+
+
+
+INFORMAÇÕES ADICIONAIS:
+O Bedrock Cosmos permanecerá sempre gratuito e de código aberto. Se você obteve este software por meio de um canal diferente dos nossos sites oficiais (bedrock-cosmos.app, github.com/Bedrock-Cosmos), é possível que tenha sofrido um golpe. Caso tenha pago qualquer quantia por este software, exija o seu dinheiro de volta.

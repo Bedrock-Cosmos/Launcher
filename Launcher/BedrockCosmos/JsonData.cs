@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using BedrockCosmos.App;
+using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text.Json;
-using BedrockCosmos.App;
 
 // =============================================================================
 // Bedrock Cosmos - Copyright (c) 2026
@@ -22,6 +23,14 @@ namespace BedrockCosmos
         public static List<MarketItem> MarketItems = null;
         public static List<MarketItem> PackSearchIds = null;
         private static string jsonPath = PathDefinitions.ResponsesDirectory + @"LauncherJsons\";
+        private static string[] RequiredResponseFiles =
+        {
+            "AllowedUrls.json",
+            "MainResponses.json",
+            "PlayfabGetPublishItemResponses.json",
+            "PlayfabSearchResponses.json"
+        };
+
         private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions
         {
             ReadCommentHandling = JsonCommentHandling.Skip,
@@ -45,6 +54,27 @@ namespace BedrockCosmos
             PackSearchIds =
                 JsonSerializer.Deserialize<List<MarketItem>>
                 (File.ReadAllText(jsonPath + @"PlayfabSearchResponses.json"), _jsonOptions);
+        }
+
+        public static bool JsonsExist()
+        {
+            foreach (string fileName in RequiredResponseFiles)
+            {
+                if (!File.Exists(Path.Combine(jsonPath, fileName)))
+                    return false;
+            }
+
+            return true;
+        }
+
+        public static void ClearRequiredResponseFiles()
+        {
+            foreach (string fileName in RequiredResponseFiles)
+            {
+                if (File.Exists(Path.Combine(jsonPath, fileName)))
+                    try { File.Delete(Path.Combine(jsonPath, fileName)); }
+                    catch { }
+            }
         }
     }
 }

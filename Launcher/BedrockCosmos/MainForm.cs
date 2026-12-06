@@ -57,6 +57,8 @@ namespace BedrockCosmos
             launchManager = new LaunchManager();
             controller = new ProxyController();
             StatusLabel.Text = "";
+            NodeStatus.Text = "";
+            NodeUuidLabel.Text = "";
 
             // Will also log messages to the main console if uncommented.
             //CosmosConsole.LogToMainConsole = true;
@@ -403,9 +405,35 @@ namespace BedrockCosmos
                 {
                     if (launchManager.CheckResponsesUpdate() && !updateLauncher ||
                         !Directory.Exists(PathDefinitions.ResponsesDirectory))
-                        await launchManager.UpdateResponses();
+                    {
+                        if (backgroundMode)
+                            BackgroundModeTimer.Stop();
 
-                    JsonData.InitializeJsons();
+                        launchManager.UpdateLaunchButtonColor("purple");
+                        await launchManager.UpdateResponses();
+                    }
+
+                    try
+                    {
+                        JsonData.InitializeJsons();
+                    }
+                    catch (Exception)
+                    {
+                        JsonData.ClearRequiredResponseFiles();
+
+                        if (!backgroundMode)
+                        {
+                            launchManager.ResetLaunchStatus();
+                            StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.JsonsFailed");
+                        }
+                        else
+                        {
+                            StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.JsonsFailedBackground");
+                        }
+                            
+                        return;
+                    }
+                    
                     SettingsManager.ProxyStarted = true;
 
                     await Task.Run(() =>
@@ -422,6 +450,7 @@ namespace BedrockCosmos
                     }
                     else
                     {
+                        BackgroundModeTimer.Start();
                         launchManager.UpdateLaunchButtonColor("purple");
                         LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Listening");
                         StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.ProxyEnabled");
@@ -675,19 +704,16 @@ namespace BedrockCosmos
                     });
                 }
 
-                if (!Directory.Exists(PathDefinitions.ResponsesDirectory))
-                    Directory.Move(PathDefinitions.CosmosAppData + "Responses-main", PathDefinitions.ResponsesDirectory);
-                else // Workaround if old directory was not deleted due to accessing elsewhere
-                    await AsyncHttpOperations.MoveFolderContentsAsync(PathDefinitions.CosmosAppData + "Responses-main", PathDefinitions.ResponsesDirectory, true);
+                await AsyncHttpOperations.MoveDirectoryAsync(PathDefinitions.CosmosAppData + "Responses-main", PathDefinitions.ResponsesDirectory, 3);
 
                 DownloadZipButton.Enabled = true;
                 DownloadZipProgressLabel.Text = "Done!";
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 DownloadZipButton.Enabled = true;
                 DownloadZipProgressLabel.Text = "Unable to download zip file.";
-                CosmosConsole.WriteLine("Unable to download file. Download canceled.");
+                CosmosConsole.WriteLine($"Zip download was unable to be completed due to {ex.GetType().Name}: {ex.Message}");
             }
         }
 

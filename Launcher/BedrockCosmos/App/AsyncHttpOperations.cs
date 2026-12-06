@@ -86,6 +86,29 @@ namespace BedrockCosmos.App
             CosmosConsole.WriteLine($"Successfully extracted {Path.GetFileName(zipFilePath)} to {extractPath}");
         }
 
+        internal static async Task MoveDirectoryAsync(string source, string destination, int retries = 1)
+        {
+            for (int attempt = 1; attempt <= retries; attempt++)
+            {
+                try
+                {
+                    if (!Directory.Exists(destination))
+                        Directory.Move(source, destination);
+                    else
+                        await MoveFolderContentsAsync(source, destination, true); // Workaround if old directory was not deleted due to accessing elsewhere.
+                    return;
+                }
+                catch (IOException) when (attempt < retries)
+                {
+                    await Task.Delay(500 * attempt);
+                }
+                catch (UnauthorizedAccessException) when (attempt < retries)
+                {
+                    await Task.Delay(500 * attempt);
+                }
+            }
+        }
+
         internal static async Task MoveFolderContentsAsync(string sourcePath, string destinationPath, bool deleteSourceDir)
         {
             if (Directory.Exists(sourcePath))
@@ -97,14 +120,14 @@ namespace BedrockCosmos.App
                     string fileName = Path.GetFileName(filePath);
                     string destFilePath = Path.Combine(destinationPath, fileName);
 
-                    // Overwrite if a file with the same name already exists
+                    // Overwrite if a file with the same name already exists.
                     if (File.Exists(destFilePath))
                         File.Delete(destFilePath);
 
                     File.Move(filePath, destFilePath);
                 }
 
-                // Recursively move all subdirectories
+                // Recursively move all subdirectories.
                 foreach (string subDirPath in Directory.GetDirectories(sourcePath))
                 {
                     string subDirName = Path.GetFileName(subDirPath);

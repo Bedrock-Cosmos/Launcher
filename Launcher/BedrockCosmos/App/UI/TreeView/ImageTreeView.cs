@@ -840,7 +840,7 @@ namespace BedrockCosmos.App.UI
 
             bool selectionChanged = false; // Deselect nodes hidden from search.
             var hidden = _selectionOrder.Where(n => !IsNodeVisibleUnderFilter(n)).ToList();
-            if (hidden.Count > 0)
+            if (hidden.Count > 0 && !MultiSelectOnClick)
             {
                 foreach (var node in hidden)
                     _selectionSet.Remove(node);
