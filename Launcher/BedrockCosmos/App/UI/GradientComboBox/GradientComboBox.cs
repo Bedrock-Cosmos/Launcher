@@ -203,13 +203,24 @@ namespace BedrockCosmos.App.UI
 
             RefreshScaledMetrics();
             Size = new Size(LogicalToDeviceUnits(135), LogicalToDeviceUnits(26));
-            ItemHeight = Math.Max(_MinItemHeightScaled, Font.Height + _ItemHeightPaddingScaled);
+            ApplyHeight();
 
             RefreshDropDownMetrics();
         }
 
         private int _ItemHeightPaddingScaled;
         private int _MinItemHeightScaled;
+
+        internal int RowHeight => Math.Max(_MinItemHeightScaled, Font.Height + _ItemHeightPaddingScaled);
+
+        private void ApplyHeight()
+        {
+            ItemHeight = RowHeight;
+
+            // -1 sizes the closed box. Sent even if ItemHeight did not change.
+            if (IsHandleCreated)
+                SendMessage(Handle, 0x0153 /* CB_SETITEMHEIGHT */, new IntPtr(-1), new IntPtr(RowHeight));
+        }
 
         private void RefreshScaledMetrics()
         {
@@ -227,17 +238,44 @@ namespace BedrockCosmos.App.UI
             _MinItemHeightScaled = LogicalToDeviceUnits(BaseMinItemHeight);
         }
 
+
+        private int _requestedWidth; // Last width asked for, even if it did not stick.
+
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
+            if ((specified & BoundsSpecified.Width) != 0)
+                _requestedWidth = width;
+
+            base.SetBoundsCore(x, y, width, height, specified);
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+
+            const AnchorStyles sides = AnchorStyles.Left | AnchorStyles.Right;
+            if (Visible && Dock == DockStyle.None && (Anchor & sides) != sides
+                && _requestedWidth > 0 && Width != _requestedWidth)
+            {
+                Width = _requestedWidth;
+            }
+        }
+
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
+            // Reapply, designer code may have overwritten ItemHeight after constructor.
+            RefreshScaledMetrics();
+            ApplyHeight();
             RefreshDropDownMetrics();
+            BeginInvoke(new Action(ApplyHeight)); // Again after the form has finished scaling.
         }
 
         protected override void OnDpiChangedAfterParent(EventArgs e)
         {
             base.OnDpiChangedAfterParent(e);
             RefreshScaledMetrics();
-            ItemHeight = Math.Max(_MinItemHeightScaled, Font.Height + _ItemHeightPaddingScaled);
+            ApplyHeight();
             RefreshDropDownMetrics();
             Invalidate();
         }
@@ -245,7 +283,7 @@ namespace BedrockCosmos.App.UI
         protected override void OnFontChanged(EventArgs e)
         {
             base.OnFontChanged(e);
-            ItemHeight = Math.Max(_MinItemHeightScaled, Font.Height + _ItemHeightPaddingScaled);
+            ApplyHeight();
             RefreshDropDownMetrics();
             Invalidate();
         }
@@ -459,11 +497,19 @@ namespace BedrockCosmos.App.UI
             int width = Math.Max(DropDownWidth, Width);
             int height = DropDownHeight;
 
+            // Open upward if low on screen.
+            Rectangle area = Screen.FromControl(this).WorkingArea;
+            Point top = PointToScreen(Point.Empty);
+            int spaceBelow = area.Bottom - (top.Y + Height);
+            int spaceAbove = top.Y - area.Top;
+            bool openUp = height > spaceBelow && spaceAbove > spaceBelow;
+            height = Math.Max(1, Math.Min(height, openUp ? spaceAbove : spaceBelow));
+
             _dropDownList.Size = new Size(width, height);
             _dropDownList.PrepareForShow(SelectedIndex);
 
             _dropDownPopup.Size = new Size(width, height);
-            _dropDownPopup.Show(this, new Point(0, Height));
+            _dropDownPopup.Show(this, new Point(0, openUp ? -height : Height));
             _dropDownList.Focus();
         }
 
@@ -534,7 +580,7 @@ namespace BedrockCosmos.App.UI
         {
             int visibleItems = Math.Max(1, Math.Min(Items.Count, MaxVisibleDropDownItems));
             DropDownWidth = Math.Max(Width, DropDownWidth);
-            DropDownHeight = (visibleItems * ItemHeight) + 2;
+            DropDownHeight = (visibleItems * RowHeight) + 2;
         }
     }
 

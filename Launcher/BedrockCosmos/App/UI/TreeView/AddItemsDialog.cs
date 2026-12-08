@@ -44,6 +44,7 @@ namespace BedrockCosmos.App.UI
                 foreach (var item in category.Items)
                     _originalCategory[item] = category.Name;
 
+            SuspendLayout();
             Text = "Add Nodes";
             StartPosition = FormStartPosition.CenterParent;
             ShowInTaskbar = false;
@@ -148,6 +149,12 @@ namespace BedrockCosmos.App.UI
             Controls.Add(_picker);
             Controls.Add(footer);
 
+            // All sizes above are 96 DPI values; WinForms scales them from here.
+            AutoScaleDimensions = new SizeF(96f, 96f);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ResumeLayout(false);
+            PerformLayout();
+
             AcceptButton = _addButton;
             CancelButton = _cancelButton;
 
@@ -243,10 +250,21 @@ namespace BedrockCosmos.App.UI
 
             DropDownStyle = ComboBoxStyle.DropDownList;
             DrawMode = DrawMode.OwnerDrawFixed;
-            ItemHeight = 20;
+            IntegralHeight = false; // Set now: changing it later recreates the window handle.
+            ItemHeight = 20; // Replaced with a font-based height once the handle exists.
             BackColor = FieldColor;
             ForeColor = TextColor;
         }
+
+        private void UpdateItemHeight()
+        {
+            ItemHeight = Font.Height + LogicalToDeviceUnits(3);
+            DropDownHeight = ItemHeight * 8 + 2;
+        }
+
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); UpdateItemHeight(); }
+        protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); UpdateItemHeight(); }
+        protected override void OnDpiChangedAfterParent(EventArgs e) { base.OnDpiChangedAfterParent(e); UpdateItemHeight(); }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -270,9 +288,9 @@ namespace BedrockCosmos.App.UI
             using (var arrow = new SolidBrush(TextColor))
                 g.FillPolygon(arrow, new[]
                 {
-                    new Point(cx - 4, cy - 2),
-                    new Point(cx + 4, cy - 2),
-                    new Point(cx, cy + 2)
+                    new Point(cx - LogicalToDeviceUnits(4), cy - LogicalToDeviceUnits(2)),
+                    new Point(cx + LogicalToDeviceUnits(4), cy - LogicalToDeviceUnits(2)),
+                    new Point(cx, cy + LogicalToDeviceUnits(2))
                 });
 
             using (var borderPen = new Pen(border))

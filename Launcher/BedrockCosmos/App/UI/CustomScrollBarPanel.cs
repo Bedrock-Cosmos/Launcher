@@ -103,22 +103,22 @@ namespace BedrockCosmos.App.UI
 
         private int GetContentHeight()
         {
-            if (_contentHeight > 0)
-                return _contentHeight;
-
             int bottom = 0;
             foreach (Control c in Controls)
             {
                 if (!c.Visible) continue;
                 bottom = Math.Max(bottom, c.Bottom + _scrollOffset); // Undo current shift to get unscrolled bottom.
             }
-            return bottom + Padding.Bottom;
+            // Fixed height may be an unscaled 96 DPI value, so never let it cut off children.
+            return Math.Max(_contentHeight, bottom + Padding.Bottom);
         }
 
         private int MaxOffset => Math.Max(0, GetContentHeight() - ClientSize.Height);
 
         private Rectangle GetTrackRect() =>
-            new Rectangle(ClientSize.Width - ScrollBarWidth, 0, ScrollBarWidth, ClientSize.Height);
+            new Rectangle(ClientSize.Width - ScaledBarWidth, 0, ScaledBarWidth, ClientSize.Height);
+
+        private int ScaledBarWidth => LogicalToDeviceUnits(ScrollBarWidth);
 
         private Rectangle GetThumbRect()
         {
@@ -131,13 +131,13 @@ namespace BedrockCosmos.App.UI
 
             var track = GetTrackRect();
             double visibleRatio = (double)ClientSize.Height / content;
-            int thumbHeight = Math.Max(MinThumbHeight, (int)(track.Height * visibleRatio));
+            int thumbHeight = Math.Max(LogicalToDeviceUnits(MinThumbHeight), (int)(track.Height * visibleRatio));
 
             int scrollRange = Math.Max(1, content - ClientSize.Height);
             double scrollRatio = (double)_scrollOffset / scrollRange;
             int thumbTop = (int)(scrollRatio * (track.Height - thumbHeight));
 
-            return new Rectangle(track.X + 2, thumbTop, track.Width - 4, thumbHeight);
+            return new Rectangle(track.X + LogicalToDeviceUnits(2), thumbTop, track.Width - LogicalToDeviceUnits(4), thumbHeight);
         }
 
         public void ScrollToTop() => SetScrollOffset(0);
@@ -195,7 +195,7 @@ namespace BedrockCosmos.App.UI
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var thumbBrush = new SolidBrush(_thumbHot || _isDraggingThumb ? _thumbHoverColor : _thumbColor))
-            using (var path = RoundedRect(thumb, 4))
+            using (var path = RoundedRect(thumb, LogicalToDeviceUnits(4)))
                 g.FillPath(thumbBrush, path);
         }
 
@@ -288,7 +288,7 @@ namespace BedrockCosmos.App.UI
             if (e is HandledMouseEventArgs handled)
                 handled.Handled = true;
 
-            SetScrollOffset(_scrollOffset - (e.Delta / 120) * WheelStep);
+            SetScrollOffset(_scrollOffset - (e.Delta / 120) * LogicalToDeviceUnits(WheelStep));
         }
 
         #endregion
@@ -317,7 +317,7 @@ namespace BedrockCosmos.App.UI
 
         private void Child_MouseWheel(object sender, MouseEventArgs e)
         {
-            SetScrollOffset(_scrollOffset - (e.Delta / 120) * WheelStep);
+            SetScrollOffset(_scrollOffset - (e.Delta / 120) * LogicalToDeviceUnits(WheelStep));
             if (e is HandledMouseEventArgs handled)
                 handled.Handled = true;
         }

@@ -552,8 +552,8 @@
             this.SkinPackMenuEditorDescriptionLabel.Name = "SkinPackMenuEditorDescriptionLabel";
             this.SkinPackMenuEditorDescriptionLabel.Size = new System.Drawing.Size(657, 41);
             this.SkinPackMenuEditorDescriptionLabel.TabIndex = 35;
-            this.SkinPackMenuEditorDescriptionLabel.Text = "Allows you to customize which skin packs from Bedrock Cosmos are shown in Minecra" +
-    "ft\'s classic skins menu.";
+            this.SkinPackMenuEditorDescriptionLabel.Text = "Customize which skin packs from Bedrock Cosmos are shown in Minecraft\'s classic s" +
+    "kins menu.";
             this.SkinPackMenuEditorDescriptionLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // CapeMenuEditorDescriptionLabel
@@ -565,8 +565,7 @@
             this.CapeMenuEditorDescriptionLabel.Name = "CapeMenuEditorDescriptionLabel";
             this.CapeMenuEditorDescriptionLabel.Size = new System.Drawing.Size(661, 41);
             this.CapeMenuEditorDescriptionLabel.TabIndex = 34;
-            this.CapeMenuEditorDescriptionLabel.Text = "Allows you to customize which capes from Bedrock Cosmos are shown in Minecraft\'s " +
-    "cape menu.";
+            this.CapeMenuEditorDescriptionLabel.Text = "Customize which capes from Bedrock Cosmos are shown in Minecraft\'s cape menu.";
             this.CapeMenuEditorDescriptionLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // SkinPackMenuEditorTitleLabel
@@ -1084,7 +1083,7 @@
             this.NodeRarityComboBox.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.NodeRarityComboBox.DropDownHeight = 158;
             this.NodeRarityComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.NodeRarityComboBox.DropDownWidth = 263;
+            this.NodeRarityComboBox.DropDownWidth = 253;
             this.NodeRarityComboBox.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.NodeRarityComboBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.NodeRarityComboBox.FormattingEnabled = true;

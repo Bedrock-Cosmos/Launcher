@@ -17,6 +17,7 @@ namespace BedrockCosmos.App.UI
         private int _dragStartScrollOffset;
         private bool _thumbHot;
         private int _highlightedIndex = -1;
+        private bool _pressedOnItem;
 
         public GradientComboDropDownList(GradientComboBox owner)
         {
@@ -36,9 +37,9 @@ namespace BedrockCosmos.App.UI
 
         private int ItemCount => _owner.Items.Count;
 
-        private int ItemHeight => Math.Max(1, _owner.ItemHeight);
+        private int ItemHeight => Math.Max(1, _owner.RowHeight);
 
-        private int ScrollBarWidth => _owner.ScrollBarWidth;
+        private int ScrollBarWidth => LogicalToDeviceUnits(_owner.ScrollBarWidth);
 
         private int ContentHeight => ItemCount * ItemHeight;
 
@@ -46,6 +47,7 @@ namespace BedrockCosmos.App.UI
         public void PrepareForShow(int selectedIndex)
         {
             _highlightedIndex = selectedIndex;
+            _pressedOnItem = false;
             _scrollOffset = 0;
             ClampScrollOffset();
             if (selectedIndex > 0)
@@ -150,6 +152,7 @@ namespace BedrockCosmos.App.UI
             int index = IndexFromY(e.Y);
             if (index >= 0 && index < ItemCount)
             {
+                _pressedOnItem = true;
                 _highlightedIndex = index;
                 Invalidate();
             }
@@ -200,6 +203,10 @@ namespace BedrockCosmos.App.UI
 
             if (e.Button != MouseButtons.Left)
                 return;
+
+            if (!_pressedOnItem)
+                return;
+            _pressedOnItem = false;
 
             if (e.X >= ClientSize.Width - ScrollBarWidth)
                 return;

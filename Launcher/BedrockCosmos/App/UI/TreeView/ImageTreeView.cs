@@ -125,6 +125,44 @@ namespace BedrockCosmos.App.UI
         public int DragThreshold { get; set; } = 4;
 
         private const int ScrollBarWidth = 12;
+
+        private int _metricsDpi = 96; // DPI the pixel metrics are currently expressed in.
+
+        private void ScaleMetrics()
+        {
+            if (_isDesignMode || DeviceDpi == _metricsDpi)
+                return;
+
+            float factor = (float)DeviceDpi / _metricsDpi;
+            _metricsDpi = DeviceDpi;
+            Func<int, int> scale = v => (int)Math.Round(v * factor);
+
+            ItemSize = scale(ItemSize);
+            ItemPadding = scale(ItemPadding);
+            HeaderHeight = scale(HeaderHeight);
+            ItemLabelHeight = scale(ItemLabelHeight);
+            _searchBarHeight = scale(_searchBarHeight);
+
+            // Safety net so text always fits.
+            HeaderHeight = Math.Max(HeaderHeight, HeaderFont.Height + 4);
+            ItemLabelHeight = Math.Max(ItemLabelHeight, ItemFont.Height);
+
+            LayoutSearchBar();
+            RebuildLayout();
+            Invalidate();
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            ScaleMetrics();
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            ScaleMetrics();
+        }
         private const int MinThumbHeight = 24;
 
         #endregion
