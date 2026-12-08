@@ -249,6 +249,19 @@
   <metadata name="BackgroundModeTimer.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>116, 17</value>
   </metadata>
+  <data name="SettingsBackButton.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
+        DAAACwwBP0AiyAAAAZlJREFUaEPtmEErBWEUhq+ua2F1d9zCTvkP10p+gKzI4q6kxMrChs0VO1v1sOXP
+        +Ad2kkQsEEkSnRw1HWdYznfG99TU1Jxb9+k97zQzjUYm8wNgAOgAo3Jur4cAaALrwCVwrudNO5c0KrEI
+        vAAfetwAE3Y2WVRiC3guSMghqXTsfJKoxIIj8QishVgtldgw6yTHK9CLJDEH3DkS20DL/iY5VEL+rLdO
+        PTufJIUkPIl+pCSkE946SSfCSOROVE7uREr80on9EBKahDxeeOsUI4k/OrETSSJ3onLq0gl5x/Y68Rap
+        EyKxVLJOqyEkBGAEOHMkYnTiG2AMuDIiD8BKqE85wKA+L9lXVVm1mWgyLWATeDcy99qfUDLDfGFlLoBu
+        NBm5g0ky3potR5ORZA5LZMIlIzJeZ2TNcmcqI3cmVerYmZMSmWk7nzSFZLw1m4+YjNeZW0kmosy/6EzX
+        zidNHTtz5CQTtjO7joys2aydTxqVOXZkToG2nU+akmSugXE7mzwqcwA86avyXqivMUWAIWAKmJSPG/Z6
+        JiKfdmiiNRoJaKIAAAAASUVORK5CYII=
+</value>
+  </data>
   <data name="AboutButton.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
@@ -416,19 +429,6 @@
 Bedrock Cosmos will always remain free and open-source. Our Discord and GitHub information is below, where you can apply to become a creator, report bugs, or join our community!</value>
   </data>
   <data name="AboutBackButton.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-    <value>
-        iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DAAACwwBP0AiyAAAAZlJREFUaEPtmEErBWEUhq+ua2F1d9zCTvkP10p+gKzI4q6kxMrChs0VO1v1sOXP
-        +Ad2kkQsEEkSnRw1HWdYznfG99TU1Jxb9+k97zQzjUYm8wNgAOgAo3Jur4cAaALrwCVwrudNO5c0KrEI
-        vAAfetwAE3Y2WVRiC3guSMghqXTsfJKoxIIj8QishVgtldgw6yTHK9CLJDEH3DkS20DL/iY5VEL+rLdO
-        PTufJIUkPIl+pCSkE946SSfCSOROVE7uREr80on9EBKahDxeeOsUI4k/OrETSSJ3onLq0gl5x/Y68Rap
-        EyKxVLJOqyEkBGAEOHMkYnTiG2AMuDIiD8BKqE85wKA+L9lXVVm1mWgyLWATeDcy99qfUDLDfGFlLoBu
-        NBm5g0ky3potR5ORZA5LZMIlIzJeZ2TNcmcqI3cmVerYmZMSmWk7nzSFZLw1m4+YjNeZW0kmosy/6EzX
-        zidNHTtz5CQTtjO7joys2aydTxqVOXZkToG2nU+akmSugXE7mzwqcwA86avyXqivMUWAIWAKmJSPG/Z6
-        JiKfdmiiNRoJaKIAAAAASUVORK5CYII=
-</value>
-  </data>
-  <data name="SettingsBackButton.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
         DAAACwwBP0AiyAAAAZlJREFUaEPtmEErBWEUhq+ua2F1d9zCTvkP10p+gKzI4q6kxMrChs0VO1v1sOXP

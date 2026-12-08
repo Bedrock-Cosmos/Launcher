@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 // =============================================================================
 // Bedrock Cosmos - Copyright (c) 2026
@@ -134,36 +135,64 @@ namespace BedrockCosmos.App
             }
         }
 
-        internal async Task UpdateResponses()
+        internal async Task UpdateResponses(string fileUrl = "",
+            bool isDevMode = false,
+            IProgress<string> progress = null)
         {
-            string latestResponsesVersionStr = _latestResponsesVersion.ToString();
-            string fileUrl = "https://github.com/Bedrock-Cosmos/Responses/archive/refs/tags/" + latestResponsesVersionStr + ".zip";
-            string downloadPath = PathDefinitions.CosmosAppData + @"main.zip";
-            string extractPath = PathDefinitions.CosmosAppData;
+            string latestVersion = _latestResponsesVersion.ToString();
+            string downloadPath = Path.Combine(PathDefinitions.CosmosAppData, "main.zip");
 
-            if (_launchButton != null)
+            if (string.IsNullOrEmpty(fileUrl))
+                fileUrl = $"https://github.com/Bedrock-Cosmos/Responses/archive/refs/tags/{latestVersion}.zip";
+
+            if (!isDevMode && _launchButton != null)
                 UpdateLaunchButtonText(LanguageHandler.Get("Home.LaunchButton.Updating"));
 
+            progress?.Report("Downloading...");
+            try { await AsyncHttpOperations.DownloadFileAsync(fileUrl, downloadPath); }
+            catch (Exception ex)
+            {
+                CosmosConsole.WriteLine($"Unable to complete ZIP download: {ex}");
+                progress?.Report("Download failed.");
+                return;
+            }
+
+            progress?.Report("Deleting old files...");
             try
             {
-                await AsyncHttpOperations.DownloadFileAsync(fileUrl, downloadPath);
-                await AsyncHttpOperations.ExtractFileAsync(downloadPath, extractPath, true);
                 if (Directory.Exists(PathDefinitions.ResponsesDirectory))
-                {
-                    await Task.Run(() =>
-                    {
-                        Directory.Delete(PathDefinitions.ResponsesDirectory, true);
-                    });
-                }
-                await AsyncHttpOperations.MoveDirectoryAsync(PathDefinitions.CosmosAppData + "Responses-" + latestResponsesVersionStr, PathDefinitions.ResponsesDirectory, 3);
-
-                File.WriteAllText(PathDefinitions.MiscDirectory + @"ResponsesVersion.txt", latestResponsesVersionStr);
-                _currentResponsesVersion = _latestResponsesVersion;
+                    await Task.Run(() => Directory.Delete(PathDefinitions.ResponsesDirectory, true));
             }
             catch (Exception ex)
             {
-                CosmosConsole.WriteLine($"Zip download was unable to be completed due to {ex.GetType().Name}: {ex.Message}");
+                CosmosConsole.WriteLine($"Unable to fully delete old responses ({ex.GetType().Name}), overwriting instead.");
             }
+
+            progress?.Report("Extracting...");
+            try { await AsyncHttpOperations.ExtractFileAsync(downloadPath, PathDefinitions.ResponsesDirectory, true, true); }
+            catch (Exception ex)
+            {
+                CosmosConsole.WriteLine($"Unable to extract ZIP file: {ex}");
+                progress?.Report("Extraction failed.");
+                return;
+            }
+
+            if (!isDevMode)
+            {
+                try
+                {
+                    File.WriteAllText(Path.Combine(PathDefinitions.MiscDirectory, "ResponsesVersion.txt"), latestVersion);
+                    _currentResponsesVersion = _latestResponsesVersion;
+                }
+                catch (Exception ex)
+                {
+                    CosmosConsole.WriteLine($"Unable to mark responses update as completed: {ex}");
+                    return;
+                }
+            }
+
+            progress?.Report("Done!");
+            return;
         }
 
         internal void OpenMinecraft(string uri = "")

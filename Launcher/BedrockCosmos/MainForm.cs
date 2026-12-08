@@ -681,40 +681,11 @@ namespace BedrockCosmos
 
         private async void DownloadZipButton_Click(object sender, EventArgs e)
         {
-            string fileUrl = "https://github.com/Bedrock-Cosmos/Responses/archive/refs/heads/main.zip";
-            string downloadPath = PathDefinitions.CosmosAppData + @"main.zip";
-            string extractPath = PathDefinitions.CosmosAppData;
-
             DownloadZipButton.Enabled = false;
             DownloadZipProgressLabel.Visible = true;
-
-            try
-            {
-                DownloadZipProgressLabel.Text = "Downloading...";
-                await AsyncHttpOperations.DownloadFileAsync(fileUrl, downloadPath);
-
-                DownloadZipProgressLabel.Text = "Extracting...";
-                await AsyncHttpOperations.ExtractFileAsync(downloadPath, extractPath, true);
-
-                if (Directory.Exists(PathDefinitions.ResponsesDirectory))
-                {
-                    await Task.Run(() =>
-                    {
-                        Directory.Delete(PathDefinitions.ResponsesDirectory, true);
-                    });
-                }
-
-                await AsyncHttpOperations.MoveDirectoryAsync(PathDefinitions.CosmosAppData + "Responses-main", PathDefinitions.ResponsesDirectory, 3);
-
-                DownloadZipButton.Enabled = true;
-                DownloadZipProgressLabel.Text = "Done!";
-            }
-            catch (Exception ex)
-            {
-                DownloadZipButton.Enabled = true;
-                DownloadZipProgressLabel.Text = "Unable to download zip file.";
-                CosmosConsole.WriteLine($"Zip download was unable to be completed due to {ex.GetType().Name}: {ex.Message}");
-            }
+            var progress = new Progress<string>(status => DownloadZipProgressLabel.Text = status);
+            await launchManager.UpdateResponses("https://github.com/Bedrock-Cosmos/Responses/archive/refs/heads/main.zip", true, progress);
+            DownloadZipButton.Enabled = true;
         }
 
         private void EnableLoggingSwitch_CheckedChanged(object sender, EventArgs e)

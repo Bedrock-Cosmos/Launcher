@@ -44,7 +44,7 @@ namespace BedrockCosmos.App
             CosmosConsole.WriteLine($"Successfully downloaded file to {downloadPath}");
         }
 
-        internal static async Task ExtractFileAsync(string zipFilePath, string extractPath, bool deleteAfterExtracting)
+        internal static async Task ExtractFileAsync(string zipFilePath, string extractPath, bool deleteAfterExtracting, bool stripRootFolder = false)
         {
             if (!Directory.Exists(extractPath))
                 Directory.CreateDirectory(extractPath);
@@ -61,12 +61,24 @@ namespace BedrockCosmos.App
                 {
                     foreach (ZipArchiveEntry entry in archive.Entries)
                     {
-                        string destinationFilePath = Path.GetFullPath(Path.Combine(normalizedExtractRoot, entry.FullName));
+                        string relativeName = entry.FullName;
+
+                        if (stripRootFolder)
+                        {
+                            int slash = relativeName.IndexOf('/');
+                            if (slash < 0)
+                                continue; // Stray root-level file.
+                            relativeName = relativeName.Substring(slash + 1);
+                            if (relativeName.Length == 0)
+                                continue; // Root folder entry itself.
+                        }
+
+                        string destinationFilePath = Path.GetFullPath(Path.Combine(normalizedExtractRoot, relativeName));
 
                         if (!destinationFilePath.StartsWith(normalizedExtractRoot, StringComparison.OrdinalIgnoreCase))
                             throw new IOException($"Zip entry is outside of the target extraction directory: {entry.FullName}");
 
-                        if (entry.FullName.EndsWith("/"))
+                        if (relativeName.EndsWith("/"))
                             Directory.CreateDirectory(destinationFilePath);
                         else
                         {
