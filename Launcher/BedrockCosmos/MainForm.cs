@@ -279,6 +279,15 @@ namespace BedrockCosmos
                 ShowWarningDialogsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
             }
 
+            // Menu Editor - HD Thumbnails
+            ImageCache.SetHighQuality(SettingsManager.EditorHdThumbnails);
+            if (SettingsManager.EditorHdThumbnails)
+            {
+                HdThumbnailsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
+                HdThumbnailsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
+                HdThumbnailsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
+            }
+
             // Menu Editor - Show Node IDs
             if (SettingsManager.EditorNodeIds)
             {
@@ -951,6 +960,29 @@ namespace BedrockCosmos
                 ShowWarningDialogsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
                 ShowWarningDialogsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
             }
+        }
+
+        private void HDThumbnailsButton_Click(object sender, EventArgs e)
+        {
+            if (HdThumbnailsButton.NormalBackColor != Color.FromArgb(75, 75, 75))
+            {
+                SettingsManager.EditorHdThumbnails = false;
+                HdThumbnailsButton.NormalBackColor = Color.FromArgb(75, 75, 75);
+                HdThumbnailsButton.HoverBackColor = Color.FromArgb(75, 75, 75);
+                HdThumbnailsButton.PressedBackColor = Color.FromArgb(75, 75, 75);
+            }
+            else
+            {
+                SettingsManager.EditorHdThumbnails = true;
+                HdThumbnailsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
+                HdThumbnailsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
+                HdThumbnailsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
+            }
+
+            ImageCache.SetHighQuality(SettingsManager.EditorHdThumbnails);
+            CapeTreeView.Invalidate();
+            _previewRequestId = null;
+            UpdateNodePreview();
         }
 
         private void ShowNodeIdsButton_Click(object sender, EventArgs e)

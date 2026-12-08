@@ -23,8 +23,9 @@ namespace BedrockCosmos.App.UI
     {
         private const int MaxMemoryEntries = 300; // Max thumbnails in RAM at once.
 
-        private const int DecodeSize = 64; // Cache size, e.g. 64x64 pixels.
-        private const int PreviewSize = 128;
+        private static int DecodeSize = 64; // Cache size, e.g. 64x64 pixels.
+        private static int PreviewSize = 128;
+        private static int _generation; // Changes on every cache clear.
 
         private static readonly Dictionary<string, Image> Memory = new Dictionary<string, Image>();
         private static readonly LinkedList<string> RecencyOrder = new LinkedList<string>();
@@ -36,6 +37,16 @@ namespace BedrockCosmos.App.UI
 
         // Raised on a background thread once a thumbnail finishes loading.
         public static event Action<string> ImageLoaded;
+
+        public static void SetHighQuality(bool enabled)
+        {
+            lock (Lock)
+            {
+                DecodeSize = enabled ? 128 : 64;
+                PreviewSize = enabled ? 256 : 128;
+                ClearMemoryCache();
+            }
+        }
 
         // Returns the cached image for a node id, or null if not in memory yet.
         public static Image TryGet(string id)

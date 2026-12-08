@@ -23,6 +23,7 @@ namespace BedrockCosmos.App
         private static bool _news = true;
         private static bool _editorNodeCount = true;
         private static bool _editorWarningDialogs = true;
+        private static bool _editorHdThumbnails = false;
         private static bool _editorNodeIds = false;
         private static int _devMenuClicks = 0;
         private static bool _devMenuEnabled = false;
@@ -72,6 +73,12 @@ namespace BedrockCosmos.App
         {
             get { return _editorWarningDialogs; }
             set { _editorWarningDialogs = value; SaveSettings(); }
+        }
+
+        internal static bool EditorHdThumbnails
+        {
+            get { return _editorHdThumbnails; }
+            set { _editorHdThumbnails = value; SaveSettings(); }
         }
 
         internal static bool EditorNodeIds
@@ -147,6 +154,7 @@ namespace BedrockCosmos.App
                 News = _news,
                 EditorNodeCount = _editorNodeCount,
                 EditorConfirmationDialogs = _editorWarningDialogs,
+                EditorHdThumbnails = _editorHdThumbnails,
                 EditorNodeIds = _editorNodeIds,
                 DevMenuEnabled = _devMenuEnabled,
                 EnableLogging = _enableLogging,
@@ -176,6 +184,7 @@ namespace BedrockCosmos.App
                     try { _news = settings["News"]?.GetValue<bool>() ?? _news; } catch { }
                     try { _editorNodeCount = settings["EditorNodeCount"]?.GetValue<bool>() ?? _editorNodeCount; } catch { }
                     try { _editorWarningDialogs = settings["EditorConfirmationDialogs"]?.GetValue<bool>() ?? _editorWarningDialogs; } catch { }
+                    try { _editorHdThumbnails = settings["EditorHdThumbnails"]?.GetValue<bool>() ?? _editorHdThumbnails; } catch { }
                     try { _editorNodeIds = settings["EditorNodeIds"]?.GetValue<bool>() ?? _editorNodeIds; } catch { }
                     try { _devMenuEnabled = settings["DevMenuEnabled"]?.GetValue<bool>() ?? _devMenuEnabled; } catch { }
                     try { _enableLogging = settings["EnableLogging"]?.GetValue<bool>() ?? _enableLogging; } catch { }

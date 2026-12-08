@@ -52,6 +52,16 @@ namespace BedrockCosmos.App.UI
                 Invalidate();
             }
         }
+        private bool _ScaleImageWithDpi;
+
+        [Browsable(true)]
+        [DefaultValue(false)]
+        [Description("If true, ButtonImageSize is treated as a 100% size and scaled to the display DPI.")]
+        public bool ScaleImageWithDpi
+        {
+            get { return _ScaleImageWithDpi; }
+            set { _ScaleImageWithDpi = value; Invalidate(); }
+        }
 
         public SmoothingMode SmoothingType
         {
@@ -386,7 +396,10 @@ namespace BedrockCosmos.App.UI
 
             if (_ButtonImageSize != Size.Empty)
             {
-                targetSize = _ButtonImageSize;
+                targetSize = _ScaleImageWithDpi
+                    ? new Size(LogicalToDeviceUnits(_ButtonImageSize.Width),
+                        LogicalToDeviceUnits(_ButtonImageSize.Height))
+                    : _ButtonImageSize;
             }
             else
             {

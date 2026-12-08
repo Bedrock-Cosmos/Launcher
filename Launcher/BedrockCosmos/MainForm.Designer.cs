@@ -75,6 +75,7 @@
             this.LanguageDescriptionLabel = new System.Windows.Forms.Label();
             this.LanguageComboBox = new BedrockCosmos.App.UI.GradientComboBox();
             this.MenuEditorPage = new System.Windows.Forms.TabPage();
+            this.HdThumbnailsButton = new BedrockCosmos.App.UI.RoundButton();
             this.NodeUuidLabel = new System.Windows.Forms.Label();
             this.ShowWarningDialogsButton = new BedrockCosmos.App.UI.RoundButton();
             this.MultipleNodesIcon = new System.Windows.Forms.PictureBox();
@@ -835,6 +836,7 @@
             // MenuEditorPage
             // 
             this.MenuEditorPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.MenuEditorPage.Controls.Add(this.HdThumbnailsButton);
             this.MenuEditorPage.Controls.Add(this.NodeUuidLabel);
             this.MenuEditorPage.Controls.Add(this.ShowWarningDialogsButton);
             this.MenuEditorPage.Controls.Add(this.MultipleNodesIcon);
@@ -869,6 +871,35 @@
             this.MenuEditorPage.Size = new System.Drawing.Size(816, 440);
             this.MenuEditorPage.TabIndex = 6;
             this.MenuEditorPage.Text = "Menu Editor";
+            // 
+            // HdThumbnailsButton
+            // 
+            this.HdThumbnailsButton.BackColor = System.Drawing.Color.Transparent;
+            this.HdThumbnailsButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("HdThumbnailsButton.ButtonImage")));
+            this.HdThumbnailsButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.HdThumbnailsButton.ButtonImageSize = new System.Drawing.Size(24, 24);
+            this.HdThumbnailsButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.HdThumbnailsButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.HdThumbnailsButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.HdThumbnailsButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.HdThumbnailsButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.HdThumbnailsButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.HdThumbnailsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.HdThumbnailsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.HdThumbnailsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.HdThumbnailsButton.Location = new System.Drawing.Point(15, 142);
+            this.HdThumbnailsButton.MinimumSize = new System.Drawing.Size(30, 30);
+            this.HdThumbnailsButton.Name = "HdThumbnailsButton";
+            this.HdThumbnailsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.HdThumbnailsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.HdThumbnailsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.HdThumbnailsButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.HdThumbnailsButton.Radius = 5;
+            this.HdThumbnailsButton.Size = new System.Drawing.Size(32, 32);
+            this.HdThumbnailsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.HdThumbnailsButton.TabIndex = 42;
+            this.HdThumbnailsButton.TooltipText = "HD Thumbnails";
+            this.HdThumbnailsButton.Click += new System.EventHandler(this.HDThumbnailsButton_Click);
             // 
             // NodeUuidLabel
             // 
@@ -947,6 +978,7 @@
             this.ActiveNodePreview.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ActiveNodePreview.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ActiveNodePreview.Radius = 5;
+            this.ActiveNodePreview.ScaleImageWithDpi = true;
             this.ActiveNodePreview.Size = new System.Drawing.Size(128, 128);
             this.ActiveNodePreview.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.ActiveNodePreview.TabIndex = 39;
@@ -966,7 +998,7 @@
             this.ShowNodeIdsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ShowNodeIdsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ShowNodeIdsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ShowNodeIdsButton.Location = new System.Drawing.Point(15, 142);
+            this.ShowNodeIdsButton.Location = new System.Drawing.Point(15, 173);
             this.ShowNodeIdsButton.MinimumSize = new System.Drawing.Size(30, 30);
             this.ShowNodeIdsButton.Name = "ShowNodeIdsButton";
             this.ShowNodeIdsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -2114,6 +2146,7 @@
         private System.Windows.Forms.Label SkinPackMenuEditorDescriptionLabel;
         private System.Windows.Forms.Label CapeMenuEditorDescriptionLabel;
         private System.Windows.Forms.Label NodeUuidLabel;
+        private App.UI.RoundButton HdThumbnailsButton;
     }
 }
 
