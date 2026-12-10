@@ -27,6 +27,7 @@ namespace BedrockCosmos.App.UI
         private readonly Label _summary;
         private readonly DarkButton _addButton;
         private readonly DarkButton _cancelButton;
+        private string editorContext = "Cape";
 
         // Item to name of its category.
         private readonly Dictionary<ImageItem, string> _originalCategory = new Dictionary<ImageItem, string>();
@@ -37,15 +38,16 @@ namespace BedrockCosmos.App.UI
 
         // missingCategories: categories from the default JSON containing ONLY items the user doesn't have.
         // userCategories: the user's current categories (including custom ones) for the destination dropdown.
-        public AddItemsDialog(IEnumerable<ImageCategory> missingCategories, IEnumerable<ImageCategory> userCategories)
+        public AddItemsDialog(IEnumerable<ImageCategory> missingCategories, IEnumerable<ImageCategory> userCategories, string context = "Cape")
         {
+            editorContext = context;
             var missing = missingCategories.ToList();
             foreach (var category in missing)
                 foreach (var item in category.Items)
                     _originalCategory[item] = category.Name;
 
             SuspendLayout();
-            Text = "Add Nodes";
+            Text = LanguageHandler.Format("Editor.AddMenu.PopUpTitle", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), LanguageHandler.Get("Editor.Plural.Text").ToLower());
             StartPosition = FormStartPosition.CenterParent;
             ShowInTaskbar = false;
             MinimizeBox = false;
@@ -68,7 +70,8 @@ namespace BedrockCosmos.App.UI
                 AllowPasting = false,
                 AllowDeleting = false,
                 AllowRenaming = false,
-                ShowContextMenu = false
+                ShowContextMenu = false,
+                SearchPlaceholderText = LanguageHandler.Get("Editor.Operation.Search")
             };
             _picker.LoadData(missing);
             _picker.SelectionChanged += (s, e) => UpdateState();
@@ -77,7 +80,7 @@ namespace BedrockCosmos.App.UI
 
             var destinationLabel = new Label
             {
-                Text = "Add to",
+                Text = LanguageHandler.Get("Editor.AddMenu.AddTo"),
                 AutoSize = true,
                 Location = new Point(12, 17)
             };
@@ -93,8 +96,8 @@ namespace BedrockCosmos.App.UI
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
 
-            _destination.Items.Add(new DestinationOption { Kind = DestinationKind.Original, Text = "(Original Category)" });
-            _destination.Items.Add(new DestinationOption { Kind = DestinationKind.New, Text = "(New Category)" });
+            _destination.Items.Add(new DestinationOption { Kind = DestinationKind.Original, Text = $"({LanguageHandler.Get("Editor.AddMenu.OriginalCategory")})" });
+            _destination.Items.Add(new DestinationOption { Kind = DestinationKind.New, Text = $"({LanguageHandler.Get("Editor.AddMenu.NewCategory")})" });
             foreach (var category in userCategories)
                 _destination.Items.Add(new DestinationOption { Kind = DestinationKind.Existing, Text = category.Name });
             _destination.SelectedIndex = 0;
@@ -126,7 +129,7 @@ namespace BedrockCosmos.App.UI
 
             _cancelButton = new DarkButton
             {
-                Text = "Cancel",
+                Text = LanguageHandler.Get("Editor.AddMenu.Cancel"),
                 DialogResult = DialogResult.Cancel,
                 FlatStyle = FlatStyle.Flat,
                 Size = new Size(80, 28),
@@ -136,7 +139,7 @@ namespace BedrockCosmos.App.UI
 
             _addButton = new DarkButton
             {
-                Text = "Add selected",
+                Text = LanguageHandler.Get("Editor.AddMenu.AddSelected"),
                 FlatStyle = FlatStyle.Flat,
                 Size = new Size(110, 28),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right
@@ -186,8 +189,8 @@ namespace BedrockCosmos.App.UI
             _newCategoryBox.Visible = SelectedOption.Kind == DestinationKind.New;
             _summary.ForeColor = TextColor;
             _summary.Text = count == 0
-                ? "Select nodes to add"
-                : $"{count} node{(count == 1 ? "" : "s")} selected";
+                ? LanguageHandler.Format("Editor.AddMenu.SelectNodes", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), LanguageHandler.Get("Editor.Plural.Text").ToLower())
+                : LanguageHandler.Format("Editor.Status.Multiselect", count, LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), count == 1 ? "" : LanguageHandler.Get("Editor.Plural.Text").ToLower()).TrimEnd('.');
             _addButton.Enabled = count > 0;
         }
 
@@ -203,7 +206,7 @@ namespace BedrockCosmos.App.UI
             if (option.Kind == DestinationKind.New && newName.Length == 0)
             {
                 _summary.ForeColor = Color.IndianRed;
-                _summary.Text = "Enter a name for the new category.";
+                _summary.Text = LanguageHandler.Get("Editor.AddMenu.NameCategory");
                 _newCategoryBox.Focus();
                 return;
             }

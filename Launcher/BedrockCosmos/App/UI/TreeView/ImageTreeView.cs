@@ -1818,6 +1818,48 @@ namespace BedrockCosmos.App.UI
         private readonly Dictionary<ItemRarity, ToolStripMenuItem> _rarityOptionItems = new Dictionary<ItemRarity, ToolStripMenuItem>();
         private ToolStripMenuItem _deleteMenuItem;
 
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string CopyText
+        {
+            get => _copyMenuItem?.Text;
+            set { if (_copyMenuItem != null) _copyMenuItem.Text = value; }
+        }
+
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string CutText
+        {
+            get => _cutMenuItem?.Text;
+            set { if (_cutMenuItem != null) _cutMenuItem.Text = value; }
+        }
+
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string PasteText
+        {
+            get => _pasteMenuItem?.Text;
+            set { if (_pasteMenuItem != null) _pasteMenuItem.Text = value; }
+        }
+
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string RenameText
+        {
+            get => _renameMenuItem?.Text;
+            set { if (_renameMenuItem != null) _renameMenuItem.Text = value; }
+        }
+
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string RarityMenuText
+        {
+            get => _rarityMenuItem?.Text;
+            set { if (_rarityMenuItem != null) _rarityMenuItem.Text = value; }
+        }
+
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string DeleteText
+        {
+            get => _deleteMenuItem?.Text;
+            set { if (_deleteMenuItem != null) _deleteMenuItem.Text = value; }
+        }
+
         private void BuildContextMenu()
         {
             _contextMenu = new ContextMenuStrip
@@ -1908,6 +1950,28 @@ namespace BedrockCosmos.App.UI
                 if (!clipboardGroupVisible && !nodeGroupVisible)
                     e.Cancel = true;
             };
+        }
+
+        public void SetRarityText(ItemRarity rarity, string text)
+        {
+            if (_rarityOptionItems.TryGetValue(rarity, out var option))
+                option.Text = text;
+        }
+
+        public void SetContextMenuText(
+            string copy, string cut, string paste, string rename, string rarity, string delete,
+            IDictionary<ItemRarity, string> rarityNames = null)
+        {
+            CopyText = copy;
+            CutText = cut;
+            PasteText = paste;
+            RenameText = rename;
+            RarityMenuText = rarity;
+            DeleteText = delete;
+
+            if (rarityNames != null)
+                foreach (var pair in rarityNames)
+                    SetRarityText(pair.Key, pair.Value);
         }
 
         // Right-clicking a node that's part of the current multi-selection leaves the selection intact.

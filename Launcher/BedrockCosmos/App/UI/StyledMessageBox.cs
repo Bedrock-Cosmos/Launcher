@@ -128,6 +128,15 @@ namespace BedrockCosmos.App.UI
             }
         }
 
+        public static StyledMessageBox ShowBusy(IWin32Window owner, string text, string caption = null, Image customIcon = null)
+        {
+            var dialog = new StyledMessageBox(owner, text, caption ?? DefaultCaption,
+                new List<StyledMessageBoxButton>(), MessageBoxIcon.None, 0, customIcon, false);
+            dialog.Show(owner);
+            dialog.Refresh();
+            return dialog;
+        }
+
         private readonly float _scale;
         private readonly string _text;
         private readonly string _caption;
@@ -192,7 +201,8 @@ namespace BedrockCosmos.App.UI
 
             root.Controls.Add(BuildTitleBar(ownerForm), 0, 0);
             root.Controls.Add(BuildContent(), 0, 1);
-            root.Controls.Add(BuildButtonBar(defaultIndex, out _defaultControl), 0, 2);
+            if (items.Count > 0)
+                root.Controls.Add(BuildButtonBar(defaultIndex, out _defaultControl), 0, 2);
 
             Controls.Add(root);
             ResumeLayout(true);

@@ -4,6 +4,7 @@ using BedrockCosmos.App.MenuEditor;
 using BedrockCosmos.App.UI;
 using BedrockCosmos.Proxy;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -37,6 +38,8 @@ namespace BedrockCosmos
         // For window movement
         bool drag = false;
         Point startPoint = new Point(0, 0);
+
+        public string editorContext = "Cape";
 
         public MainForm()
         {
@@ -649,22 +652,117 @@ namespace BedrockCosmos
             else
                 StatusLabel.Text = "";
 
+            CapeTreeView.SetContextMenuText(
+                copy: LanguageHandler.Get("Editor.Operation.Copy"),
+                cut: LanguageHandler.Get("Editor.Operation.Cut"),
+                paste: LanguageHandler.Get("Editor.Operation.Paste"),
+                rename: LanguageHandler.Get("Editor.Operation.Rename"),
+                rarity: LanguageHandler.Get("Editor.Operation.Rarity"),
+                delete: LanguageHandler.Get("Editor.Operation.Delete"),
+                rarityNames: new Dictionary<ItemRarity, string>
+                {
+                    { ItemRarity.None,      LanguageHandler.Get("Editor.Rarity.None") },
+                    { ItemRarity.Common,    LanguageHandler.Get("Editor.Rarity.Common") },
+                    { ItemRarity.Uncommon,  LanguageHandler.Get("Editor.Rarity.Uncommon") },
+                    { ItemRarity.Rare,      LanguageHandler.Get("Editor.Rarity.Rare") },
+                    { ItemRarity.Epic,      LanguageHandler.Get("Editor.Rarity.Epic") },
+                    { ItemRarity.Legendary, LanguageHandler.Get("Editor.Rarity.Legendary") },
+                });
+
+            NodeRarityComboBox.Items[1] = LanguageHandler.Get("Editor.Rarity.Common");
+            NodeRarityComboBox.Items[2] = LanguageHandler.Get("Editor.Rarity.Uncommon");
+            NodeRarityComboBox.Items[3] = LanguageHandler.Get("Editor.Rarity.Rare");
+            NodeRarityComboBox.Items[4] = LanguageHandler.Get("Editor.Rarity.Epic");
+            NodeRarityComboBox.Items[5] = LanguageHandler.Get("Editor.Rarity.Legendary");
+            SaveMenuButton.TooltipText = LanguageHandler.Get("Editor.Operation.Save");
+            ExportMenuButton.TooltipText = LanguageHandler.Get("Editor.Operation.Export");
+            ImportMenuButton.TooltipText = LanguageHandler.Get("Editor.Operation.Import");
+            AddNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddCape");
+            AddCategoryButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddCategory");
+            CopyNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Copy");
+            CutNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Cut");
+            PasteNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Paste");
+            RenameNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Rename");
+            RemoveNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Delete");
+            ResetNodesButton.TooltipText = LanguageHandler.Get("Editor.Operation.ResetAll");
+            ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalCapes");
+            ShowWarningDialogsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowWarningDialogs");
+            HdThumbnailsButton.TooltipText = LanguageHandler.Get("Editor.Setting.HdThumbnails");
+            ShowNodeIdsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowCapeUUIDs");
+
             if (DiscordRichPresence.IsInitialized())
                 DiscordRichPresence.UpdatePresence();
         }
 
-        private void CapesEditorButton_Click(object sender, EventArgs e)
+        private async void CapesEditorButton_Click(object sender, EventArgs e)
         {
-            TabControl.SelectedTab = MenuEditorPage;
-            string activeCapesFile = "";
-            string customCapesFile = Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json");
-            string defaultCapesFile = Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json");
-            // Need to add a case for if the jsons have not been downloaded yet.
+            editorContext = "Cape";
+            AddNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddCape");
+            ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalCapes");
+            ShowNodeIdsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowCapeUUIDs");
 
-            if (File.Exists(customCapesFile))
-                activeCapesFile = customCapesFile;
+            await launchManager.InternetCheck();
+
+            if (launchManager.LatestResponsesVersion > 0)
+            {
+                if (launchManager.CheckResponsesUpdate() || !Directory.Exists(PathDefinitions.ResponsesDirectory))
+                {
+                    using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
+                    {
+                        await launchManager.UpdateResponses();
+                    }
+                }
+            }
+            else // Can still use offline if launched before.
+            {
+                if (!File.Exists(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json")) &&
+                    !File.Exists(Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json")))
+                {
+                    DialogResult resultNote = StyledMessageBox.Show(
+                    this,
+                    LanguageHandler.Get("Editor.NoInternet.Text"),
+                    LanguageHandler.Get("Editor.NoInternet.Title"),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning,
+                    showCloseButton: true);
+
+                    return;
+                }
+            }
+
+            TabControl.SelectedTab = MenuEditorPage;
+            LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+        }
+
+        private void SkinPacksEditorButton_Click(object sender, EventArgs e)
+        {
+            editorContext = "SkinPack";
+            AddNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddSkinPack");
+            ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalSkinPacks");
+            ShowNodeIdsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalSkinPacks");
+
+            // Temp
+            NodeStatus.Text = "";
+            NodeUuidLabel.Text = "";
+            NodeRarityComboBox.Text = "-";
+            ActiveNodePreview.ButtonImage = null;
+
+            TabControl.SelectedTab = MenuEditorPage;
+        }
+
+        private void LoadEditorMenu(string defaultFile, string customFile)
+        {
+            NodeStatus.Text = "";
+            NodeUuidLabel.Text = "";
+            NodeRarityComboBox.Text = "-";
+            ActiveNodePreview.ButtonImage = null;
+
+            string activeCapesFile = "";
+
+            if (File.Exists(customFile))
+                activeCapesFile = customFile;
             else
-                activeCapesFile = defaultCapesFile;
+                activeCapesFile = defaultFile;
 
             try
             {
@@ -674,18 +772,13 @@ namespace BedrockCosmos
                 CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
                 CapeTreeView.LoadData(capesDocument.Categories);
 
-                if (activeCapesFile == customCapesFile && hasCounts.HasValue)
+                if (activeCapesFile == customFile && hasCounts.HasValue)
                     SetNodeCountSetting(hasCounts.Value);
             }
             catch
             {
 
             }
-        }
-
-        private void SkinPacksEditorButton_Click(object sender, EventArgs e)
-        {
-            TabControl.SelectedTab = MenuEditorPage;
         }
 
         private async void DownloadZipButton_Click(object sender, EventArgs e)
@@ -856,7 +949,7 @@ namespace BedrockCosmos
             }
             else
             {
-                NodeStatus.Text = $"{CapeTreeView.GetSelectedNodeCount()} nodes selected.";
+                NodeStatus.Text = LanguageHandler.Format("Editor.Status.Multiselect", CapeTreeView.GetSelectedNodeCount(), LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), LanguageHandler.Get("Editor.Plural.Text").ToLower());
                 NodeRarityComboBox.Text = "-";
                 MultipleNodesIcon.Visible = true;
                 NodeUuidLabel.Visible = false;
@@ -1043,11 +1136,11 @@ namespace BedrockCosmos
             var available = capesDocument.GetMissingCategories(defaults, includeExisting: allowDuplicates);
             if (available.Count == 0)
             {
-                NodeStatus.Text = "Your menu already has every default item.";
+                NodeStatus.Text = LanguageHandler.Format("Editor.Status.AddFull", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower());
                 return;
             }
 
-            using (var dialog = new AddItemsDialog(available, capesDocument.Categories))
+            using (var dialog = new AddItemsDialog(available, capesDocument.Categories, editorContext))
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
@@ -1055,7 +1148,7 @@ namespace BedrockCosmos
                 var added = capesDocument.AddItemsFrom(defaults, dialog.Placements);
                 CapeTreeView.LoadData(capesDocument.Categories);
                 CapeTreeView.SelectNodes(added.Cast<object>());
-                NodeStatus.Text = $"{added.Count} node{(added.Count == 1 ? "" : "s")} added!";
+                NodeStatus.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), added.Count == 1 ? "" : LanguageHandler.Get("Editor.Plural.Text").ToLower());
             }
         }
 
@@ -1070,12 +1163,12 @@ namespace BedrockCosmos
                 return;
 
             int count = CapeTreeView.GetSelectedNodeCount();
-            string plural = count != 1 ? "s" : "";
+            string plural = count != 1 ? LanguageHandler.Get("Editor.Plural.Text").ToLower() : "";
 
             e.Cancel = StyledMessageBox.Show(
                 this,
-                $"This action will delete {count} node{plural}! Are you sure that you wish to proceed?",
-                "Delete",
+                LanguageHandler.Format("Editor.Delete.Text", count, LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), plural),
+                LanguageHandler.Get("Editor.Delete.Title"),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,
                 showCloseButton: true) != DialogResult.Yes;
@@ -1083,7 +1176,7 @@ namespace BedrockCosmos
 
         private void CapeTreeView_AfterDelete(object sender, NodesEventArgs e)
         {
-            NodeStatus.Text = "Nodes removed!";
+            NodeStatus.Text = LanguageHandler.Format("Editor.Status.RemovedNodes", LanguageHandler.Get($"Editor.{editorContext}.Text"), LanguageHandler.Get("Editor.Plural.Text").ToLower());
         }
 
         private void ResetNodesButton_Click(object sender, EventArgs e)
@@ -1092,8 +1185,8 @@ namespace BedrockCosmos
             {
                 DialogResult result = StyledMessageBox.Show(
                 this,
-                "This action will reset all menu items to their initial state! Are you sure that you wish to proceed?",
-                "Reset",
+                LanguageHandler.Get("Editor.Reset.Text"),
+                LanguageHandler.Get("Editor.Reset.Title"),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,
                 showCloseButton: true);
@@ -1106,7 +1199,7 @@ namespace BedrockCosmos
             capesDocument = ImageDocument.LoadFromMarketplaceJson(json);
             CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
             CapeTreeView.LoadData(capesDocument.Categories);
-            NodeStatus.Text = "Nodes reset!";
+            NodeStatus.Text = LanguageHandler.Format("Editor.Status.ResetNodes", LanguageHandler.Get($"Editor.{editorContext}.Text"), LanguageHandler.Get("Editor.Plural.Text").ToLower());
         }
 
         private void RenameNodeButton_Click(object sender, EventArgs e)
@@ -1148,7 +1241,7 @@ namespace BedrockCosmos
         {
             if (capesDocument == null)
             {
-                NodeStatus.Text = "Nothing loaded to save.";
+                NodeStatus.Text = LanguageHandler.Get("Editor.Status.EmptySave");
                 return;
             }
 
@@ -1157,14 +1250,14 @@ namespace BedrockCosmos
 
             string json = capesDocument.ToJson(indented: true, includeItemCountInCategoryName: CapeTreeView.ShowItemCountInHeader);
             File.WriteAllText(Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"), json, Encoding.UTF8);
-            NodeStatus.Text = "Saved!";
+            NodeStatus.Text = LanguageHandler.Get("Editor.Status.SavedNodes");
         }
 
         private void ExportMenuButton_Click(object sender, EventArgs e)
         {
             if (capesDocument == null)
             {
-                NodeStatus.Text = "Nothing loaded to export.";
+                NodeStatus.Text = LanguageHandler.Get("Editor.Status.EmptyExport");
                 return;
             }
 
@@ -1175,7 +1268,7 @@ namespace BedrockCosmos
             {
                 Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
                 FileName = defaultPath,
-                Title = "Export JSON file"
+                Title = LanguageHandler.Get("Editor.Export.PopUpTitle")
             })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
@@ -1183,7 +1276,7 @@ namespace BedrockCosmos
 
                 string json = capesDocument.ToJson(indented: true, includeItemCountInCategoryName: CapeTreeView.ShowItemCountInHeader);
                 File.WriteAllText(dialog.FileName, json, Encoding.UTF8);
-                NodeStatus.Text = "Exported!";
+                NodeStatus.Text = LanguageHandler.Get("Editor.Status.ExportedNodes");
             }
         }
 
@@ -1196,7 +1289,7 @@ namespace BedrockCosmos
             {
                 Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
                 InitialDirectory = userProfile,
-                Title = "Select a JSON file",
+                Title = LanguageHandler.Get("Editor.Import.PopUpTitle"),
                 CheckFileExists = true
                 //AutoUpgradeEnabled = false // Force legacy file dialogue.
             })
@@ -1206,15 +1299,12 @@ namespace BedrockCosmos
                 filePath = dialog.FileName;
             }
 
-            var merge = new StyledMessageBoxButton("Merge");
-            var overwrite = new StyledMessageBoxButton("Overwrite");
+            var merge = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Import.MergeButton"));
+            var overwrite = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Import.OverwriteButton"));
 
             var clicked = StyledMessageBox.Show(this,
-                "Select how you would like to import this JSON file.\n\n" +
-                "Merging will combine your current menu configuration with the uploaded JSON file.\n\n" +
-                "Overwriting will fully replace your current menu configuration with the uploaded JSON file " +
-                "(be sure to Export before doing this if you want to save your menu data).",
-                "Upload JSON",
+                LanguageHandler.Get("Editor.Import.Text"),
+                LanguageHandler.Get("Editor.Import.Title"),
                 new[] { merge, overwrite },
                 MessageBoxIcon.Question,
                 showCloseButton: true);
@@ -1237,8 +1327,8 @@ namespace BedrockCosmos
                 {
                     DialogResult resultNote = StyledMessageBox.Show(
                     this,
-                    "One or more imported nodes already existed in your menu configuration. The positions of these nodes were updated to match your imported JSON file.",
-                    "Duplicate Entry Found",
+                    LanguageHandler.Format("Editor.DuplicateFound.Text", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), LanguageHandler.Get("Editor.Plural.Text").ToLower()),
+                    LanguageHandler.Get("Editor.DuplicateFound.Title"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning,
                     showCloseButton: true);
@@ -1251,7 +1341,7 @@ namespace BedrockCosmos
                 CapeTreeView.LoadData(capesDocument.Categories);
             }
 
-            NodeStatus.Text = "Uploaded JSON!";
+            NodeStatus.Text = LanguageHandler.Get("Editor.Status.ImportedNodes");
         }
     }
 }
