@@ -25,7 +25,6 @@ namespace BedrockCosmos.App.UI
 
         private static int DecodeSize = 64; // Cache size, e.g. 64x64 pixels.
         private static int PreviewSize = 128;
-        private static int _generation; // Changes on every cache clear.
 
         private static readonly Dictionary<string, Image> Memory = new Dictionary<string, Image>();
         private static readonly LinkedList<string> RecencyOrder = new LinkedList<string>();

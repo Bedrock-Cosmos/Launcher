@@ -625,6 +625,12 @@ namespace BedrockCosmos
             DiscordLabel.Text = LanguageHandler.Get("About.DiscordLabel.Text");
             GitHubLabel.Text = LanguageHandler.Get("About.GitHubLabel.Text");
             WebsiteLabel.Text = LanguageHandler.Get("About.WebsiteLabel.Text");
+            CapeMenuEditorTitleLabel.Text = LanguageHandler.Get("Settings.CapeMenuEditor.Title");
+            CapeMenuEditorDescriptionLabel.Text = LanguageHandler.Get("Settings.CapeMenuEditor.Text");
+            CapeMenuEditorButton.Text = LanguageHandler.Get("Settings.Button.Open");
+            SkinPackMenuEditorTitleLabel.Text = LanguageHandler.Get("Settings.SkinPackMenuEditor.Title");
+            SkinPackMenuEditorDescriptionLabel.Text = LanguageHandler.Get("Settings.SkinPackMenuEditor.Text");
+            SkinPackMenuEditorButton.Text = LanguageHandler.Get("Settings.Button.Open");
             BackgroundModeTitleLabel.Text = LanguageHandler.Get("Settings.BackgroundMode.Title");
             BackgroundModeDescriptionLabel.Text = LanguageHandler.Get("Settings.BackgroundMode.Description");
             DiscordRichPresenceLabel.Text = LanguageHandler.Get("Settings.DiscordRichPresence.Title");
