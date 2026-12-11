@@ -75,6 +75,7 @@
             this.LanguageDescriptionLabel = new System.Windows.Forms.Label();
             this.LanguageComboBox = new BedrockCosmos.App.UI.GradientComboBox();
             this.MenuEditorPage = new System.Windows.Forms.TabPage();
+            this.AutoAddNewNodesButton = new BedrockCosmos.App.UI.RoundButton();
             this.HdThumbnailsButton = new BedrockCosmos.App.UI.RoundButton();
             this.NodeUuidLabel = new System.Windows.Forms.Label();
             this.ShowWarningDialogsButton = new BedrockCosmos.App.UI.RoundButton();
@@ -326,6 +327,7 @@
             this.LaunchButton.Location = new System.Drawing.Point(238, 175);
             this.LaunchButton.MinimumSize = new System.Drawing.Size(144, 47);
             this.LaunchButton.Name = "LaunchButton";
+            this.LaunchButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.LaunchButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.LaunchButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.LaunchButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
@@ -610,6 +612,7 @@
             this.SkinPackMenuEditorButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
             this.SkinPackMenuEditorButton.Location = new System.Drawing.Point(13, 117);
             this.SkinPackMenuEditorButton.Name = "SkinPackMenuEditorButton";
+            this.SkinPackMenuEditorButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.SkinPackMenuEditorButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.SkinPackMenuEditorButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.SkinPackMenuEditorButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -652,6 +655,7 @@
             this.CapeMenuEditorButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
             this.CapeMenuEditorButton.Location = new System.Drawing.Point(13, 42);
             this.CapeMenuEditorButton.Name = "CapeMenuEditorButton";
+            this.CapeMenuEditorButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.CapeMenuEditorButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.CapeMenuEditorButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.CapeMenuEditorButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -836,6 +840,7 @@
             // MenuEditorPage
             // 
             this.MenuEditorPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.MenuEditorPage.Controls.Add(this.AutoAddNewNodesButton);
             this.MenuEditorPage.Controls.Add(this.HdThumbnailsButton);
             this.MenuEditorPage.Controls.Add(this.NodeUuidLabel);
             this.MenuEditorPage.Controls.Add(this.ShowWarningDialogsButton);
@@ -872,6 +877,36 @@
             this.MenuEditorPage.TabIndex = 6;
             this.MenuEditorPage.Text = "Menu Editor";
             // 
+            // AutoAddNewNodesButton
+            // 
+            this.AutoAddNewNodesButton.BackColor = System.Drawing.Color.Transparent;
+            this.AutoAddNewNodesButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("AutoAddNewNodesButton.ButtonImage")));
+            this.AutoAddNewNodesButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.AutoAddNewNodesButton.ButtonImageSize = new System.Drawing.Size(24, 24);
+            this.AutoAddNewNodesButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.AutoAddNewNodesButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.AutoAddNewNodesButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.AutoAddNewNodesButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.AutoAddNewNodesButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.AutoAddNewNodesButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.AutoAddNewNodesButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.AutoAddNewNodesButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.AutoAddNewNodesButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.AutoAddNewNodesButton.Location = new System.Drawing.Point(15, 80);
+            this.AutoAddNewNodesButton.MinimumSize = new System.Drawing.Size(30, 30);
+            this.AutoAddNewNodesButton.Name = "AutoAddNewNodesButton";
+            this.AutoAddNewNodesButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.AutoAddNewNodesButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.AutoAddNewNodesButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.AutoAddNewNodesButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.AutoAddNewNodesButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.AutoAddNewNodesButton.Radius = 5;
+            this.AutoAddNewNodesButton.Size = new System.Drawing.Size(32, 32);
+            this.AutoAddNewNodesButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.AutoAddNewNodesButton.TabIndex = 43;
+            this.AutoAddNewNodesButton.TooltipText = "Automatically Add New Capes to Saved Menu";
+            this.AutoAddNewNodesButton.Click += new System.EventHandler(this.AutoAddNewNodesButton_Click);
+            // 
             // HdThumbnailsButton
             // 
             this.HdThumbnailsButton.BackColor = System.Drawing.Color.Transparent;
@@ -887,9 +922,10 @@
             this.HdThumbnailsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.HdThumbnailsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.HdThumbnailsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.HdThumbnailsButton.Location = new System.Drawing.Point(15, 142);
+            this.HdThumbnailsButton.Location = new System.Drawing.Point(15, 173);
             this.HdThumbnailsButton.MinimumSize = new System.Drawing.Size(30, 30);
             this.HdThumbnailsButton.Name = "HdThumbnailsButton";
+            this.HdThumbnailsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.HdThumbnailsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.HdThumbnailsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.HdThumbnailsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -929,9 +965,10 @@
             this.ShowWarningDialogsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ShowWarningDialogsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ShowWarningDialogsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ShowWarningDialogsButton.Location = new System.Drawing.Point(15, 111);
+            this.ShowWarningDialogsButton.Location = new System.Drawing.Point(15, 142);
             this.ShowWarningDialogsButton.MinimumSize = new System.Drawing.Size(30, 30);
             this.ShowWarningDialogsButton.Name = "ShowWarningDialogsButton";
+            this.ShowWarningDialogsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ShowWarningDialogsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ShowWarningDialogsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ShowWarningDialogsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -973,6 +1010,7 @@
             this.ActiveNodePreview.Location = new System.Drawing.Point(600, 130);
             this.ActiveNodePreview.MinimumSize = new System.Drawing.Size(10, 10);
             this.ActiveNodePreview.Name = "ActiveNodePreview";
+            this.ActiveNodePreview.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ActiveNodePreview.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ActiveNodePreview.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ActiveNodePreview.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -998,9 +1036,10 @@
             this.ShowNodeIdsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ShowNodeIdsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ShowNodeIdsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ShowNodeIdsButton.Location = new System.Drawing.Point(15, 173);
+            this.ShowNodeIdsButton.Location = new System.Drawing.Point(15, 204);
             this.ShowNodeIdsButton.MinimumSize = new System.Drawing.Size(30, 30);
             this.ShowNodeIdsButton.Name = "ShowNodeIdsButton";
+            this.ShowNodeIdsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ShowNodeIdsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ShowNodeIdsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ShowNodeIdsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1027,9 +1066,10 @@
             this.ShowNodeCountButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ShowNodeCountButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ShowNodeCountButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ShowNodeCountButton.Location = new System.Drawing.Point(15, 80);
+            this.ShowNodeCountButton.Location = new System.Drawing.Point(15, 111);
             this.ShowNodeCountButton.MinimumSize = new System.Drawing.Size(30, 30);
             this.ShowNodeCountButton.Name = "ShowNodeCountButton";
+            this.ShowNodeCountButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ShowNodeCountButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ShowNodeCountButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ShowNodeCountButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1059,6 +1099,7 @@
             this.ImportMenuButton.Location = new System.Drawing.Point(116, 42);
             this.ImportMenuButton.MinimumSize = new System.Drawing.Size(30, 30);
             this.ImportMenuButton.Name = "ImportMenuButton";
+            this.ImportMenuButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ImportMenuButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ImportMenuButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ImportMenuButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1088,6 +1129,7 @@
             this.SaveMenuButton.Location = new System.Drawing.Point(54, 42);
             this.SaveMenuButton.MinimumSize = new System.Drawing.Size(30, 30);
             this.SaveMenuButton.Name = "SaveMenuButton";
+            this.SaveMenuButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.SaveMenuButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.SaveMenuButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.SaveMenuButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1160,6 +1202,7 @@
             this.ExportMenuButton.Location = new System.Drawing.Point(85, 42);
             this.ExportMenuButton.MinimumSize = new System.Drawing.Size(30, 30);
             this.ExportMenuButton.Name = "ExportMenuButton";
+            this.ExportMenuButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ExportMenuButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ExportMenuButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ExportMenuButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1190,6 +1233,7 @@
             this.RenameNodeButton.Location = new System.Drawing.Point(428, 42);
             this.RenameNodeButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.RenameNodeButton.Name = "RenameNodeButton";
+            this.RenameNodeButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.RenameNodeButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.RenameNodeButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.RenameNodeButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1219,6 +1263,7 @@
             this.AddCategoryButton.Location = new System.Drawing.Point(335, 42);
             this.AddCategoryButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.AddCategoryButton.Name = "AddCategoryButton";
+            this.AddCategoryButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.AddCategoryButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.AddCategoryButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.AddCategoryButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1286,6 +1331,7 @@
             this.PasteNodeButton.Location = new System.Drawing.Point(397, 42);
             this.PasteNodeButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.PasteNodeButton.Name = "PasteNodeButton";
+            this.PasteNodeButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.PasteNodeButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.PasteNodeButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.PasteNodeButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1315,6 +1361,7 @@
             this.CutNodeButton.Location = new System.Drawing.Point(366, 42);
             this.CutNodeButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.CutNodeButton.Name = "CutNodeButton";
+            this.CutNodeButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.CutNodeButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.CutNodeButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.CutNodeButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1344,6 +1391,7 @@
             this.CopyNodeButton.Location = new System.Drawing.Point(521, 42);
             this.CopyNodeButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.CopyNodeButton.Name = "CopyNodeButton";
+            this.CopyNodeButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.CopyNodeButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.CopyNodeButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.CopyNodeButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1381,6 +1429,7 @@
             this.CapeTreeView.LegendaryRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(180)))), ((int)(((byte)(30)))));
             this.CapeTreeView.Location = new System.Drawing.Point(54, 80);
             this.CapeTreeView.Name = "CapeTreeView";
+            this.CapeTreeView.NewMarker = BedrockCosmos.App.UI.NewMarkerMode.UntilClicked;
             this.CapeTreeView.PastePlacement = BedrockCosmos.App.UI.ImageTreeView.PastePosition.Left;
             this.CapeTreeView.RareRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(120)))), ((int)(((byte)(246)))));
             this.CapeTreeView.SearchBarBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
@@ -1421,6 +1470,7 @@
             this.ResetNodesButton.Location = new System.Drawing.Point(490, 42);
             this.ResetNodesButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.ResetNodesButton.Name = "ResetNodesButton";
+            this.ResetNodesButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ResetNodesButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ResetNodesButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ResetNodesButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1450,6 +1500,7 @@
             this.RemoveNodeButton.Location = new System.Drawing.Point(459, 42);
             this.RemoveNodeButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.RemoveNodeButton.Name = "RemoveNodeButton";
+            this.RemoveNodeButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.RemoveNodeButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.RemoveNodeButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.RemoveNodeButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1479,6 +1530,7 @@
             this.AddNodeButton.Location = new System.Drawing.Point(304, 42);
             this.AddNodeButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.AddNodeButton.Name = "AddNodeButton";
+            this.AddNodeButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.AddNodeButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.AddNodeButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.AddNodeButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1678,6 +1730,7 @@
             this.CancelUpdateButton.Location = new System.Drawing.Point(412, 283);
             this.CancelUpdateButton.MinimumSize = new System.Drawing.Size(144, 47);
             this.CancelUpdateButton.Name = "CancelUpdateButton";
+            this.CancelUpdateButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.CancelUpdateButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.CancelUpdateButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.CancelUpdateButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1707,6 +1760,7 @@
             this.UpdateButton.Location = new System.Drawing.Point(245, 283);
             this.UpdateButton.MinimumSize = new System.Drawing.Size(144, 47);
             this.UpdateButton.Name = "UpdateButton";
+            this.UpdateButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.UpdateButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.UpdateButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.UpdateButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1843,6 +1897,7 @@
             this.FixProxyHangButton.Location = new System.Drawing.Point(19, 190);
             this.FixProxyHangButton.MinimumSize = new System.Drawing.Size(144, 47);
             this.FixProxyHangButton.Name = "FixProxyHangButton";
+            this.FixProxyHangButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.FixProxyHangButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.FixProxyHangButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.FixProxyHangButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1872,6 +1927,7 @@
             this.ResetNewsButton.Location = new System.Drawing.Point(19, 240);
             this.ResetNewsButton.MinimumSize = new System.Drawing.Size(144, 47);
             this.ResetNewsButton.Name = "ResetNewsButton";
+            this.ResetNewsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ResetNewsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ResetNewsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ResetNewsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1901,6 +1957,7 @@
             this.DisableDevMenuButton.Location = new System.Drawing.Point(19, 290);
             this.DisableDevMenuButton.MinimumSize = new System.Drawing.Size(144, 47);
             this.DisableDevMenuButton.Name = "DisableDevMenuButton";
+            this.DisableDevMenuButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.DisableDevMenuButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.DisableDevMenuButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.DisableDevMenuButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1930,6 +1987,7 @@
             this.ClearLogsButton.Location = new System.Drawing.Point(19, 140);
             this.ClearLogsButton.MinimumSize = new System.Drawing.Size(144, 47);
             this.ClearLogsButton.Name = "ClearLogsButton";
+            this.ClearLogsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ClearLogsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ClearLogsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ClearLogsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1974,6 +2032,7 @@
             this.DownloadZipButton.Location = new System.Drawing.Point(19, 40);
             this.DownloadZipButton.MinimumSize = new System.Drawing.Size(144, 47);
             this.DownloadZipButton.Name = "DownloadZipButton";
+            this.DownloadZipButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.DownloadZipButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.DownloadZipButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.DownloadZipButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -2003,6 +2062,7 @@
             this.ExportLogsButton.Location = new System.Drawing.Point(19, 90);
             this.ExportLogsButton.MinimumSize = new System.Drawing.Size(144, 47);
             this.ExportLogsButton.Name = "ExportLogsButton";
+            this.ExportLogsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ExportLogsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ExportLogsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.ExportLogsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -2147,6 +2207,7 @@
         private System.Windows.Forms.Label CapeMenuEditorDescriptionLabel;
         private System.Windows.Forms.Label NodeUuidLabel;
         private App.UI.RoundButton HdThumbnailsButton;
+        private App.UI.RoundButton AutoAddNewNodesButton;
     }
 }
 

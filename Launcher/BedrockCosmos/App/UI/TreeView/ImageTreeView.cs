@@ -20,13 +20,14 @@ using System.Windows.Forms;
 
 namespace BedrockCosmos.App.UI
 {
+    public enum NewMarkerMode { Off, UntilViewed, UntilClicked }
+
     public class ImageTreeView : Control
     {
         #region Events
 
         public event EventHandler SelectionChanged;
         public event EventHandler DataChanged;
-
 
         [Category("Action"), Description("Raised before selected nodes are copied.")]
         public event EventHandler<NodesCancelEventArgs> BeforeCopy;
@@ -358,6 +359,9 @@ namespace BedrockCosmos.App.UI
             _autoScrollTimer = new Timer { Interval = 40 };
             _autoScrollTimer.Tick += OnAutoScrollTick;
 
+            // "Until viewed" mode, new items that stayed on screen for the interval are marked as seen.
+            _seenTimer.Tick += OnSeenTimerTick;
+
             BuildContextMenu();
         }
 
@@ -403,6 +407,10 @@ namespace BedrockCosmos.App.UI
                 _headerFormat?.Dispose();
                 _itemLabelFormat?.Dispose();
                 _noResultsFormat?.Dispose();
+
+                _seenTimer.Stop();
+                _seenTimer.Tick -= OnSeenTimerTick;
+                _seenTimer.Dispose();
             }
 
             base.Dispose(disposing);
@@ -1208,6 +1216,7 @@ namespace BedrockCosmos.App.UI
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            _visibleNew.Clear();
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(IdleBackColor);
@@ -1251,6 +1260,8 @@ namespace BedrockCosmos.App.UI
 
             if (SearchBarVisible)
                 DrawSearchBar(g);
+
+            if (_visibleNew.Count > 0 && !_seenTimer.Enabled) _seenTimer.Start();
         }
 
         private void DrawHeaderRow(Graphics g, HeaderVisualRow row, int drawTop)
@@ -1435,9 +1446,12 @@ namespace BedrockCosmos.App.UI
                 g.DrawString(item.Title, ItemFont, brush, labelRect, ItemLabelFormat);
             }
 
-            if (item.IsNew)
-                using (var brush = new SolidBrush(EnabledHighlightColor))
-                    g.FillEllipse(brush, x + ItemSize - 12, y + 3, 9, 9);
+            if (item.IsNew && NewMarker != NewMarkerMode.Off)
+            {
+                DrawNewMarker(g, x, y);
+                if (NewMarker == NewMarkerMode.UntilViewed)
+                    _visibleNew.Add(item);
+            }
         }
 
         // Gets the display color for a rarity, false if none or rarity is turned off.
@@ -1503,6 +1517,22 @@ namespace BedrockCosmos.App.UI
             {
                 int sunSize = Math.Max(4, rect.Width / 6);
                 g.FillEllipse(brush, rect.Right - sunSize - 4, rect.Top + 4, sunSize, sunSize);
+            }
+        }
+        private void DrawNewMarker(Graphics g, int x, int y)
+        {
+            const int half = 5;
+            int cx = x + ItemSize - 9, cy = y + 9;
+            var points = new[]
+            {
+                new Point(cx, cy - half), new Point(cx + half, cy),
+                new Point(cx, cy + half), new Point(cx - half, cy)
+            };
+            using (var fill = new SolidBrush(EnabledHighlightColor))
+            using (var outline = new Pen(IdleBackColor, 1.5f))
+            {
+                g.FillPolygon(fill, points);
+                g.DrawPolygon(outline, points);
             }
         }
 
@@ -1589,6 +1619,9 @@ namespace BedrockCosmos.App.UI
             }
 
             var hit = HitTest(ToViewport(e.Location));
+
+            if (NewMarker == NewMarkerMode.UntilClicked && hit.Node is ImageItem clickedItem)
+                MarkSeen(new[] { clickedItem });
 
             if (hit.Node is ImageCategory hitCategory)
             {
@@ -3151,6 +3184,45 @@ namespace BedrockCosmos.App.UI
             SelectionChanged?.Invoke(this, EventArgs.Empty);
         }
 
+        public NewMarkerMode NewMarker { get; set; } = NewMarkerMode.UntilClicked;
+        public event Action<IReadOnlyList<ImageItem>> NewItemsSeen;
+        private readonly List<ImageItem> _visibleNew = new List<ImageItem>();
+        private readonly Timer _seenTimer = new Timer { Interval = 1500 };
+
+        private void OnSeenTimerTick(object sender, EventArgs e)
+        {
+            _seenTimer.Stop();
+
+            // Not actually on screen (like switching tabs during interval).
+            if (!Visible)
+            {
+                _visibleNew.Clear();
+                return;
+            }
+
+            MarkSeen(_visibleNew.ToList());
+        }
+
+        private void MarkSeen(IReadOnlyList<ImageItem> items)
+        {
+            var changed = items.Where(i => i.IsNew).ToList();
+            if (changed.Count == 0) return;
+
+            foreach (var item in changed) item.IsNew = false;
+            NewItemsSeen?.Invoke(changed);
+            Invalidate();
+        }
+
+        public void ClearNewMarkers()
+        {
+            foreach (var category in _categories)
+                foreach (var item in category.Items)
+                    item.IsNew = false;
+
+            _visibleNew.Clear();
+            Invalidate();
+        }
+
         #endregion
 
         #region Expand / collapse
@@ -3171,7 +3243,6 @@ namespace BedrockCosmos.App.UI
             category.IsExpanded = !category.IsExpanded;
             RebuildLayout();
             Invalidate();
-            DataChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void ExpandAll()
@@ -3180,7 +3251,6 @@ namespace BedrockCosmos.App.UI
             _filterCollapsed.Clear();
             RebuildLayout();
             Invalidate();
-            DataChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void CollapseAll()
@@ -3190,7 +3260,6 @@ namespace BedrockCosmos.App.UI
                 foreach (var category in _categories) _filterCollapsed.Add(category);
             RebuildLayout();
             Invalidate();
-            DataChanged?.Invoke(this, EventArgs.Empty);
         }
 
         #endregion

@@ -697,22 +697,63 @@ namespace BedrockCosmos.App.UI
             return result;
         }
 
-        public List<ImageItem> AddItemsFrom(ImageDocument source, IEnumerable<(ImageItem Item, string CategoryName)> placements)
+        // Returns the category with this name (first match, or by role for Default/Creator Capes), creating it if needed.
+        // A created category goes to the top or the end.
+        public ImageCategory EnsureCategory(string name, bool atTop = false)
         {
+            string normalized = CapeMenuEditor.NormalizeCategoryName(name);
+            ImageCategory existing = FindCategoryForMerge(normalized);
+            if (existing != null)
+                return existing;
+
+            var created = new ImageCategory { Name = normalized, IsExpanded = true };
+            if (atTop)
+                Categories.Insert(0, created);
+            else
+                Categories.Add(created);
+
+            return created;
+        }
+
+        public List<ImageItem> AddItemsFrom(ImageDocument source, IEnumerable<(ImageItem Item, string CategoryName)> placements,
+            bool keepDefaultOrder = true)
+        {
+            // Where every source item sits (category, position in category).
+            var sourceCategoryOf = new Dictionary<ImageItem, int>();
+            var sourceIndexOf = new Dictionary<ImageItem, int>();
+            for (int cat = 0; cat < source.Categories.Count; cat++)
+            {
+                var items = source.Categories[cat].Items;
+                for (int idx = 0; idx < items.Count; idx++)
+                {
+                    sourceCategoryOf[items[idx]] = cat;
+                    sourceIndexOf[items[idx]] = idx;
+                }
+            }
+
+            var ordered = placements
+                .OrderBy(p => sourceCategoryOf.TryGetValue(p.Item, out int catIndex) ? catIndex : int.MaxValue)
+                .ThenBy(p => sourceIndexOf.TryGetValue(p.Item, out int itemIndex) ? itemIndex : int.MaxValue)
+                .ToList();
+
             var added = new List<ImageItem>();
-            foreach (var p in placements)
+            foreach (var p in ordered)
             {
                 string name = CapeMenuEditor.NormalizeCategoryName(p.CategoryName);
                 ImageCategory target = FindCategoryForMerge(name);
 
                 if (target == null)
                 {
-                    target = new ImageCategory { Name = name };
-                    Categories.Add(target);
+                    target = new ImageCategory { Name = name, IsExpanded = true };
+                    int categoryIndex = keepDefaultOrder ? FindCategoryInsertIndex(name, source) : Categories.Count;
+                    Categories.Insert(categoryIndex, target);
                 }
 
                 target.IsExpanded = true;
-                target.Items.Add(p.Item); // Keeps original marketplace ID.
+                int insertAt = keepDefaultOrder
+                    ? FindItemInsertIndex(target, p.Item, source, sourceCategoryOf, sourceIndexOf)
+                    : target.Items.Count;
+                target.Items.Insert(insertAt, p.Item);
 
                 if (source._itemNodes.TryGetValue(p.Item, out var node))
                     _itemNodes[p.Item] = (JsonObject)node.DeepClone();
@@ -720,6 +761,100 @@ namespace BedrockCosmos.App.UI
                 added.Add(p.Item);
             }
             return added;
+        }
+
+        private int FindCategoryInsertIndex(string name, ImageDocument source)
+        {
+            int sourceIndex = source.Categories.FindIndex(c => string.Equals(
+                StripTrailingCount(c.Name)?.Trim(), name?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (sourceIndex < 0)
+                return Categories.Count;
+
+            int previousIndex = -1;
+            for (int k = sourceIndex - 1; k >= 0 && previousIndex < 0; k--)
+            {
+                var neighbour = FindCategoryForMerge(CapeMenuEditor.NormalizeCategoryName(source.Categories[k].Name));
+                if (neighbour != null)
+                    previousIndex = Categories.IndexOf(neighbour);
+            }
+
+            int nextIndex = -1;
+            for (int k = sourceIndex + 1; k < source.Categories.Count && nextIndex < 0; k++)
+            {
+                var neighbour = FindCategoryForMerge(CapeMenuEditor.NormalizeCategoryName(source.Categories[k].Name));
+                if (neighbour != null)
+                    nextIndex = Categories.IndexOf(neighbour);
+            }
+
+            if (previousIndex >= 0 && nextIndex >= 0 && previousIndex < nextIndex)
+                return previousIndex + 1;
+
+            // First in source category, nothing can come before it.
+            if (sourceIndex == 0 && nextIndex >= 0)
+                return nextIndex;
+
+            // Last in source category, nothing can come after it.
+            if (sourceIndex == source.Categories.Count - 1 && previousIndex >= 0)
+                return previousIndex + 1;
+
+            return Categories.Count;
+        }
+
+        private static int FindItemInsertIndex(ImageCategory target, ImageItem item, ImageDocument source,
+            Dictionary<ImageItem, int> sourceCategoryOf, Dictionary<ImageItem, int> sourceIndexOf)
+        {
+            if (!sourceCategoryOf.TryGetValue(item, out int categoryIndex) ||
+                !sourceIndexOf.TryGetValue(item, out int position))
+                return target.Items.Count;
+
+            var siblings = source.Categories[categoryIndex].Items;
+
+            int previousIndex = -1;
+            for (int i = position - 1; i >= 0 && previousIndex < 0; i--)
+                previousIndex = IndexOfId(target.Items, siblings[i].Id);
+
+            int nextIndex = -1;
+            for (int i = position + 1; i < siblings.Count && nextIndex < 0; i++)
+                nextIndex = IndexOfId(target.Items, siblings[i].Id);
+
+            if (previousIndex >= 0 && nextIndex >= 0 && previousIndex < nextIndex)
+                return previousIndex + 1;
+
+            // First in source category, nothing can come before it.
+            if (position == 0 && nextIndex >= 0)
+                return nextIndex;
+
+            // Last in source category, nothing can come after it.
+            if (position == siblings.Count - 1 && previousIndex >= 0)
+                return previousIndex + 1;
+
+            return target.Items.Count;
+        }
+
+        private static int IndexOfId(List<ImageItem> items, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return -1;
+
+            for (int i = 0; i < items.Count; i++)
+                if (string.Equals(items[i].Id, id, StringComparison.OrdinalIgnoreCase))
+                    return i;
+
+            return -1;
+        }
+
+        public int RemoveItemsById(ISet<string> ids)
+        {
+            int removed = 0;
+            foreach (var category in Categories)
+                removed += category.Items.RemoveAll(i =>
+                {
+                    bool hit = !string.IsNullOrEmpty(i.Id) && ids.Contains(i.Id);
+                    if (hit) _itemNodes.Remove(i);
+                    return hit;
+                });
+            return removed;
         }
 
         private static JsonObject BuildStandardHeaderText(string value)

@@ -526,6 +526,47 @@ namespace BedrockCosmos.App.UI
             FillButton(g);
             DrawButtonImage(g);
             DrawButton(g);
+
+
+            if (_ShowNewMarker)
+                DrawNewMarker(g);
+        }
+
+        private bool _ShowNewMarker = false;
+
+        [Category("Appearance"), DefaultValue(false)]
+        public bool ShowNewMarker
+        {
+            get { return _ShowNewMarker; }
+            set
+            {
+                if (_ShowNewMarker == value)
+                    return;
+
+                _ShowNewMarker = value;
+                Invalidate();
+            }
+        }
+
+        public Color NewMarkerColor { get; set; } = Color.FromArgb(0, 188, 71);
+
+        private void DrawNewMarker(Graphics g)
+        {
+            const int half = 6;
+            int cx = (int)buttonRect.Right - 12;
+            int cy = (int)buttonRect.Top + 12;
+            var points = new[]
+            {
+                new Point(cx, cy - half), new Point(cx + half, cy),
+                new Point(cx, cy + half), new Point(cx - half, cy)
+            };
+
+            using (var fill = new SolidBrush(NewMarkerColor))
+            using (var outline = new Pen(Color.FromArgb(20, 20, 20), 1.5f))
+            {
+                g.FillPolygon(fill, points);
+                g.DrawPolygon(outline, points);
+            }
         }
 
         private void OnAnimation(object sender, EventArgs e)

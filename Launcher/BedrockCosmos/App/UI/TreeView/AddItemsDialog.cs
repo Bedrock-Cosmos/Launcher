@@ -4,6 +4,16 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
+// =============================================================================
+// Bedrock Cosmos - Copyright (c) 2026
+//
+// This file is part of Bedrock Cosmos, licensed under the MIT License.
+// You must read and agree to the terms of the MIT License before using,
+// copying, modifying, or distributing this code.
+//
+// MIT License - Full terms: https://opensource.org/licenses/MIT
+// =============================================================================
+
 namespace BedrockCosmos.App.UI
 {
     public sealed class AddItemsDialog : Form
@@ -32,7 +42,9 @@ namespace BedrockCosmos.App.UI
         // Item to name of its category.
         private readonly Dictionary<ImageItem, string> _originalCategory = new Dictionary<ImageItem, string>();
 
-        // Filled when the user clicks Add.
+        // Keeps items in their original positions if possible, used in Original Category.
+        public bool KeepDefaultOrder { get; private set; } = true;
+
         public List<(ImageItem Item, string CategoryName)> Placements { get; private set; } =
             new List<(ImageItem Item, string CategoryName)>();
 
@@ -47,7 +59,7 @@ namespace BedrockCosmos.App.UI
                     _originalCategory[item] = category.Name;
 
             SuspendLayout();
-            Text = LanguageHandler.Format("Editor.AddMenu.PopUpTitle", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), LanguageHandler.Get("Editor.Plural.Text").ToLower());
+            Text = LanguageHandler.Format("Editor.AddMenu.PopUpTitle", LanguageHandler.Get($"Editor.{editorContext}.Text"), LanguageHandler.Get("Editor.Plural.Text").ToLower());
             StartPosition = FormStartPosition.CenterParent;
             ShowInTaskbar = false;
             MinimizeBox = false;
@@ -174,6 +186,14 @@ namespace BedrockCosmos.App.UI
 
         private DestinationOption SelectedOption => (DestinationOption)_destination.SelectedItem;
 
+        public NewMarkerMode NewMarker { set { _picker.NewMarker = value; } }
+
+        public event Action<IReadOnlyList<ImageItem>> NewItemsSeen
+        {
+            add { _picker.NewItemsSeen += value; }
+            remove { _picker.NewItemsSeen -= value; }
+        }
+
         private List<ImageItem> GetPickedItems()
         {
             return _picker.SelectedItems
@@ -214,6 +234,8 @@ namespace BedrockCosmos.App.UI
             Placements = picked
                 .Select(item => (item, ResolveCategoryName(item, option, newName)))
                 .ToList();
+
+            KeepDefaultOrder = option.Kind == DestinationKind.Original;
 
             DialogResult = DialogResult.OK;
         }

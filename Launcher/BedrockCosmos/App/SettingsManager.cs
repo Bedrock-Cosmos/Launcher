@@ -21,6 +21,7 @@ namespace BedrockCosmos.App
         private static bool _discordRpc = true;
         private static string _language = "en_US";
         private static bool _news = true;
+        private static bool _editorAutoAddNewNodes = true;
         private static bool _editorNodeCount = true;
         private static bool _editorWarningDialogs = true;
         private static bool _editorHdThumbnails = false;
@@ -63,6 +64,11 @@ namespace BedrockCosmos.App
             set { _news = value; SaveSettings(); }
         }
 
+        internal static bool EditorAutoAddNewNodes
+        {
+            get { return _editorAutoAddNewNodes; }
+            set { _editorAutoAddNewNodes = value; SaveSettings(); }
+        }
         internal static bool EditorNodeCount
         {
             get { return _editorNodeCount; }
@@ -152,6 +158,7 @@ namespace BedrockCosmos.App
                 DiscordRpc = _discordRpc,
                 Language = _language,
                 News = _news,
+                EditorAutoAddNewNodes = _editorAutoAddNewNodes,
                 EditorNodeCount = _editorNodeCount,
                 EditorConfirmationDialogs = _editorWarningDialogs,
                 EditorHdThumbnails = _editorHdThumbnails,
@@ -182,6 +189,7 @@ namespace BedrockCosmos.App
                     try { _discordRpc = settings["DiscordRpc"]?.GetValue<bool>() ?? _discordRpc; } catch { }
                     try { _language = settings["Language"]?.GetValue<string>() ?? _language; } catch { }
                     try { _news = settings["News"]?.GetValue<bool>() ?? _news; } catch { }
+                    try { _editorAutoAddNewNodes = settings["EditorAutoAddNewNodes"]?.GetValue<bool>() ?? _editorAutoAddNewNodes; } catch { }
                     try { _editorNodeCount = settings["EditorNodeCount"]?.GetValue<bool>() ?? _editorNodeCount; } catch { }
                     try { _editorWarningDialogs = settings["EditorConfirmationDialogs"]?.GetValue<bool>() ?? _editorWarningDialogs; } catch { }
                     try { _editorHdThumbnails = settings["EditorHdThumbnails"]?.GetValue<bool>() ?? _editorHdThumbnails; } catch { }

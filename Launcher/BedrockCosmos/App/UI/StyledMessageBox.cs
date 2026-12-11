@@ -635,7 +635,7 @@ namespace BedrockCosmos.App.UI
                     case MessageBoxIcon.Error: fill = Color.FromArgb(214, 62, 62); break;
                     case MessageBoxIcon.Warning: fill = Color.FromArgb(255, 185, 0); glyph = "!"; glyphColor = Color.FromArgb(20, 20, 20); break;
                     case MessageBoxIcon.Information: fill = Color.FromArgb(56, 152, 255); glyph = "i"; break;
-                    default: fill = Color.FromArgb(0, 188, 71); glyph = "?"; break;   // Question.
+                    default: fill = Color.FromArgb(25, 88, 183); glyph = "?"; break;
                 }
 
                 using (var brush = new SolidBrush(fill))

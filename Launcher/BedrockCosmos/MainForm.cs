@@ -34,17 +34,25 @@ namespace BedrockCosmos
         private static ProxyController controller;
         private Image launcherBackground;
         private readonly ThemeManager themes = new ThemeManager();
+        private NodeSyncState syncState = new NodeSyncState();
+        private bool capesDirty;
+        private bool redownloadTried;
+        public string editorContext = "Cape";
+
+        private static string DefaultCapesPath => Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json");
+        private static string CustomCapesPath => Path.Combine(PathDefinitions.CustomJsonsDirectory, "Capes.json");
+        private static string CapesSyncStatePath => PathDefinitions.MiscDirectory + "CapesSyncState.json";
 
         // For window movement
         bool drag = false;
         Point startPoint = new Point(0, 0);
 
-        public string editorContext = "Cape";
-
         public MainForm()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             InitializeComponent();
+            CapeTreeView.NewItemsSeen += items => syncState.MarkSeen(items, CapesSyncStatePath);
+            CapeTreeView.DataChanged += (s, e) => capesDirty = true;
             //ApplyHalloweenTheme();
 
             TabControl.MakeTransparent();
@@ -265,6 +273,14 @@ namespace BedrockCosmos
             // News
             NewsSwitch.Checked = SettingsManager.News;
 
+            // Menu Editor - Auto Add New Nodes
+            if (SettingsManager.EditorAutoAddNewNodes)
+            {
+                AutoAddNewNodesButton.NormalBackColor = Color.FromArgb(0, 188, 71);
+                AutoAddNewNodesButton.HoverBackColor = Color.FromArgb(0, 188, 71);
+                AutoAddNewNodesButton.PressedBackColor = Color.FromArgb(0, 188, 71);
+            }
+
             // Menu Editor - Node Count
             CapeTreeView.ShowItemCountInHeader = SettingsManager.EditorNodeCount;
             if (SettingsManager.EditorNodeCount)
@@ -423,6 +439,21 @@ namespace BedrockCosmos
 
                         launchManager.UpdateLaunchButtonColor("purple");
                         await launchManager.UpdateResponses();
+
+                        var syncResult = await SyncCapesAsync();
+                        if (syncResult.CustomFileChanged && capesDocument != null)
+                            LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+
+                        if (syncResult.DefaultsDamaged && !redownloadTried)
+                        {
+                            redownloadTried = true;
+                            CosmosConsole.WriteLine("Default Capes.json looks damaged, re-downloading responses.");
+                            await launchManager.UpdateResponses();
+
+                            syncResult = await SyncCapesAsync();
+                            if (syncResult.CustomFileChanged && capesDocument != null)
+                                LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+                        }
                     }
 
                     try
@@ -716,6 +747,21 @@ namespace BedrockCosmos
                     using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
                     {
                         await launchManager.UpdateResponses();
+
+                        var syncResult = await SyncCapesAsync();
+                        if (syncResult.CustomFileChanged && capesDocument != null)
+                            LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+
+                        if (syncResult.DefaultsDamaged && !redownloadTried)
+                        {
+                            redownloadTried = true;
+                            CosmosConsole.WriteLine("Default Capes.json looks damaged, re-downloading responses.");
+                            await launchManager.UpdateResponses();
+
+                            syncResult = await SyncCapesAsync();
+                            if (syncResult.CustomFileChanged && capesDocument != null)
+                                LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+                        }
                     }
                 }
             }
@@ -737,6 +783,7 @@ namespace BedrockCosmos
             }
 
             TabControl.SelectedTab = MenuEditorPage;
+            await SyncCapesAsync();
             LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
         }
 
@@ -756,6 +803,26 @@ namespace BedrockCosmos
             TabControl.SelectedTab = MenuEditorPage;
         }
 
+        private async Task<NodeSync.Result> SyncCapesAsync()
+        {
+            if (capesDocument != null && capesDirty)
+            {
+                CosmosConsole.WriteLine("Capes sync postponed: the editor has unsaved edits.");
+                return new NodeSync.Result();
+            }
+
+            bool autoAdd = SettingsManager.EditorAutoAddNewNodes;
+            bool counts = SettingsManager.EditorNodeCount;
+            var result = await Task.Run(() =>
+                NodeSync.Run(DefaultCapesPath, CustomCapesPath, CapesSyncStatePath, autoAdd, counts));
+
+            if (result.Message != null)
+                CosmosConsole.WriteLine(result.Message);
+
+            syncState = NodeSyncState.Load(CapesSyncStatePath);
+            return result;
+        }
+
         private void LoadEditorMenu(string defaultFile, string customFile)
         {
             NodeStatus.Text = "";
@@ -763,12 +830,7 @@ namespace BedrockCosmos
             NodeRarityComboBox.Text = "-";
             ActiveNodePreview.ButtonImage = null;
 
-            string activeCapesFile = "";
-
-            if (File.Exists(customFile))
-                activeCapesFile = customFile;
-            else
-                activeCapesFile = defaultFile;
+            string activeCapesFile = File.Exists(CustomCapesPath) ? CustomCapesPath : DefaultCapesPath;
 
             try
             {
@@ -776,7 +838,9 @@ namespace BedrockCosmos
                 capesDocument = ImageDocument.LoadFromMarketplaceJson(json);
                 bool? hasCounts = CapeMenuEditor.DetectItemCountInHeaders(capesDocument.Categories);
                 CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
+                syncState.ApplyNewFlags(capesDocument.Categories);
                 CapeTreeView.LoadData(capesDocument.Categories);
+                capesDirty = false;
 
                 if (activeCapesFile == customFile && hasCounts.HasValue)
                     SetNodeCountSetting(hasCounts.Value);
@@ -793,6 +857,22 @@ namespace BedrockCosmos
             DownloadZipProgressLabel.Visible = true;
             var progress = new Progress<string>(status => DownloadZipProgressLabel.Text = status);
             await launchManager.UpdateResponses("https://github.com/Bedrock-Cosmos/Responses/archive/refs/heads/main.zip", true, progress);
+
+            var syncResult = await SyncCapesAsync();
+            if (syncResult.CustomFileChanged && capesDocument != null)
+                LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+
+            if (syncResult.DefaultsDamaged && !redownloadTried)
+            {
+                redownloadTried = true;
+                CosmosConsole.WriteLine("Default Capes.json looks damaged, re-downloading responses.");
+                await launchManager.UpdateResponses();
+
+                syncResult = await SyncCapesAsync();
+                if (syncResult.CustomFileChanged && capesDocument != null)
+                    LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+            }
+
             DownloadZipButton.Enabled = true;
         }
 
@@ -1027,6 +1107,24 @@ namespace BedrockCosmos
             CapeTreeView.SetSelectedEnabled(EnableMenuItemToggle.Checked);
         }
 
+        private void AutoAddNewNodesButton_Click(object sender, EventArgs e)
+        {
+            if (AutoAddNewNodesButton.NormalBackColor != Color.FromArgb(75, 75, 75))
+            {
+                SettingsManager.EditorAutoAddNewNodes = false;
+                AutoAddNewNodesButton.NormalBackColor = Color.FromArgb(75, 75, 75);
+                AutoAddNewNodesButton.HoverBackColor = Color.FromArgb(75, 75, 75);
+                AutoAddNewNodesButton.PressedBackColor = Color.FromArgb(75, 75, 75);
+            }
+            else
+            {
+                SettingsManager.EditorAutoAddNewNodes = true;
+                AutoAddNewNodesButton.NormalBackColor = Color.FromArgb(0, 188, 71);
+                AutoAddNewNodesButton.HoverBackColor = Color.FromArgb(0, 188, 71);
+                AutoAddNewNodesButton.PressedBackColor = Color.FromArgb(0, 188, 71);
+            }
+        }
+
         private void ShowNodeCountButton_Click(object sender, EventArgs e)
         {
             SetNodeCountSetting(!SettingsManager.EditorNodeCount);
@@ -1146,12 +1244,19 @@ namespace BedrockCosmos
                 return;
             }
 
+            syncState.ApplyNewFlags(available);
+
             using (var dialog = new AddItemsDialog(available, capesDocument.Categories, editorContext))
             {
+                dialog.NewMarker = NewMarkerMode.UntilClicked;
+                dialog.NewItemsSeen += items => syncState.MarkSeen(items, CapesSyncStatePath);
+
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
 
                 var added = capesDocument.AddItemsFrom(defaults, dialog.Placements);
+                foreach (var item in added) item.IsNew = false;
+                syncState.MarkSeen(added, CapesSyncStatePath);
                 CapeTreeView.LoadData(capesDocument.Categories);
                 CapeTreeView.SelectNodes(added.Cast<object>());
                 NodeStatus.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), added.Count == 1 ? "" : LanguageHandler.Get("Editor.Plural.Text").ToLower());
@@ -1256,6 +1361,7 @@ namespace BedrockCosmos
 
             string json = capesDocument.ToJson(indented: true, includeItemCountInCategoryName: CapeTreeView.ShowItemCountInHeader);
             File.WriteAllText(Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"), json, Encoding.UTF8);
+            capesDirty = false;
             NodeStatus.Text = LanguageHandler.Get("Editor.Status.SavedNodes");
         }
 

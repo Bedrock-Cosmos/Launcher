@@ -441,6 +441,16 @@ Bedrock Cosmos will always remain free and open-source. Our Discord and GitHub i
         JiKfdmiiNRoJaKIAAAAASUVORK5CYII=
 </value>
   </data>
+  <data name="AutoAddNewNodesButton.ButtonImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
+        DAAACwwBP0AiyAAAAPBJREFUWEfVl0sKwjAURd2RjvzgeooV3dBZR3EqOBNciBM7cAF+KPggDaEkzXuG
+        XriTcss5kBLobDbFABvgAjyBFjgDS39nEuAIvIGP1+7Zwd+rBqgCYL97/z2VRMJtJBLhuhIj4ToSmfA8
+        CSW4NE1CGS6NkzCCS4cljOHSsER3iwXGVq19+Bx4BYZW7a7tlSvQBEbWPbkC98DAum1pgYcrUOIIGldg
+        UfQj/EnUgaFVdz245E8XUeVzezGWGIZLjCTi4BJliTS4REliHFySKZEHl4yU0IFLEiV04ZJICRu4pOiv
+        mQTYAjcHfgXW/m4S+QKIn0VHhQgWkQAAAABJRU5ErkJggg==
+</value>
+  </data>
   <data name="HdThumbnailsButton.ButtonImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
