@@ -103,8 +103,8 @@ namespace BedrockCosmos.App.UI
                 FlatStyle = FlatStyle.Flat,
                 BackColor = FieldColor,
                 ForeColor = Color.White,
-                Location = new Point(70, 13),
-                Width = footer.Width - 70 - 12,
+                Location = new Point(80, 13),
+                Width = footer.Width - 80 - 12,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
 
@@ -125,8 +125,8 @@ namespace BedrockCosmos.App.UI
                 BorderStyle = BorderStyle.FixedSingle,
                 BackColor = FieldColor,
                 ForeColor = TextColor,
-                Location = new Point(70, 43),
-                Width = footer.Width - 70 - 12,
+                Location = new Point(80, 43),
+                Width = footer.Width - 80 - 12,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Visible = false
             };

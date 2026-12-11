@@ -722,6 +722,7 @@ namespace BedrockCosmos
             RenameNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Rename");
             RemoveNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Delete");
             ResetNodesButton.TooltipText = LanguageHandler.Get("Editor.Operation.ResetAll");
+            AutoAddNewNodesButton.TooltipText = LanguageHandler.Get("Editor.Setting.AutoAddCapes");
             ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalCapes");
             ShowWarningDialogsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowWarningDialogs");
             HdThumbnailsButton.TooltipText = LanguageHandler.Get("Editor.Setting.HdThumbnails");

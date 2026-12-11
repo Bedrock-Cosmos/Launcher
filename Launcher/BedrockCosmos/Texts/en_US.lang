@@ -51,6 +51,7 @@ Editor.Operation.Delete=Delete
 Editor.Operation.ResetAll=Reset All
 Editor.Operation.Rarity=Rarity
 Editor.Operation.Search=Search...
+Editor.Setting.AutoAddCapes=Automatically Add New Capes to Saved Menu
 Editor.Setting.ShowTotalCapes=Show Total Capes
 Editor.Setting.ShowTotalSkinPacks=Show Total Skin Packs
 Editor.Setting.ShowWarningDialogs=Show Warning Dialogs
