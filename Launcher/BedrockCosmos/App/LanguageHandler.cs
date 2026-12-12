@@ -79,6 +79,17 @@ namespace BedrockCosmos.App
             return Get(key, false);
         }
 
+        // Allows for plural words (original identifier + .Plural in lang file).
+        public static string Get(string key, int count)
+        {
+            string pluralKey = key + ".Plural";
+
+            if (count != 1 && ActiveStrings.ContainsKey(pluralKey))
+                return Get(pluralKey);
+
+            return Get(key);
+        }
+
         // Similar to Get(), but uses formatting like {0}.
         // Example: Localization.Log.LanguageSet, lang
         public static string Format(string key, params object[] args)

@@ -1036,7 +1036,7 @@ namespace BedrockCosmos
             }
             else
             {
-                NodeStatus.Text = LanguageHandler.Format("Editor.Status.Multiselect", CapeTreeView.GetSelectedNodeCount(), LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), LanguageHandler.Get("Editor.Plural.Text").ToLower());
+                NodeStatus.Text = LanguageHandler.Format("Editor.Status.Multiselect", CapeTreeView.GetSelectedNodeCount(), LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
                 NodeRarityComboBox.Text = "-";
                 MultipleNodesIcon.Visible = true;
                 NodeUuidLabel.Visible = false;
@@ -1260,7 +1260,7 @@ namespace BedrockCosmos
                 syncState.MarkSeen(added, CapesSyncStatePath);
                 CapeTreeView.LoadData(capesDocument.Categories);
                 CapeTreeView.SelectNodes(added.Cast<object>());
-                NodeStatus.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), added.Count == 1 ? "" : LanguageHandler.Get("Editor.Plural.Text").ToLower());
+                NodeStatus.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, added.Count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
             }
         }
 
@@ -1275,11 +1275,10 @@ namespace BedrockCosmos
                 return;
 
             int count = CapeTreeView.GetSelectedNodeCount();
-            string plural = count != 1 ? LanguageHandler.Get("Editor.Plural.Text").ToLower() : "";
 
             e.Cancel = StyledMessageBox.Show(
                 this,
-                LanguageHandler.Format("Editor.Delete.Text", count, LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), plural),
+                LanguageHandler.Format("Editor.Delete.Text", count, count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower()),
                 LanguageHandler.Get("Editor.Delete.Title"),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,
@@ -1288,7 +1287,7 @@ namespace BedrockCosmos
 
         private void CapeTreeView_AfterDelete(object sender, NodesEventArgs e)
         {
-            NodeStatus.Text = LanguageHandler.Format("Editor.Status.RemovedNodes", LanguageHandler.Get($"Editor.{editorContext}.Text"), LanguageHandler.Get("Editor.Plural.Text").ToLower());
+            NodeStatus.Text = LanguageHandler.Format("Editor.Status.RemovedNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
         }
 
         private void ResetNodesButton_Click(object sender, EventArgs e)
@@ -1311,7 +1310,7 @@ namespace BedrockCosmos
             capesDocument = ImageDocument.LoadFromMarketplaceJson(json);
             CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
             CapeTreeView.LoadData(capesDocument.Categories);
-            NodeStatus.Text = LanguageHandler.Format("Editor.Status.ResetNodes", LanguageHandler.Get($"Editor.{editorContext}.Text"), LanguageHandler.Get("Editor.Plural.Text").ToLower());
+            NodeStatus.Text = LanguageHandler.Format("Editor.Status.ResetNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
         }
 
         private void RenameNodeButton_Click(object sender, EventArgs e)
@@ -1440,7 +1439,7 @@ namespace BedrockCosmos
                 {
                     DialogResult resultNote = StyledMessageBox.Show(
                     this,
-                    LanguageHandler.Format("Editor.DuplicateFound.Text", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), LanguageHandler.Get("Editor.Plural.Text").ToLower()),
+                    LanguageHandler.Format("Editor.DuplicateFound.Text", LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower()),
                     LanguageHandler.Get("Editor.DuplicateFound.Title"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning,

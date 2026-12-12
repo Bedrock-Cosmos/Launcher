@@ -59,7 +59,7 @@ namespace BedrockCosmos.App.UI
                     _originalCategory[item] = category.Name;
 
             SuspendLayout();
-            Text = LanguageHandler.Format("Editor.AddMenu.PopUpTitle", LanguageHandler.Get($"Editor.{editorContext}.Text"), LanguageHandler.Get("Editor.Plural.Text").ToLower());
+            Text = LanguageHandler.Format("Editor.AddMenu.PopUpTitle", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
             StartPosition = FormStartPosition.CenterParent;
             ShowInTaskbar = false;
             MinimizeBox = false;
@@ -144,7 +144,7 @@ namespace BedrockCosmos.App.UI
                 Text = LanguageHandler.Get("Editor.AddMenu.Cancel"),
                 DialogResult = DialogResult.Cancel,
                 FlatStyle = FlatStyle.Flat,
-                Size = new Size(80, 28),
+                Size = new Size(95, 28),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right
             };
             _cancelButton.Location = new Point(footer.Width - 12 - _cancelButton.Width, 76);
@@ -153,7 +153,7 @@ namespace BedrockCosmos.App.UI
             {
                 Text = LanguageHandler.Get("Editor.AddMenu.AddSelected"),
                 FlatStyle = FlatStyle.Flat,
-                Size = new Size(110, 28),
+                Size = new Size(125, 28),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right
             };
             _addButton.Location = new Point(_cancelButton.Left - 8 - _addButton.Width, 76);
@@ -209,8 +209,8 @@ namespace BedrockCosmos.App.UI
             _newCategoryBox.Visible = SelectedOption.Kind == DestinationKind.New;
             _summary.ForeColor = TextColor;
             _summary.Text = count == 0
-                ? LanguageHandler.Format("Editor.AddMenu.SelectNodes", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), LanguageHandler.Get("Editor.Plural.Text").ToLower())
-                : LanguageHandler.Format("Editor.Status.Multiselect", count, LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower(), count == 1 ? "" : LanguageHandler.Get("Editor.Plural.Text").ToLower()).TrimEnd('.');
+                ? LanguageHandler.Format("Editor.AddMenu.SelectNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower())
+                : LanguageHandler.Format("Editor.Status.Multiselect", count,  count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower()).TrimEnd('.');
             _addButton.Enabled = count > 0;
         }
 
