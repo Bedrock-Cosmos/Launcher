@@ -414,23 +414,36 @@ namespace BedrockCosmos.App.UI
 
         private Control BuildButtonBar(int defaultIndex, out Control defaultControl)
         {
-            var bar = new FlowLayoutPanel
+            var bar = new TableLayoutPanel
             {
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 BackColor = BarColor,
+                ColumnCount = 1,
+                RowCount = 1,
                 Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.RightToLeft,
                 Margin = Padding.Empty,
-                Padding = new Padding(S(ButtonBarPadding), S(ButtonBarPadding), S(ButtonBarPadding - ButtonSpacing), S(ButtonBarPadding)),
+                Padding = new Padding(S(ButtonBarPadding) - S(ButtonSpacing), S(ButtonBarPadding),
+                                      S(ButtonBarPadding) - S(ButtonSpacing), S(ButtonBarPadding))
+            };
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            bar.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            var row = new FlowLayoutPanel
+            {
+                Anchor = AnchorStyles.Right,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                Margin = Padding.Empty,
                 WrapContents = false
             };
+            bar.Controls.Add(row, 0, 0);
 
             defaultIndex = Math.Max(0, Math.Min(defaultIndex, _items.Count - 1));
             defaultControl = null;
 
-            // Right-To-Left flow.
-            for (int i = _items.Count - 1; i >= 0; i--)
+            for (int i = 0; i < _items.Count; i++)
             {
                 var item = _items[i];
                 var button = CreateButton(item, primary: item.IsPrimary || (HighlightDefaultButton && i == defaultIndex));
@@ -438,7 +451,7 @@ namespace BedrockCosmos.App.UI
                 button.Click += (s, e) => ActivateButton(item);
                 _buttonMap[button] = item;
                 if (i == defaultIndex) defaultControl = button;
-                bar.Controls.Add(button);
+                row.Controls.Add(button);
             }
 
             return bar;

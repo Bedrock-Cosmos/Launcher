@@ -728,7 +728,7 @@ namespace BedrockCosmos
             PasteNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Paste");
             RenameNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Rename");
             RemoveNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Delete");
-            ResetNodesButton.TooltipText = LanguageHandler.Get("Editor.Operation.ResetAll");
+            ResetNodesButton.TooltipText = LanguageHandler.Get("Editor.Operation.Reset");
             MarkAllAsSeenButton.TooltipText = LanguageHandler.Get("Editor.Operation.MarkAsSeen");
             AutoAddNewNodesButton.TooltipText = LanguageHandler.Get("Editor.Setting.AutoAddCapes");
             ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalCapes");
@@ -1349,27 +1349,65 @@ namespace BedrockCosmos
 
         private void ResetNodesButton_Click(object sender, EventArgs e)
         {
-            if (SettingsManager.EditorWarningDialogs)
+            var resetUi = new StyledMessageBoxButton(LanguageHandler.Get("Editor.ResetMenuUi.Title"));
+            var resetJson = new StyledMessageBoxButton(LanguageHandler.Get("Editor.ResetJson.Title"));
+
+            var result = StyledMessageBox.Show(this,
+            LanguageHandler.Get("Editor.Reset.Text"),
+            LanguageHandler.Get("Editor.Operation.Reset"),
+            new[] { resetUi, resetJson },
+            MessageBoxIcon.Question,
+            showCloseButton: true);
+
+            if (result == resetUi)
             {
-                var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
-                var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
+                if (SettingsManager.EditorWarningDialogs)
+                {
+                    var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
+                    var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
 
-                var result = StyledMessageBox.Show(this,
-                LanguageHandler.Get("Editor.Reset.Text"),
-                LanguageHandler.Get("Editor.Reset.Title"),
-                new[] { yes, no },
-                MessageBoxIcon.Warning,
-                showCloseButton: true);
+                    var resultUi = StyledMessageBox.Show(this,
+                    LanguageHandler.Get("Editor.ResetMenuUi.Text"),
+                    LanguageHandler.Get("Editor.ResetMenuUi.Title"),
+                    new[] { yes, no },
+                    MessageBoxIcon.Warning,
+                    showCloseButton: true);
 
-                if (result == no || result == null)
-                    return;
+                    if (resultUi == no || resultUi == null)
+                        return;
+                }
+
+                string json = File.ReadAllText(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"));
+                capesDocument = ImageDocument.LoadFromMarketplaceJson(json);
+                CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
+                CapeTreeView.LoadData(capesDocument.Categories);
+                NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.ResetNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
+            }
+            else if (result == resetJson)
+            {
+                if (SettingsManager.EditorWarningDialogs)
+                {
+                    var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
+                    var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
+
+                    var resultJson = StyledMessageBox.Show(this,
+                    LanguageHandler.Get("Editor.ResetJson.Text"),
+                    LanguageHandler.Get("Editor.ResetJson.Title"),
+                    new[] { yes, no },
+                    MessageBoxIcon.Warning,
+                    showCloseButton: true);
+
+                    if (resultJson == no || resultJson == null)
+                        return;
+                }
+
+                if (File.Exists(Path.Combine(PathDefinitions.CustomJsonsDirectory, "Capes.json")))
+                    File.Delete(Path.Combine(PathDefinitions.CustomJsonsDirectory, "Capes.json"));
+
+                NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ResetJson");
             }
 
-            string json = File.ReadAllText(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"));
-            capesDocument = ImageDocument.LoadFromMarketplaceJson(json);
-            CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
-            CapeTreeView.LoadData(capesDocument.Categories);
-            NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.ResetNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
+            return;
         }
 
         private void RenameNodeButton_Click(object sender, EventArgs e)
