@@ -22,6 +22,8 @@ namespace BedrockCosmos.App
         private static bool _logToMainConsole = false;
 
         // Scroll locking variables/imports
+        private const int WM_VSCROLL = 0x0115;
+        private const int SB_BOTTOM = 7;
         private const int WM_SETREDRAW = 0x0b;
         private const int EM_GETSCROLLPOS = 0x0400 + 221;
         private const int EM_SETSCROLLPOS = 0x0400 + 222;
@@ -89,16 +91,13 @@ namespace BedrockCosmos.App
                         _console.AppendText(log + Environment.NewLine);
 
                         if (!shouldAutoScroll)
-                        {
                             SendMessage(_console.Handle, EM_SETSCROLLPOS, IntPtr.Zero, ref scrollPos);
-                        }
-                        else
-                        {
-                            _console.SelectionStart = _console.TextLength;
-                            _console.ScrollToCaret();
-                        }
 
                         SendMessage(_console.Handle, WM_SETREDRAW, new IntPtr(1), IntPtr.Zero); // Resume redraw
+
+                        if (shouldAutoScroll)
+                            SendMessage(_console.Handle, WM_VSCROLL, new IntPtr(SB_BOTTOM), IntPtr.Zero);
+
                         _console.Invalidate();
                     }
                 }

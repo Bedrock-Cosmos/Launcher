@@ -51,9 +51,12 @@ namespace BedrockCosmos
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             InitializeComponent();
-            CapeTreeView.NewItemsSeen += items => syncState.MarkSeen(items, CapesSyncStatePath);
-            CapeTreeView.DataChanged += (s, e) => capesDirty = true;
             //ApplyHalloweenTheme();
+
+            syncState = NodeSyncState.Load(CapesSyncStatePath);
+            CapeTreeView.NewItemsSeen += items => { syncState.MarkSeen(items, CapesSyncStatePath); UpdateNewBadges(); };
+            CapeTreeView.DataChanged += (s, e) => capesDirty = true;
+            UpdateNewBadges();
 
             TabControl.MakeTransparent();
             StyledMessageBox.TitleBarImage = AppIcon.BackgroundImage;
@@ -68,7 +71,8 @@ namespace BedrockCosmos
             launchManager = new LaunchManager();
             controller = new ProxyController();
             StatusLabel.Text = "";
-            NodeStatus.Text = "";
+            NodeStatusLabel.Text = "";
+            NodeNameLabel.Text = "";
             NodeUuidLabel.Text = "";
 
             // Will also log messages to the main console if uncommented.
@@ -314,6 +318,9 @@ namespace BedrockCosmos
                 ShowNodeIdsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
                 ShowNodeIdsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
             }
+
+            // Port Number
+            PortNumberUpDown.Value = SettingsManager.PortNumber;
 
             // Logging
             EnableLoggingSwitch.Checked = SettingsManager.EnableLogging;
@@ -722,6 +729,7 @@ namespace BedrockCosmos
             RenameNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Rename");
             RemoveNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Delete");
             ResetNodesButton.TooltipText = LanguageHandler.Get("Editor.Operation.ResetAll");
+            MarkAllAsSeenButton.TooltipText = LanguageHandler.Get("Editor.Operation.MarkAsSeen");
             AutoAddNewNodesButton.TooltipText = LanguageHandler.Get("Editor.Setting.AutoAddCapes");
             ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalCapes");
             ShowWarningDialogsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowWarningDialogs");
@@ -785,6 +793,7 @@ namespace BedrockCosmos
 
             TabControl.SelectedTab = MenuEditorPage;
             await SyncCapesAsync();
+            UpdateNewBadges();
             LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
         }
 
@@ -796,8 +805,9 @@ namespace BedrockCosmos
             ShowNodeIdsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalSkinPacks");
 
             // Temp
-            NodeStatus.Text = "";
+            NodeNameLabel.Text = "";
             NodeUuidLabel.Text = "";
+            NodeStatusLabel.Text = "";
             NodeRarityComboBox.Text = "-";
             ActiveNodePreview.ButtonImage = null;
 
@@ -826,8 +836,9 @@ namespace BedrockCosmos
 
         private void LoadEditorMenu(string defaultFile, string customFile)
         {
-            NodeStatus.Text = "";
+            NodeNameLabel.Text = "";
             NodeUuidLabel.Text = "";
+            NodeStatusLabel.Text = "";
             NodeRarityComboBox.Text = "-";
             ActiveNodePreview.ButtonImage = null;
 
@@ -875,6 +886,25 @@ namespace BedrockCosmos
             }
 
             DownloadZipButton.Enabled = true;
+        }
+
+        private void PortNumberUpDown_Validated(object sender, EventArgs e)
+        {
+            if ((int)PortNumberUpDown.Value == SettingsManager.PortNumber)
+                return;
+
+            SettingsManager.PortNumber = (int)PortNumberUpDown.Value;
+            CosmosConsole.WriteLine($"Updated port number to {SettingsManager.PortNumber}.");
+        }
+
+        private void PortNumberUpDown_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                e.Handled = true;
+                Validate();
+            }
         }
 
         private void EnableLoggingSwitch_CheckedChanged(object sender, EventArgs e)
@@ -1013,20 +1043,20 @@ namespace BedrockCosmos
                 switch (node)
                 {
                     case ImageItem item:
-                        NodeStatus.Text = $"{item.Title}";
+                        NodeNameLabel.Text = $"{item.Title}";
                         NodeUuidLabel.Text = item.Id;
                         if (SettingsManager.EditorNodeIds) { NodeUuidLabel.Visible = true; }
                         NodeRarityComboBox.Text = item.Rarity.ToString();
                         break;
 
                     case ImageCategory category:
-                        NodeStatus.Text = category.Name;
+                        NodeNameLabel.Text = category.Name;
                         NodeUuidLabel.Visible = false;
                         NodeRarityComboBox.Text = "-";
                         break;
 
                     default:
-                        NodeStatus.Text = string.Empty; // Nothing selected.
+                        NodeNameLabel.Text = string.Empty; // Nothing selected.
                         NodeUuidLabel.Visible = false;
                         NodeRarityComboBox.Text = "-";
                         break;
@@ -1036,7 +1066,7 @@ namespace BedrockCosmos
             }
             else
             {
-                NodeStatus.Text = LanguageHandler.Format("Editor.Status.Multiselect", CapeTreeView.GetSelectedNodeCount(), LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
+                NodeNameLabel.Text = LanguageHandler.Format("Editor.Status.Multiselect", CapeTreeView.GetSelectedNodeCount(), LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
                 NodeRarityComboBox.Text = "-";
                 MultipleNodesIcon.Visible = true;
                 NodeUuidLabel.Visible = false;
@@ -1203,6 +1233,26 @@ namespace BedrockCosmos
             }
         }
 
+        private void MarkAllAsSeenButton_Click(object sender, EventArgs e)
+        {
+            syncState.MarkAllSeen(CapesSyncStatePath);
+            CapeTreeView.ClearNewMarkers();
+            UpdateNewBadges();
+        }
+
+        private void OnNewItemsSeen(IReadOnlyList<ImageItem> items)
+        {
+            syncState.MarkSeen(items, CapesSyncStatePath);
+            UpdateNewBadges();
+        }
+
+        private void UpdateNewBadges()
+        {
+            bool hasNew = syncState.HasUnseen;
+            CapeMenuEditorButton.ShowNewMarker = hasNew;
+            MarkAllAsSeenButton.Visible = hasNew;
+        }
+
         private void NodeToTopButton_Click(object sender, EventArgs e)
         {
             CapeTreeView.MoveSelectedToTop();
@@ -1241,7 +1291,7 @@ namespace BedrockCosmos
             var available = capesDocument.GetMissingCategories(defaults, includeExisting: allowDuplicates);
             if (available.Count == 0)
             {
-                NodeStatus.Text = LanguageHandler.Format("Editor.Status.AddFull", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower());
+                NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.AddFull", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower());
                 return;
             }
 
@@ -1250,7 +1300,11 @@ namespace BedrockCosmos
             using (var dialog = new AddItemsDialog(available, capesDocument.Categories, editorContext))
             {
                 dialog.NewMarker = NewMarkerMode.UntilClicked;
-                dialog.NewItemsSeen += items => syncState.MarkSeen(items, CapesSyncStatePath);
+                dialog.NewItemsSeen += items =>
+                {
+                    syncState.MarkSeen(items, CapesSyncStatePath);
+                    UpdateNewBadges();
+                };
 
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
@@ -1260,7 +1314,7 @@ namespace BedrockCosmos
                 syncState.MarkSeen(added, CapesSyncStatePath);
                 CapeTreeView.LoadData(capesDocument.Categories);
                 CapeTreeView.SelectNodes(added.Cast<object>());
-                NodeStatus.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, added.Count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
+                NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, added.Count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
             }
         }
 
@@ -1275,34 +1329,39 @@ namespace BedrockCosmos
                 return;
 
             int count = CapeTreeView.GetSelectedNodeCount();
+            var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
+            var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
 
-            e.Cancel = StyledMessageBox.Show(
-                this,
+            var result = StyledMessageBox.Show(this,
                 LanguageHandler.Format("Editor.Delete.Text", count, count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower()),
                 LanguageHandler.Get("Editor.Delete.Title"),
-                MessageBoxButtons.YesNo,
+                new[] { yes, no },
                 MessageBoxIcon.Warning,
-                showCloseButton: true) != DialogResult.Yes;
+                showCloseButton: true);
+
+            e.Cancel = (result == no || result == null);
         }
 
         private void CapeTreeView_AfterDelete(object sender, NodesEventArgs e)
         {
-            NodeStatus.Text = LanguageHandler.Format("Editor.Status.RemovedNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
+            NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.RemovedNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
         }
 
         private void ResetNodesButton_Click(object sender, EventArgs e)
         {
             if (SettingsManager.EditorWarningDialogs)
             {
-                DialogResult result = StyledMessageBox.Show(
-                this,
+                var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
+                var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
+
+                var result = StyledMessageBox.Show(this,
                 LanguageHandler.Get("Editor.Reset.Text"),
                 LanguageHandler.Get("Editor.Reset.Title"),
-                MessageBoxButtons.YesNo,
+                new[] { yes, no },
                 MessageBoxIcon.Warning,
                 showCloseButton: true);
 
-                if (result == DialogResult.No || result == DialogResult.Cancel)
+                if (result == no || result == null)
                     return;
             }
 
@@ -1310,7 +1369,7 @@ namespace BedrockCosmos
             capesDocument = ImageDocument.LoadFromMarketplaceJson(json);
             CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
             CapeTreeView.LoadData(capesDocument.Categories);
-            NodeStatus.Text = LanguageHandler.Format("Editor.Status.ResetNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
+            NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.ResetNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
         }
 
         private void RenameNodeButton_Click(object sender, EventArgs e)
@@ -1352,7 +1411,7 @@ namespace BedrockCosmos
         {
             if (capesDocument == null)
             {
-                NodeStatus.Text = LanguageHandler.Get("Editor.Status.EmptySave");
+                NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.EmptySave");
                 return;
             }
 
@@ -1362,14 +1421,14 @@ namespace BedrockCosmos
             string json = capesDocument.ToJson(indented: true, includeItemCountInCategoryName: CapeTreeView.ShowItemCountInHeader);
             File.WriteAllText(Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"), json, Encoding.UTF8);
             capesDirty = false;
-            NodeStatus.Text = LanguageHandler.Get("Editor.Status.SavedNodes");
+            NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.SavedNodes");
         }
 
         private void ExportMenuButton_Click(object sender, EventArgs e)
         {
             if (capesDocument == null)
             {
-                NodeStatus.Text = LanguageHandler.Get("Editor.Status.EmptyExport");
+                NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.EmptyExport");
                 return;
             }
 
@@ -1388,7 +1447,7 @@ namespace BedrockCosmos
 
                 string json = capesDocument.ToJson(indented: true, includeItemCountInCategoryName: CapeTreeView.ShowItemCountInHeader);
                 File.WriteAllText(dialog.FileName, json, Encoding.UTF8);
-                NodeStatus.Text = LanguageHandler.Get("Editor.Status.ExportedNodes");
+                NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ExportedNodes");
             }
         }
 
@@ -1453,7 +1512,20 @@ namespace BedrockCosmos
                 CapeTreeView.LoadData(capesDocument.Categories);
             }
 
-            NodeStatus.Text = LanguageHandler.Get("Editor.Status.ImportedNodes");
+            NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ImportedNodes");
+        }
+
+        private void NodeStatusLabel_TextChanged(object sender, EventArgs e)
+        {
+            NodeStatusLabel.Visible = true;
+            EditorNodeStatusTimer.Start();
+        }
+
+        private void EditorNodeStatusTimer_Tick(object sender, EventArgs e)
+        {
+            NodeStatusLabel.Text = "";
+            NodeStatusLabel.Visible = false;
+            EditorNodeStatusTimer.Stop();
         }
     }
 }

@@ -28,6 +28,7 @@ namespace BedrockCosmos.App
         private static bool _editorNodeIds = false;
         private static int _devMenuClicks = 0;
         private static bool _devMenuEnabled = false;
+        private static int _portNumber = 8080;
         private static bool _enableLogging = false;
         private static bool _detailedLogging = false;
         private static bool _launcherUpdatePrompted = false;
@@ -105,6 +106,12 @@ namespace BedrockCosmos.App
             set { _devMenuEnabled = value; SaveSettings(); }
         }
 
+        internal static int PortNumber
+        {
+            get { if (_portNumber < 1024 || _portNumber > 49151) return 8080; else return _portNumber; }
+            set { _portNumber = value; SaveSettings(); }
+        }
+
         internal static bool EnableLogging
         {
             get { return _enableLogging; }
@@ -163,6 +170,7 @@ namespace BedrockCosmos.App
                 EditorConfirmationDialogs = _editorWarningDialogs,
                 EditorHdThumbnails = _editorHdThumbnails,
                 EditorNodeIds = _editorNodeIds,
+                PortNumber = _portNumber,
                 DevMenuEnabled = _devMenuEnabled,
                 EnableLogging = _enableLogging,
                 DetailedLogging = _detailedLogging
@@ -194,6 +202,7 @@ namespace BedrockCosmos.App
                     try { _editorWarningDialogs = settings["EditorConfirmationDialogs"]?.GetValue<bool>() ?? _editorWarningDialogs; } catch { }
                     try { _editorHdThumbnails = settings["EditorHdThumbnails"]?.GetValue<bool>() ?? _editorHdThumbnails; } catch { }
                     try { _editorNodeIds = settings["EditorNodeIds"]?.GetValue<bool>() ?? _editorNodeIds; } catch { }
+                    try { _portNumber = settings["PortNumber"]?.GetValue<int>() ?? _portNumber; } catch { }
                     try { _devMenuEnabled = settings["DevMenuEnabled"]?.GetValue<bool>() ?? _devMenuEnabled; } catch { }
                     try { _enableLogging = settings["EnableLogging"]?.GetValue<bool>() ?? _enableLogging; } catch { }
                     try { _detailedLogging = settings["DetailedLogging"]?.GetValue<bool>() ?? _detailedLogging; } catch { }

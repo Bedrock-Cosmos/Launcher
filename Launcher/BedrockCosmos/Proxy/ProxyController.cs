@@ -84,7 +84,7 @@ namespace BedrockCosmos.Proxy
             proxyServer.BeforeResponse += OnResponse;
             proxyServer.AfterResponse += OnAfterResponse;
 
-            explicitEndPoint = new ExplicitProxyEndPoint(IPAddress.Loopback, 8000);
+            explicitEndPoint = new ExplicitProxyEndPoint(IPAddress.Loopback, SettingsManager.PortNumber);
 
             explicitEndPoint.BeforeTunnelConnectRequest += OnBeforeTunnelConnectRequest;
             explicitEndPoint.BeforeTunnelConnectResponse += OnBeforeTunnelConnectResponse;

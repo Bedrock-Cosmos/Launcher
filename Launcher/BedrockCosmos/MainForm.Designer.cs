@@ -75,6 +75,8 @@
             this.LanguageDescriptionLabel = new System.Windows.Forms.Label();
             this.LanguageComboBox = new BedrockCosmos.App.UI.GradientComboBox();
             this.MenuEditorPage = new System.Windows.Forms.TabPage();
+            this.MarkAllAsSeenButton = new BedrockCosmos.App.UI.RoundButton();
+            this.NodeStatusLabel = new System.Windows.Forms.Label();
             this.AutoAddNewNodesButton = new BedrockCosmos.App.UI.RoundButton();
             this.HdThumbnailsButton = new BedrockCosmos.App.UI.RoundButton();
             this.NodeUuidLabel = new System.Windows.Forms.Label();
@@ -100,11 +102,8 @@
             this.AddNodeButton = new BedrockCosmos.App.UI.RoundButton();
             this.NodeDownButton = new System.Windows.Forms.Button();
             this.NodeUpButton = new System.Windows.Forms.Button();
-            this.NodeStatus = new System.Windows.Forms.Label();
-            this.EnableMenuItemLabel = new System.Windows.Forms.Label();
+            this.NodeNameLabel = new System.Windows.Forms.Label();
             this.EnableMenuItemToggle = new BedrockCosmos.App.UI.Switch();
-            this.CustomMenuLabel = new System.Windows.Forms.Label();
-            this.CustomMenuToggle = new BedrockCosmos.App.UI.Switch();
             this.MenuEditorBackButton = new System.Windows.Forms.Button();
             this.UpdatePage = new System.Windows.Forms.TabPage();
             this.ChangelogLabel = new System.Windows.Forms.LinkLabel();
@@ -112,6 +111,8 @@
             this.CancelUpdateButton = new BedrockCosmos.App.UI.RoundButton();
             this.UpdateButton = new BedrockCosmos.App.UI.RoundButton();
             this.DevPage = new System.Windows.Forms.TabPage();
+            this.PortNumberUpDown = new System.Windows.Forms.NumericUpDown();
+            this.PortNumberLabel = new System.Windows.Forms.Label();
             this.DetailedLoggingLabel = new System.Windows.Forms.Label();
             this.DevBackButton = new System.Windows.Forms.Button();
             this.DevConsole = new System.Windows.Forms.RichTextBox();
@@ -125,6 +126,7 @@
             this.EnableLoggingSwitch = new BedrockCosmos.App.UI.Switch();
             this.DownloadZipButton = new BedrockCosmos.App.UI.RoundButton();
             this.ExportLogsButton = new BedrockCosmos.App.UI.RoundButton();
+            this.EditorNodeStatusTimer = new System.Windows.Forms.Timer(this.components);
             this.TopPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.AppIcon)).BeginInit();
             this.TabControl.SuspendLayout();
@@ -139,6 +141,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.MultipleNodesIcon)).BeginInit();
             this.UpdatePage.SuspendLayout();
             this.DevPage.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.PortNumberUpDown)).BeginInit();
             this.SuspendLayout();
             // 
             // TopPanel
@@ -151,7 +154,7 @@
             this.TopPanel.Location = new System.Drawing.Point(-1, 0);
             this.TopPanel.Name = "TopPanel";
             this.TopPanel.Size = new System.Drawing.Size(803, 46);
-            this.TopPanel.TabIndex = 6;
+            this.TopPanel.TabIndex = 0;
             this.TopPanel.MouseDown += new System.Windows.Forms.MouseEventHandler(this.TopPanel_MouseDown);
             this.TopPanel.MouseMove += new System.Windows.Forms.MouseEventHandler(this.TopPanel_MouseMove);
             this.TopPanel.MouseUp += new System.Windows.Forms.MouseEventHandler(this.TopPanel_MouseUp);
@@ -178,7 +181,7 @@
             this.TopLabel.Location = new System.Drawing.Point(46, 12);
             this.TopLabel.Name = "TopLabel";
             this.TopLabel.Size = new System.Drawing.Size(126, 21);
-            this.TopLabel.TabIndex = 2;
+            this.TopLabel.TabIndex = 3;
             this.TopLabel.Text = "Bedrock Cosmos";
             this.TopLabel.MouseDown += new System.Windows.Forms.MouseEventHandler(this.TopPanel_MouseDown);
             this.TopLabel.MouseMove += new System.Windows.Forms.MouseEventHandler(this.TopPanel_MouseMove);
@@ -214,7 +217,7 @@
             this.CloseButton.Location = new System.Drawing.Point(767, 10);
             this.CloseButton.Name = "CloseButton";
             this.CloseButton.Size = new System.Drawing.Size(25, 25);
-            this.CloseButton.TabIndex = 0;
+            this.CloseButton.TabIndex = 2;
             this.CloseButton.UseVisualStyleBackColor = true;
             this.CloseButton.Click += new System.EventHandler(this.CloseButton_Click);
             // 
@@ -266,7 +269,7 @@
             this.VersionLabel.Location = new System.Drawing.Point(240, 398);
             this.VersionLabel.Name = "VersionLabel";
             this.VersionLabel.Size = new System.Drawing.Size(336, 19);
-            this.VersionLabel.TabIndex = 18;
+            this.VersionLabel.TabIndex = 8;
             this.VersionLabel.Text = "v?.?.?";
             this.VersionLabel.TextAlign = System.Drawing.ContentAlignment.TopCenter;
             // 
@@ -285,7 +288,7 @@
             this.AboutButton.Location = new System.Drawing.Point(23, 393);
             this.AboutButton.Name = "AboutButton";
             this.AboutButton.Size = new System.Drawing.Size(25, 25);
-            this.AboutButton.TabIndex = 17;
+            this.AboutButton.TabIndex = 5;
             this.AboutButton.UseVisualStyleBackColor = false;
             this.AboutButton.Click += new System.EventHandler(this.AboutButton_Click);
             // 
@@ -304,7 +307,7 @@
             this.SettingsButton.Location = new System.Drawing.Point(770, 395);
             this.SettingsButton.Name = "SettingsButton";
             this.SettingsButton.Size = new System.Drawing.Size(25, 25);
-            this.SettingsButton.TabIndex = 16;
+            this.SettingsButton.TabIndex = 6;
             this.SettingsButton.UseVisualStyleBackColor = false;
             this.SettingsButton.Click += new System.EventHandler(this.SettingsButton_Click);
             // 
@@ -335,7 +338,7 @@
             this.LaunchButton.Radius = 10;
             this.LaunchButton.Size = new System.Drawing.Size(340, 100);
             this.LaunchButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            this.LaunchButton.TabIndex = 6;
+            this.LaunchButton.TabIndex = 4;
             this.LaunchButton.Text = "LAUNCH";
             this.LaunchButton.Click += new System.EventHandler(this.LaunchButton_Click);
             // 
@@ -347,7 +350,7 @@
             this.StatusLabel.Location = new System.Drawing.Point(238, 278);
             this.StatusLabel.Name = "StatusLabel";
             this.StatusLabel.Size = new System.Drawing.Size(340, 68);
-            this.StatusLabel.TabIndex = 2;
+            this.StatusLabel.TabIndex = 7;
             this.StatusLabel.Text = "Waiting...";
             this.StatusLabel.TextAlign = System.Drawing.ContentAlignment.TopCenter;
             // 
@@ -840,6 +843,8 @@
             // MenuEditorPage
             // 
             this.MenuEditorPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.MenuEditorPage.Controls.Add(this.MarkAllAsSeenButton);
+            this.MenuEditorPage.Controls.Add(this.NodeStatusLabel);
             this.MenuEditorPage.Controls.Add(this.AutoAddNewNodesButton);
             this.MenuEditorPage.Controls.Add(this.HdThumbnailsButton);
             this.MenuEditorPage.Controls.Add(this.NodeUuidLabel);
@@ -865,17 +870,58 @@
             this.MenuEditorPage.Controls.Add(this.AddNodeButton);
             this.MenuEditorPage.Controls.Add(this.NodeDownButton);
             this.MenuEditorPage.Controls.Add(this.NodeUpButton);
-            this.MenuEditorPage.Controls.Add(this.NodeStatus);
-            this.MenuEditorPage.Controls.Add(this.EnableMenuItemLabel);
+            this.MenuEditorPage.Controls.Add(this.NodeNameLabel);
             this.MenuEditorPage.Controls.Add(this.EnableMenuItemToggle);
-            this.MenuEditorPage.Controls.Add(this.CustomMenuLabel);
-            this.MenuEditorPage.Controls.Add(this.CustomMenuToggle);
             this.MenuEditorPage.Controls.Add(this.MenuEditorBackButton);
             this.MenuEditorPage.Location = new System.Drawing.Point(4, 22);
             this.MenuEditorPage.Name = "MenuEditorPage";
             this.MenuEditorPage.Size = new System.Drawing.Size(816, 440);
             this.MenuEditorPage.TabIndex = 6;
             this.MenuEditorPage.Text = "Menu Editor";
+            // 
+            // MarkAllAsSeenButton
+            // 
+            this.MarkAllAsSeenButton.BackColor = System.Drawing.Color.Transparent;
+            this.MarkAllAsSeenButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("MarkAllAsSeenButton.ButtonImage")));
+            this.MarkAllAsSeenButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.MarkAllAsSeenButton.ButtonImageSize = new System.Drawing.Size(24, 24);
+            this.MarkAllAsSeenButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.MarkAllAsSeenButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.MarkAllAsSeenButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.MarkAllAsSeenButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.MarkAllAsSeenButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.MarkAllAsSeenButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.MarkAllAsSeenButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.MarkAllAsSeenButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.MarkAllAsSeenButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.MarkAllAsSeenButton.Location = new System.Drawing.Point(15, 345);
+            this.MarkAllAsSeenButton.MinimumSize = new System.Drawing.Size(10, 10);
+            this.MarkAllAsSeenButton.Name = "MarkAllAsSeenButton";
+            this.MarkAllAsSeenButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.MarkAllAsSeenButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.MarkAllAsSeenButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.MarkAllAsSeenButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.MarkAllAsSeenButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.MarkAllAsSeenButton.Radius = 5;
+            this.MarkAllAsSeenButton.Size = new System.Drawing.Size(32, 32);
+            this.MarkAllAsSeenButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.MarkAllAsSeenButton.TabIndex = 45;
+            this.MarkAllAsSeenButton.TooltipText = "Mark All as Seen";
+            this.MarkAllAsSeenButton.Click += new System.EventHandler(this.MarkAllAsSeenButton_Click);
+            // 
+            // NodeStatusLabel
+            // 
+            this.NodeStatusLabel.BackColor = System.Drawing.Color.Transparent;
+            this.NodeStatusLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.NodeStatusLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeStatusLabel.Location = new System.Drawing.Point(538, 46);
+            this.NodeStatusLabel.Name = "NodeStatusLabel";
+            this.NodeStatusLabel.Size = new System.Drawing.Size(252, 81);
+            this.NodeStatusLabel.TabIndex = 44;
+            this.NodeStatusLabel.Text = "Status";
+            this.NodeStatusLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
+            this.NodeStatusLabel.Visible = false;
+            this.NodeStatusLabel.TextChanged += new System.EventHandler(this.NodeStatusLabel_TextChanged);
             // 
             // AutoAddNewNodesButton
             // 
@@ -1388,7 +1434,7 @@
             this.CopyNodeButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.CopyNodeButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.CopyNodeButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.CopyNodeButton.Location = new System.Drawing.Point(521, 42);
+            this.CopyNodeButton.Location = new System.Drawing.Point(273, 42);
             this.CopyNodeButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.CopyNodeButton.Name = "CopyNodeButton";
             this.CopyNodeButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
@@ -1396,7 +1442,7 @@
             this.CopyNodeButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.CopyNodeButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.CopyNodeButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CopyNodeButton.Radius = 3;
+            this.CopyNodeButton.Radius = 5;
             this.CopyNodeButton.Size = new System.Drawing.Size(32, 32);
             this.CopyNodeButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.CopyNodeButton.TabIndex = 24;
@@ -1580,30 +1626,17 @@
             this.NodeUpButton.UseVisualStyleBackColor = false;
             this.NodeUpButton.Click += new System.EventHandler(this.NodeUpButton_Click);
             // 
-            // NodeStatus
+            // NodeNameLabel
             // 
-            this.NodeStatus.BackColor = System.Drawing.Color.Transparent;
-            this.NodeStatus.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.NodeStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeStatus.Location = new System.Drawing.Point(537, 263);
-            this.NodeStatus.Name = "NodeStatus";
-            this.NodeStatus.Size = new System.Drawing.Size(257, 66);
-            this.NodeStatus.TabIndex = 16;
-            this.NodeStatus.Text = "Label";
-            this.NodeStatus.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-            // 
-            // EnableMenuItemLabel
-            // 
-            this.EnableMenuItemLabel.AutoSize = true;
-            this.EnableMenuItemLabel.BackColor = System.Drawing.Color.Transparent;
-            this.EnableMenuItemLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.EnableMenuItemLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.EnableMenuItemLabel.Location = new System.Drawing.Point(750, 39);
-            this.EnableMenuItemLabel.Name = "EnableMenuItemLabel";
-            this.EnableMenuItemLabel.Size = new System.Drawing.Size(49, 19);
-            this.EnableMenuItemLabel.TabIndex = 15;
-            this.EnableMenuItemLabel.Text = "Enable";
-            this.EnableMenuItemLabel.Visible = false;
+            this.NodeNameLabel.BackColor = System.Drawing.Color.Transparent;
+            this.NodeNameLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.NodeNameLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeNameLabel.Location = new System.Drawing.Point(537, 287);
+            this.NodeNameLabel.Name = "NodeNameLabel";
+            this.NodeNameLabel.Size = new System.Drawing.Size(257, 42);
+            this.NodeNameLabel.TabIndex = 16;
+            this.NodeNameLabel.Text = "Name";
+            this.NodeNameLabel.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // EnableMenuItemToggle
             // 
@@ -1613,42 +1646,13 @@
             this.EnableMenuItemToggle.BaseOffColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.EnableMenuItemToggle.BaseOnColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.EnableMenuItemToggle.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.EnableMenuItemToggle.Location = new System.Drawing.Point(704, 39);
+            this.EnableMenuItemToggle.Location = new System.Drawing.Point(13, 48);
             this.EnableMenuItemToggle.Name = "EnableMenuItemToggle";
             this.EnableMenuItemToggle.Size = new System.Drawing.Size(40, 20);
             this.EnableMenuItemToggle.TabIndex = 14;
             this.EnableMenuItemToggle.UseVisualStyleBackColor = false;
             this.EnableMenuItemToggle.Visible = false;
             this.EnableMenuItemToggle.Click += new System.EventHandler(this.EnableMenuItemToggle_Click);
-            // 
-            // CustomMenuLabel
-            // 
-            this.CustomMenuLabel.AutoSize = true;
-            this.CustomMenuLabel.BackColor = System.Drawing.Color.Transparent;
-            this.CustomMenuLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.CustomMenuLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CustomMenuLabel.Location = new System.Drawing.Point(584, 396);
-            this.CustomMenuLabel.Name = "CustomMenuLabel";
-            this.CustomMenuLabel.Size = new System.Drawing.Size(206, 19);
-            this.CustomMenuLabel.TabIndex = 13;
-            this.CustomMenuLabel.Text = "Use Custom Cape Page Settings";
-            // 
-            // CustomMenuToggle
-            // 
-            this.CustomMenuToggle.AutoSize = true;
-            this.CustomMenuToggle.BackColor = System.Drawing.Color.Transparent;
-            this.CustomMenuToggle.BaseColor = System.Drawing.Color.White;
-            this.CustomMenuToggle.BaseOffColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
-            this.CustomMenuToggle.BaseOnColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CustomMenuToggle.Checked = true;
-            this.CustomMenuToggle.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.CustomMenuToggle.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.CustomMenuToggle.Location = new System.Drawing.Point(538, 396);
-            this.CustomMenuToggle.Name = "CustomMenuToggle";
-            this.CustomMenuToggle.Size = new System.Drawing.Size(40, 20);
-            this.CustomMenuToggle.TabIndex = 12;
-            this.CustomMenuToggle.UseVisualStyleBackColor = false;
-            this.CustomMenuToggle.CheckedChanged += new System.EventHandler(this.CustomMenuToggle_CheckedChanged);
             // 
             // MenuEditorBackButton
             // 
@@ -1775,6 +1779,8 @@
             // DevPage
             // 
             this.DevPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.DevPage.Controls.Add(this.PortNumberUpDown);
+            this.DevPage.Controls.Add(this.PortNumberLabel);
             this.DevPage.Controls.Add(this.DetailedLoggingLabel);
             this.DevPage.Controls.Add(this.DevBackButton);
             this.DevPage.Controls.Add(this.DevConsole);
@@ -1793,6 +1799,47 @@
             this.DevPage.Size = new System.Drawing.Size(816, 440);
             this.DevPage.TabIndex = 2;
             this.DevPage.Text = "Dev";
+            // 
+            // PortNumberUpDown
+            // 
+            this.PortNumberUpDown.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.PortNumberUpDown.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.PortNumberUpDown.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.PortNumberUpDown.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.PortNumberUpDown.Location = new System.Drawing.Point(244, 392);
+            this.PortNumberUpDown.Maximum = new decimal(new int[] {
+            49151,
+            0,
+            0,
+            0});
+            this.PortNumberUpDown.Minimum = new decimal(new int[] {
+            1024,
+            0,
+            0,
+            0});
+            this.PortNumberUpDown.Name = "PortNumberUpDown";
+            this.PortNumberUpDown.Size = new System.Drawing.Size(70, 25);
+            this.PortNumberUpDown.TabIndex = 20;
+            this.PortNumberUpDown.Value = new decimal(new int[] {
+            8080,
+            0,
+            0,
+            0});
+            this.PortNumberUpDown.KeyDown += new System.Windows.Forms.KeyEventHandler(this.PortNumberUpDown_KeyDown);
+            this.PortNumberUpDown.Validated += new System.EventHandler(this.PortNumberUpDown_Validated);
+            // 
+            // PortNumberLabel
+            // 
+            this.PortNumberLabel.AutoSize = true;
+            this.PortNumberLabel.BackColor = System.Drawing.Color.Transparent;
+            this.PortNumberLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.PortNumberLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.PortNumberLabel.Location = new System.Drawing.Point(150, 394);
+            this.PortNumberLabel.Name = "PortNumberLabel";
+            this.PortNumberLabel.Size = new System.Drawing.Size(91, 19);
+            this.PortNumberLabel.TabIndex = 19;
+            this.PortNumberLabel.Text = "Port Number:";
+            this.PortNumberLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // DetailedLoggingLabel
             // 
@@ -1845,7 +1892,7 @@
             this.EnableLoggingLabel.BackColor = System.Drawing.Color.Transparent;
             this.EnableLoggingLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.EnableLoggingLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.EnableLoggingLabel.Location = new System.Drawing.Point(312, 394);
+            this.EnableLoggingLabel.Location = new System.Drawing.Point(337, 394);
             this.EnableLoggingLabel.Name = "EnableLoggingLabel";
             this.EnableLoggingLabel.Size = new System.Drawing.Size(103, 19);
             this.EnableLoggingLabel.TabIndex = 11;
@@ -1856,7 +1903,7 @@
             this.DownloadZipProgressLabel.BackColor = System.Drawing.Color.Transparent;
             this.DownloadZipProgressLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.DownloadZipProgressLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.DownloadZipProgressLabel.Location = new System.Drawing.Point(168, 41);
+            this.DownloadZipProgressLabel.Location = new System.Drawing.Point(168, 31);
             this.DownloadZipProgressLabel.Name = "DownloadZipProgressLabel";
             this.DownloadZipProgressLabel.Size = new System.Drawing.Size(121, 46);
             this.DownloadZipProgressLabel.TabIndex = 4;
@@ -1894,8 +1941,8 @@
             this.FixProxyHangButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.FixProxyHangButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.FixProxyHangButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.FixProxyHangButton.Location = new System.Drawing.Point(19, 190);
-            this.FixProxyHangButton.MinimumSize = new System.Drawing.Size(144, 47);
+            this.FixProxyHangButton.Location = new System.Drawing.Point(19, 136);
+            this.FixProxyHangButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.FixProxyHangButton.Name = "FixProxyHangButton";
             this.FixProxyHangButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.FixProxyHangButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1903,7 +1950,7 @@
             this.FixProxyHangButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.FixProxyHangButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.FixProxyHangButton.Radius = 5;
-            this.FixProxyHangButton.Size = new System.Drawing.Size(144, 47);
+            this.FixProxyHangButton.Size = new System.Drawing.Size(144, 32);
             this.FixProxyHangButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.FixProxyHangButton.TabIndex = 16;
             this.FixProxyHangButton.Text = "Fix Proxy Hang";
@@ -1924,8 +1971,8 @@
             this.ResetNewsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ResetNewsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ResetNewsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ResetNewsButton.Location = new System.Drawing.Point(19, 240);
-            this.ResetNewsButton.MinimumSize = new System.Drawing.Size(144, 47);
+            this.ResetNewsButton.Location = new System.Drawing.Point(19, 168);
+            this.ResetNewsButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.ResetNewsButton.Name = "ResetNewsButton";
             this.ResetNewsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ResetNewsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1933,7 +1980,7 @@
             this.ResetNewsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ResetNewsButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ResetNewsButton.Radius = 5;
-            this.ResetNewsButton.Size = new System.Drawing.Size(144, 47);
+            this.ResetNewsButton.Size = new System.Drawing.Size(144, 32);
             this.ResetNewsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.ResetNewsButton.TabIndex = 15;
             this.ResetNewsButton.Text = "Reset News";
@@ -1954,8 +2001,8 @@
             this.DisableDevMenuButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.DisableDevMenuButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.DisableDevMenuButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.DisableDevMenuButton.Location = new System.Drawing.Point(19, 290);
-            this.DisableDevMenuButton.MinimumSize = new System.Drawing.Size(144, 47);
+            this.DisableDevMenuButton.Location = new System.Drawing.Point(19, 200);
+            this.DisableDevMenuButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.DisableDevMenuButton.Name = "DisableDevMenuButton";
             this.DisableDevMenuButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.DisableDevMenuButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1963,7 +2010,7 @@
             this.DisableDevMenuButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.DisableDevMenuButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.DisableDevMenuButton.Radius = 5;
-            this.DisableDevMenuButton.Size = new System.Drawing.Size(144, 47);
+            this.DisableDevMenuButton.Size = new System.Drawing.Size(144, 32);
             this.DisableDevMenuButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.DisableDevMenuButton.TabIndex = 14;
             this.DisableDevMenuButton.Text = "Disable Dev Menu";
@@ -1984,8 +2031,8 @@
             this.ClearLogsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ClearLogsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ClearLogsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ClearLogsButton.Location = new System.Drawing.Point(19, 140);
-            this.ClearLogsButton.MinimumSize = new System.Drawing.Size(144, 47);
+            this.ClearLogsButton.Location = new System.Drawing.Point(19, 104);
+            this.ClearLogsButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.ClearLogsButton.Name = "ClearLogsButton";
             this.ClearLogsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ClearLogsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1993,7 +2040,7 @@
             this.ClearLogsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ClearLogsButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ClearLogsButton.Radius = 5;
-            this.ClearLogsButton.Size = new System.Drawing.Size(144, 47);
+            this.ClearLogsButton.Size = new System.Drawing.Size(144, 32);
             this.ClearLogsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.ClearLogsButton.TabIndex = 12;
             this.ClearLogsButton.Text = "Clear Logs";
@@ -2007,7 +2054,7 @@
             this.EnableLoggingSwitch.BaseOffColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.EnableLoggingSwitch.BaseOnColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.EnableLoggingSwitch.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.EnableLoggingSwitch.Location = new System.Drawing.Point(420, 393);
+            this.EnableLoggingSwitch.Location = new System.Drawing.Point(445, 393);
             this.EnableLoggingSwitch.Name = "EnableLoggingSwitch";
             this.EnableLoggingSwitch.Size = new System.Drawing.Size(40, 20);
             this.EnableLoggingSwitch.TabIndex = 10;
@@ -2030,7 +2077,7 @@
             this.DownloadZipButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.DownloadZipButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
             this.DownloadZipButton.Location = new System.Drawing.Point(19, 40);
-            this.DownloadZipButton.MinimumSize = new System.Drawing.Size(144, 47);
+            this.DownloadZipButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.DownloadZipButton.Name = "DownloadZipButton";
             this.DownloadZipButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.DownloadZipButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -2038,7 +2085,7 @@
             this.DownloadZipButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.DownloadZipButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.DownloadZipButton.Radius = 5;
-            this.DownloadZipButton.Size = new System.Drawing.Size(144, 47);
+            this.DownloadZipButton.Size = new System.Drawing.Size(144, 32);
             this.DownloadZipButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.DownloadZipButton.TabIndex = 9;
             this.DownloadZipButton.Text = "Force Zip Download";
@@ -2059,8 +2106,8 @@
             this.ExportLogsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ExportLogsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ExportLogsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ExportLogsButton.Location = new System.Drawing.Point(19, 90);
-            this.ExportLogsButton.MinimumSize = new System.Drawing.Size(144, 47);
+            this.ExportLogsButton.Location = new System.Drawing.Point(19, 72);
+            this.ExportLogsButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.ExportLogsButton.Name = "ExportLogsButton";
             this.ExportLogsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.ExportLogsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -2068,11 +2115,16 @@
             this.ExportLogsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ExportLogsButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ExportLogsButton.Radius = 5;
-            this.ExportLogsButton.Size = new System.Drawing.Size(144, 47);
+            this.ExportLogsButton.Size = new System.Drawing.Size(144, 32);
             this.ExportLogsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.ExportLogsButton.TabIndex = 8;
             this.ExportLogsButton.Text = "Export Logs";
             this.ExportLogsButton.Click += new System.EventHandler(this.ExportLogsButton_Click);
+            // 
+            // EditorNodeStatusTimer
+            // 
+            this.EditorNodeStatusTimer.Interval = 5000;
+            this.EditorNodeStatusTimer.Tick += new System.EventHandler(this.EditorNodeStatusTimer_Tick);
             // 
             // MainForm
             // 
@@ -2108,6 +2160,7 @@
             this.UpdatePage.ResumeLayout(false);
             this.DevPage.ResumeLayout(false);
             this.DevPage.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.PortNumberUpDown)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -2171,11 +2224,8 @@
         private System.Windows.Forms.Label NewsDescriptionLabel;
         private System.Windows.Forms.TabPage MenuEditorPage;
         private System.Windows.Forms.Button MenuEditorBackButton;
-        private System.Windows.Forms.Label CustomMenuLabel;
-        private App.UI.Switch CustomMenuToggle;
-        private System.Windows.Forms.Label EnableMenuItemLabel;
         private App.UI.Switch EnableMenuItemToggle;
-        private System.Windows.Forms.Label NodeStatus;
+        private System.Windows.Forms.Label NodeNameLabel;
         private System.Windows.Forms.Button NodeDownButton;
         private System.Windows.Forms.Button NodeUpButton;
         private App.UI.RoundButton ResetNodesButton;
@@ -2208,6 +2258,11 @@
         private System.Windows.Forms.Label NodeUuidLabel;
         private App.UI.RoundButton HdThumbnailsButton;
         private App.UI.RoundButton AutoAddNewNodesButton;
+        private System.Windows.Forms.Label NodeStatusLabel;
+        private System.Windows.Forms.Timer EditorNodeStatusTimer;
+        private App.UI.RoundButton MarkAllAsSeenButton;
+        private System.Windows.Forms.Label PortNumberLabel;
+        private System.Windows.Forms.NumericUpDown PortNumberUpDown;
     }
 }
 

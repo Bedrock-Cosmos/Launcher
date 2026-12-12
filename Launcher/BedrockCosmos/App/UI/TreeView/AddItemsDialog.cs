@@ -210,7 +210,7 @@ namespace BedrockCosmos.App.UI
             _summary.ForeColor = TextColor;
             _summary.Text = count == 0
                 ? LanguageHandler.Format("Editor.AddMenu.SelectNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower())
-                : LanguageHandler.Format("Editor.Status.Multiselect", count,  count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower()).TrimEnd('.');
+                : LanguageHandler.Format("Editor.Status.Multiselect", count,  count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
             _addButton.Enabled = count > 0;
         }
 
