@@ -249,6 +249,27 @@
   <metadata name="BackgroundModeTimer.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>116, 17</value>
   </metadata>
+  <data name="SettingsButton.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
+        EAAACxABrSO9dQAAA2lJREFUaEPt2TfoZFUUx/E1NkYUw9oYEBZdsDChhYIg4oqsqCgqLoKNhaGxEFEX
+        wcIFA7hWH0MhiigoKIKhEXEXV9DCgKFRMGDOmBATB+4fxsN5//fe/N35TzFf+DUzc373vHfDuffOmjUL
+        FixYMBbsjUfwTo9exnE5fm7ACfgO/wzQ1Tl+bsCZ+K1IutItOX5uwCX4u0i60j05fm6I4VIk3KWHc/xM
+        wF7YI38eYBechGeLhLv0PjZiz+y3BPbLn60IHIOP8SGuxEET3x2NJ/FnkewQvYHTsWvzixd2Nl7CH7jo
+        P8msBNyXGv8MN+MKfFMkN1a/405cirfSPHsN++acRtPe1g9F47NSPNQNOa/R4PnCfNb6Avvk3AYT47Mw
+        XS3dH4tKzrEXHIy3C8PV0k9RcHOeveCOEcVtVto2qldw+Ig9U6UvsbXVifVNG7AFnxa/H6q/cH7OtxOc
+        s4LeiPX/+Oy5BNbhmSJuqG7Mnp1EBY8lD58XRsspHuKo7JfBWjw18mX9ggcni/Fg2rb81YENxnDq7IlM
+        PDA+KHwqfYKLsXv2GUzshdqbyOZZW3NsH7GVL3yyorIflmOnApuLBrI25rg+cGrhk/Vcjpsa3FU0kLU+
+        x/WBI/BV4TWpV3Lc1ODuooGsnfUgO3Lc1ODWooGsDTmuD5zYakP2mtQLOW4q2qEpqnxuIGtLju0D1xc+
+        WS/GGSXHjqJV+FjvhxyaomKvyx5dtFrybuFT6U2clj16idMaNuG9wnQ5RcVem/0yOAAPDRhWk/oat43a
+        zuOMdszMZkMUPdhZ3VtPxEPkuKG6Lnt2gmPxc2EyRLELiIodxS7qRKxMoZjYMSdiOI3piey9Kee7LHig
+        MJpGsbyGpk1+UjFXypucTnBkuzXJZqulX3FhznMQIy/cdraewG45x0G0GhK732w6a/2IQ3N+o8B57SyQ
+        zWep23Neo2k15fFkHG8oLu1u+p8eMgruY+0wF2ePye+ilh2S85oKnIzv8W0cNdtyGsMuFMvqjiK5oYod
+        wQVLqxEOxOXtbjiW26tyPiuiFbLyUrkdjc/F9iLRLn0USWL/7BfEabC9sOkm+ErAtUXCXXp01NXOLMFl
+        RcJdujfHzw04a8Rfb5tz/NzQJv7Qi71rcvzcEBMXTxd/R2e9jlNy/IIFCxb08i8PMN038aPUWAAAAABJ
+        RU5ErkJggg==
+</value>
+  </data>
   <data name="AboutButton.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
@@ -273,27 +294,6 @@
         PYKdeS779Pa+IkiUiwBuAJ5w1VG0Wg5GuQhHJy3s9Olt69hO5PjPfwzNcVV8nk7wVCtdGFBGOu6FAe3Y
         k78wkKPhCocOPPkVDkUwUX6FQzJJXrpKAKd7hSPCb2gR8IIOOi0u1UhWOtKd3huoxZBrTjrR6bfaZuY1
         p5mCS38Sr07y9E29AAAAAElFTkSuQmCC
-</value>
-  </data>
-  <data name="SettingsButton.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-    <value>
-        iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DAAACwwBP0AiyAAAA2lJREFUaEPt2TfoZFUUx/E1NkYUw9oYEBZdsDChhYIg4oqsqCgqLoKNhaGxEFEX
-        wcIFA7hWH0MhiigoKIKhEXEXV9DCgKFRMGDOmBATB+4fxsN5//fe/N35TzFf+DUzc373vHfDuffOmjUL
-        FixYMBbsjUfwTo9exnE5fm7ACfgO/wzQ1Tl+bsCZ+K1IutItOX5uwCX4u0i60j05fm6I4VIk3KWHc/xM
-        wF7YI38eYBechGeLhLv0PjZiz+y3BPbLn60IHIOP8SGuxEET3x2NJ/FnkewQvYHTsWvzixd2Nl7CH7jo
-        P8msBNyXGv8MN+MKfFMkN1a/405cirfSPHsN++acRtPe1g9F47NSPNQNOa/R4PnCfNb6Avvk3AYT47Mw
-        XS3dH4tKzrEXHIy3C8PV0k9RcHOeveCOEcVtVto2qldw+Ig9U6UvsbXVifVNG7AFnxa/H6q/cH7OtxOc
-        s4LeiPX/+Oy5BNbhmSJuqG7Mnp1EBY8lD58XRsspHuKo7JfBWjw18mX9ggcni/Fg2rb81YENxnDq7IlM
-        PDA+KHwqfYKLsXv2GUzshdqbyOZZW3NsH7GVL3yyorIflmOnApuLBrI25rg+cGrhk/Vcjpsa3FU0kLU+
-        x/WBI/BV4TWpV3Lc1ODuooGsnfUgO3Lc1ODWooGsDTmuD5zYakP2mtQLOW4q2qEpqnxuIGtLju0D1xc+
-        WS/GGSXHjqJV+FjvhxyaomKvyx5dtFrybuFT6U2clj16idMaNuG9wnQ5RcVem/0yOAAPDRhWk/oat43a
-        zuOMdszMZkMUPdhZ3VtPxEPkuKG6Lnt2gmPxc2EyRLELiIodxS7qRKxMoZjYMSdiOI3piey9Kee7LHig
-        MJpGsbyGpk1+UjFXypucTnBkuzXJZqulX3FhznMQIy/cdraewG45x0G0GhK732w6a/2IQ3N+o8B57SyQ
-        zWep23Neo2k15fFkHG8oLu1u+p8eMgruY+0wF2ePye+ilh2S85oKnIzv8W0cNdtyGsMuFMvqjiK5oYod
-        wQVLqxEOxOXtbjiW26tyPiuiFbLyUrkdjc/F9iLRLn0USWL/7BfEabC9sOkm+ErAtUXCXXp01NXOLMFl
-        RcJdujfHzw04a8Rfb5tz/NzQJv7Qi71rcvzcEBMXTxd/R2e9jlNy/IIFCxb08i8PMN038aPUWAAAAABJ
-        RU5ErkJggg==
 </value>
   </data>
   <data name="WebsiteIcon.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">

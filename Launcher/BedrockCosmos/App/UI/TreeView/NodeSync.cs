@@ -72,6 +72,18 @@ namespace BedrockCosmos.App.MenuEditor
         // True when something is flagged new.
         public bool HasUnseen => UnseenIds.Count > 0;
 
+        public bool HasUnseenMissingFrom(IEnumerable<ImageCategory> menuCategories)
+        {
+            if (UnseenIds.Count == 0)
+                return false;
+
+            var inMenu = new HashSet<string>(
+                menuCategories.SelectMany(c => c.Items).Select(i => i.Id).Where(id => !string.IsNullOrEmpty(id)),
+                StringComparer.OrdinalIgnoreCase);
+
+            return UnseenIds.Any(id => !inMenu.Contains(id));
+        }
+
         public void MarkAllSeen(string path)
         {
             if (UnseenIds.Count == 0)

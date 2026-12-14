@@ -527,6 +527,8 @@ namespace BedrockCosmos.App.UI
             DrawButtonImage(g);
             DrawButton(g);
 
+            if (_ShowDisabledState && !Enabled)
+                DrawDisabledOverlay(g);
 
             if (_ShowNewMarker)
                 DrawNewMarker(g);
@@ -550,11 +552,47 @@ namespace BedrockCosmos.App.UI
 
         public Color NewMarkerColor { get; set; } = Color.FromArgb(0, 188, 71);
 
+        private Point _NewMarkerOffset = Point.Empty;
+        private int _NewMarkerSize = 12;
+
+        [Category("Appearance"), DefaultValue(typeof(Point), "0, 0")]
+        public Point NewMarkerOffset
+        {
+            get { return _NewMarkerOffset; }
+            set
+            {
+                if (_NewMarkerOffset == value)
+                    return;
+
+                _NewMarkerOffset = value;
+                Invalidate();
+            }
+        }
+
+        [Category("Appearance"), DefaultValue(12)]
+        public int NewMarkerSize
+        {
+            get { return _NewMarkerSize; }
+            set
+            {
+                value = Math.Max(4, value);
+                if (_NewMarkerSize == value)
+                    return;
+
+                _NewMarkerSize = value;
+                Invalidate();
+            }
+        }
+
         private void DrawNewMarker(Graphics g)
         {
-            const int half = 6;
-            int cx = (int)buttonRect.Right - 12;
-            int cy = (int)buttonRect.Top + 12;
+            int half = _NewMarkerSize / 2;
+            int cx = (int)buttonRect.Right - 12 + _NewMarkerOffset.X;
+            int cy = (int)buttonRect.Top + 12 + _NewMarkerOffset.Y;
+
+            cx = Math.Max(half + 1, Math.Min(Width - half - 1, cx));
+            cy = Math.Max(half + 1, Math.Min(Height - half - 1, cy));
+
             var points = new[]
             {
                 new Point(cx, cy - half), new Point(cx + half, cy),
@@ -566,6 +604,35 @@ namespace BedrockCosmos.App.UI
             {
                 g.FillPolygon(fill, points);
                 g.DrawPolygon(outline, points);
+            }
+        }
+
+        [Category("Appearance"), DefaultValue(typeof(Color), "160, 20, 20, 20")]
+        public Color DisabledOverlayColor { get; set; } = Color.FromArgb(160, 20, 20, 20);
+
+        private void DrawDisabledOverlay(Graphics g)
+        {
+            using (var brush = new SolidBrush(DisabledOverlayColor))
+            using (var pen = new Pen(DisabledOverlayColor, 2f))
+            {
+                g.FillPath(brush, roundRectPath);
+                g.DrawPath(pen, roundRectPath);
+            }
+        }
+
+        private bool _ShowDisabledState = true;
+
+        [Category("Appearance"), DefaultValue(true)]
+        public bool ShowDisabledState
+        {
+            get { return _ShowDisabledState; }
+            set
+            {
+                if (_ShowDisabledState == value)
+                    return;
+
+                _ShowDisabledState = value;
+                Invalidate();
             }
         }
 
@@ -654,8 +721,19 @@ namespace BedrockCosmos.App.UI
         {
             base.OnEnabledChanged(e);
 
-            if (!Enabled && _toolTip != null)
-                _toolTip.EndHover();
+            if (!Enabled)
+            {
+                hoverButton = false;
+                mouseState = 0;
+
+                if (_toolTip != null)
+                    _toolTip.EndHover();
+
+                if (!DesignMode)
+                    animationTimer.Start();
+            }
+
+            Invalidate();
         }
 
         protected override void OnVisibleChanged(EventArgs e)

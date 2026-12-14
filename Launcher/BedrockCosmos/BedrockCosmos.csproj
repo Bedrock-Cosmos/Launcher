@@ -197,6 +197,9 @@
     <Compile Include="App\UI\GradientComboBox\GradientComboBoxDropdownList.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="App\UI\NotificationButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="App\UI\RoundButton\ButtonToolTip.cs">
       <SubType>Component</SubType>
     </Compile>

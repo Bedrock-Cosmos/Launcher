@@ -445,6 +445,7 @@ namespace BedrockCosmos
                             BackgroundModeTimer.Stop();
 
                         launchManager.UpdateLaunchButtonColor("purple");
+                        LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Updating");
                         await launchManager.UpdateResponses();
 
                         var syncResult = await SyncCapesAsync();
@@ -460,6 +461,8 @@ namespace BedrockCosmos
                             syncResult = await SyncCapesAsync();
                             if (syncResult.CustomFileChanged && capesDocument != null)
                                 LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+
+                            UpdateNewBadges();
                         }
                     }
 
@@ -793,8 +796,8 @@ namespace BedrockCosmos
 
             TabControl.SelectedTab = MenuEditorPage;
             await SyncCapesAsync();
-            UpdateNewBadges();
             LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+            UpdateNewBadges();
         }
 
         private void SkinPacksEditorButton_Click(object sender, EventArgs e)
@@ -841,6 +844,16 @@ namespace BedrockCosmos
             NodeStatusLabel.Text = "";
             NodeRarityComboBox.Text = "-";
             ActiveNodePreview.ButtonImage = null;
+            RemoveNodeButton.Enabled = false;
+            NodeToTopButton.Enabled = false;
+            NodeUpButton.Enabled = false;
+            NodeDownButton.Enabled = false;
+            NodeToBottomButton.Enabled = false;
+            CopyNodeButton.Enabled = CapeTreeView.CanCopy;
+            CutNodeButton.Enabled = CapeTreeView.CanCut;
+            PasteNodeButton.Enabled = CapeTreeView.CanPaste;
+            RenameNodeButton.Enabled = CapeTreeView.CanRename;
+            RemoveNodeButton.Enabled = CapeTreeView.CanDelete;
 
             string activeCapesFile = File.Exists(CustomCapesPath) ? CustomCapesPath : DefaultCapesPath;
 
@@ -883,6 +896,8 @@ namespace BedrockCosmos
                 syncResult = await SyncCapesAsync();
                 if (syncResult.CustomFileChanged && capesDocument != null)
                     LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+
+                UpdateNewBadges();
             }
 
             DownloadZipButton.Enabled = true;
@@ -1023,8 +1038,10 @@ namespace BedrockCosmos
             int currentNodes = CapeTreeView.SelectedNodes.Count;
             bool hasSelection = currentNodes > 0;
             RemoveNodeButton.Enabled = hasSelection;
+            NodeToTopButton.Enabled = hasSelection;
             NodeUpButton.Enabled = hasSelection;
             NodeDownButton.Enabled = hasSelection;
+            NodeToBottomButton.Enabled = hasSelection;
             CopyNodeButton.Enabled = CapeTreeView.CanCopy;
             CutNodeButton.Enabled = CapeTreeView.CanCut;
             PasteNodeButton.Enabled = CapeTreeView.CanPaste;
@@ -1240,15 +1257,11 @@ namespace BedrockCosmos
             UpdateNewBadges();
         }
 
-        private void OnNewItemsSeen(IReadOnlyList<ImageItem> items)
-        {
-            syncState.MarkSeen(items, CapesSyncStatePath);
-            UpdateNewBadges();
-        }
-
         private void UpdateNewBadges()
         {
             bool hasNew = syncState.HasUnseen;
+            SettingsButton.ShowNewMarker = hasNew;
+            AddNodeButton.ShowNewMarker = capesDocument != null && syncState.HasUnseenMissingFrom(capesDocument.Categories);
             CapeMenuEditorButton.ShowNewMarker = hasNew;
             MarkAllAsSeenButton.Visible = hasNew;
         }

@@ -144,9 +144,6 @@ namespace BedrockCosmos.App
             if (string.IsNullOrEmpty(fileUrl))
                 fileUrl = $"https://github.com/Bedrock-Cosmos/Responses/archive/refs/tags/{latestVersion}.zip";
 
-            if (!isDevMode && _launchButton != null)
-                UpdateLaunchButtonText(LanguageHandler.Get("Home.LaunchButton.Updating"));
-
             progress?.Report("Downloading...");
             try { await AsyncHttpOperations.DownloadFileAsync(fileUrl, downloadPath); }
             catch (Exception ex)

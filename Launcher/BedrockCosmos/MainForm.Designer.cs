@@ -39,9 +39,9 @@
             this.BackgroundModeTimer = new System.Windows.Forms.Timer(this.components);
             this.TabControl = new BedrockCosmos.App.UI.TransparentTabControl();
             this.HomePage = new System.Windows.Forms.TabPage();
+            this.SettingsButton = new BedrockCosmos.App.UI.NotificationButton();
             this.VersionLabel = new System.Windows.Forms.Label();
             this.AboutButton = new System.Windows.Forms.Button();
-            this.SettingsButton = new System.Windows.Forms.Button();
             this.LaunchButton = new BedrockCosmos.App.UI.RoundGradientButton();
             this.StatusLabel = new System.Windows.Forms.Label();
             this.AboutPage = new System.Windows.Forms.TabPage();
@@ -249,9 +249,9 @@
             // HomePage
             // 
             this.HomePage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.HomePage.Controls.Add(this.SettingsButton);
             this.HomePage.Controls.Add(this.VersionLabel);
             this.HomePage.Controls.Add(this.AboutButton);
-            this.HomePage.Controls.Add(this.SettingsButton);
             this.HomePage.Controls.Add(this.LaunchButton);
             this.HomePage.Controls.Add(this.StatusLabel);
             this.HomePage.Location = new System.Drawing.Point(4, 22);
@@ -260,6 +260,26 @@
             this.HomePage.Size = new System.Drawing.Size(816, 440);
             this.HomePage.TabIndex = 0;
             this.HomePage.Text = "Home";
+            // 
+            // SettingsButton
+            // 
+            this.SettingsButton.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.SettingsButton.BackColor = System.Drawing.Color.Transparent;
+            this.SettingsButton.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("SettingsButton.BackgroundImage")));
+            this.SettingsButton.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.SettingsButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.SettingsButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.SettingsButton.FlatAppearance.BorderSize = 0;
+            this.SettingsButton.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Transparent;
+            this.SettingsButton.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Transparent;
+            this.SettingsButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.SettingsButton.Location = new System.Drawing.Point(770, 395);
+            this.SettingsButton.Name = "SettingsButton";
+            this.SettingsButton.NewMarkerOffset = new System.Drawing.Point(8, -8);
+            this.SettingsButton.Size = new System.Drawing.Size(25, 25);
+            this.SettingsButton.TabIndex = 6;
+            this.SettingsButton.UseVisualStyleBackColor = false;
+            this.SettingsButton.Click += new System.EventHandler(this.SettingsButton_Click);
             // 
             // VersionLabel
             // 
@@ -291,25 +311,6 @@
             this.AboutButton.TabIndex = 5;
             this.AboutButton.UseVisualStyleBackColor = false;
             this.AboutButton.Click += new System.EventHandler(this.AboutButton_Click);
-            // 
-            // SettingsButton
-            // 
-            this.SettingsButton.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.SettingsButton.BackColor = System.Drawing.Color.Transparent;
-            this.SettingsButton.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("SettingsButton.BackgroundImage")));
-            this.SettingsButton.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.SettingsButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.SettingsButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.SettingsButton.FlatAppearance.BorderSize = 0;
-            this.SettingsButton.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Transparent;
-            this.SettingsButton.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Transparent;
-            this.SettingsButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.SettingsButton.Location = new System.Drawing.Point(770, 395);
-            this.SettingsButton.Name = "SettingsButton";
-            this.SettingsButton.Size = new System.Drawing.Size(25, 25);
-            this.SettingsButton.TabIndex = 6;
-            this.SettingsButton.UseVisualStyleBackColor = false;
-            this.SettingsButton.Click += new System.EventHandler(this.SettingsButton_Click);
             // 
             // LaunchButton
             // 
@@ -659,6 +660,7 @@
             this.CapeMenuEditorButton.Location = new System.Drawing.Point(13, 42);
             this.CapeMenuEditorButton.Name = "CapeMenuEditorButton";
             this.CapeMenuEditorButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.CapeMenuEditorButton.NewMarkerOffset = new System.Drawing.Point(8, -8);
             this.CapeMenuEditorButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.CapeMenuEditorButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.CapeMenuEditorButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -1063,6 +1065,7 @@
             this.ActiveNodePreview.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ActiveNodePreview.Radius = 5;
             this.ActiveNodePreview.ScaleImageWithDpi = true;
+            this.ActiveNodePreview.ShowDisabledState = false;
             this.ActiveNodePreview.Size = new System.Drawing.Size(128, 128);
             this.ActiveNodePreview.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.ActiveNodePreview.TabIndex = 39;
@@ -1577,11 +1580,13 @@
             this.AddNodeButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.AddNodeButton.Name = "AddNodeButton";
             this.AddNodeButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.AddNodeButton.NewMarkerOffset = new System.Drawing.Point(8, -8);
             this.AddNodeButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.AddNodeButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.AddNodeButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.AddNodeButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.AddNodeButton.Radius = 5;
+            this.AddNodeButton.ShowNewMarker = true;
             this.AddNodeButton.Size = new System.Drawing.Size(32, 32);
             this.AddNodeButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.AddNodeButton.TabIndex = 20;
@@ -2190,7 +2195,6 @@
         private System.Windows.Forms.Label BackgroundModeTitleLabel;
         private App.UI.Switch BackgroundModeSwitch;
         private System.Windows.Forms.Button SettingsBackButton;
-        private System.Windows.Forms.Button SettingsButton;
         private System.Windows.Forms.NotifyIcon TrayIcon;
         private System.Windows.Forms.Timer BackgroundModeTimer;
         private System.Windows.Forms.Button AboutButton;
@@ -2263,6 +2267,7 @@
         private App.UI.RoundButton MarkAllAsSeenButton;
         private System.Windows.Forms.Label PortNumberLabel;
         private System.Windows.Forms.NumericUpDown PortNumberUpDown;
+        private App.UI.NotificationButton SettingsButton;
     }
 }
 
