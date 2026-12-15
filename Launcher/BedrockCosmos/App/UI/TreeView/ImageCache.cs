@@ -252,6 +252,30 @@ namespace BedrockCosmos.App.UI
             RecencyNodes[id] = RecencyOrder.AddLast(id);
         }
 
+        // Drops one cached thumbnail so it is downloaded again.
+        public static void Evict(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return;
+
+            lock (Lock)
+            {
+                if (Memory.TryGetValue(id, out var image))
+                {
+                    image.Dispose();
+                    Memory.Remove(id);
+                }
+
+                if (RecencyNodes.TryGetValue(id, out var node))
+                {
+                    RecencyOrder.Remove(node);
+                    RecencyNodes.Remove(id);
+                }
+
+                FailedUntil.Remove(id);
+            }
+        }
+
         public static void ClearMemoryCache()
         {
             lock (Lock)

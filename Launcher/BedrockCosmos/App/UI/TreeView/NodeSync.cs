@@ -114,7 +114,10 @@ namespace BedrockCosmos.App.MenuEditor
         {
             public int Added { get; internal set; }
             public int Removed { get; internal set; }
-            public bool CustomFileChanged => Added + Removed > 0;
+            public int KeptProtected { get; internal set; } // Items with "ignoreBedrockCosmosUpdates:" true.
+            public int Refreshed { get; internal set; }
+            public List<string> RefreshedThumbnailIds { get; } = new List<string>(); // To be evicted.
+            public bool CustomFileChanged => Added + Removed + Refreshed > 0;
             public bool DefaultsDamaged { get; internal set; }
             public string Message { get; internal set; }
         }
@@ -172,7 +175,7 @@ namespace BedrockCosmos.App.MenuEditor
                 return result;
             }
 
-            if ((addedIds.Count > 0 || removedIds.Count > 0) && File.Exists(customPath))
+            if (File.Exists(customPath))
                 SyncCustomFile(defaults, customPath, addedIds, removedIds, autoAddNew, defaultIncludeCounts, result);
 
             state.UnseenIds.ExceptWith(removedIds);
@@ -181,9 +184,11 @@ namespace BedrockCosmos.App.MenuEditor
             state.DefaultsStamp = stamp;
             state.Save(statePath);
 
-            if (addedIds.Count > 0 || removedIds.Count > 0)
+            if (addedIds.Count > 0 || removedIds.Count > 0 || result.Refreshed > 0)
                 result.Message = "Capes sync: " + result.Removed + " removed, " + result.Added + " auto-added, " +
-                                 addedIds.Count + " new in defaults.";
+                                 result.Refreshed + " refreshed, " +
+                                 addedIds.Count + " new in defaults" +
+                                 (result.KeptProtected > 0 ? ", " + result.KeptProtected + " protected node(s) kept." : ".");
 
             return result;
         }
@@ -198,7 +203,12 @@ namespace BedrockCosmos.App.MenuEditor
             bool includeCounts = CapeMenuEditor.DetectItemCountInHeaders(user.Categories) ?? defaultIncludeCounts;
             CapeMenuEditor.ApplyHeaderTitleOverrides(user.Categories);
 
-            result.Removed = user.RemoveItemsById(removedIds);
+            var keptProtected = new List<ImageItem>();
+            result.Removed = user.RemoveItemsById(removedIds, keptProtected);
+            result.KeptProtected = keptProtected.Count;
+
+            // Existing items get the latest data.
+            result.Refreshed = user.RefreshItemsFrom(defaults, result.RefreshedThumbnailIds);
             if (autoAddNew && addedIds.Count > 0)
             {
                 var alreadyHave = new HashSet<string>(

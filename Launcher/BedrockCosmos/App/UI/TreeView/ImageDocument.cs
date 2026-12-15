@@ -28,7 +28,6 @@ namespace BedrockCosmos.App.UI
         private readonly Dictionary<ImageItem, JsonObject> _itemNodes = new Dictionary<ImageItem, JsonObject>();
         private JsonArray _primaryRowsArray;
 
-        // ---- Export layout constants (capes menu) ----
         private const int MaxItemsPerList = 400; // Ceiling for the game, not real item count.
         private const string OwnedTitleKey = "dr.collector_title.owned";
         private const string CreatorTitle = "Creator Capes";
@@ -844,15 +843,111 @@ namespace BedrockCosmos.App.UI
             return -1;
         }
 
-        public int RemoveItemsById(ISet<string> ids)
+        // Can also use "ignoreBedrockCosmosUpdates": true in Capes.json to stop a cape from updating.
+        public const string IgnoreUpdatesKey = "ignoreBedrockCosmosUpdates";
+
+        public bool IsProtectedFromUpdates(ImageItem item)
+        {
+            if (item == null || !_itemNodes.TryGetValue(item, out var node) || node == null)
+                return false;
+
+            if (!node.TryGetPropertyValue(IgnoreUpdatesKey, out var value) || !(value is JsonValue jsonValue))
+                return false;
+
+            try
+            {
+                if (jsonValue.TryGetValue<bool>(out bool flag))
+                    return flag;
+
+                if (jsonValue.TryGetValue<string>(out string text))
+                    return bool.TryParse(text, out bool parsed) && parsed;
+            }
+            catch
+            {
+            }
+
+            return false;
+        }
+
+
+        // Untouched keys in a marketplace item when updating (+ thumbanails since they're handled separartely).
+        private static readonly HashSet<string> UserOwnedItemKeys =
+            new HashSet<string>(StringComparer.Ordinal) { "id", "title", "rarity", "thumbnail", IgnoreUpdatesKey };
+
+        public int RefreshItemsFrom(ImageDocument source, List<string> changedThumbnailIds = null)
+        {
+            var latestById = new Dictionary<string, ImageItem>(StringComparer.OrdinalIgnoreCase);
+            foreach (var category in source.Categories)
+                foreach (var item in category.Items)
+                    if (!string.IsNullOrEmpty(item.Id) && !latestById.ContainsKey(item.Id))
+                        latestById[item.Id] = item;
+
+            int refreshed = 0;
+            foreach (var category in Categories)
+            {
+                foreach (var item in category.Items)
+                {
+                    if (string.IsNullOrEmpty(item.Id) || !latestById.TryGetValue(item.Id, out var latest))
+                        continue;
+
+                    if (IsProtectedFromUpdates(item))
+                        continue;
+
+                    if (!_itemNodes.TryGetValue(item, out var node) || node == null ||
+                        !source._itemNodes.TryGetValue(latest, out var latestNode) || latestNode == null)
+                        continue;
+
+                    bool changed = false;
+
+                    foreach (var pair in latestNode)
+                    {
+                        if (UserOwnedItemKeys.Contains(pair.Key))
+                            continue;
+
+                        string current = node[pair.Key]?.ToJsonString();
+                        string incoming = pair.Value?.ToJsonString();
+                        if (current == incoming)
+                            continue;
+
+                        node[pair.Key] = pair.Value?.DeepClone();
+                        changed = true;
+                    }
+
+                    if (!string.IsNullOrEmpty(latest.ThumbnailUrl) && item.ThumbnailUrl != latest.ThumbnailUrl)
+                    {
+                        item.ThumbnailUrl = latest.ThumbnailUrl;
+                        if (latestNode["thumbnail"] != null)
+                            node["thumbnail"] = latestNode["thumbnail"].DeepClone();
+
+                        changedThumbnailIds?.Add(item.Id);
+                        changed = true;
+                    }
+
+                    if (changed)
+                        refreshed++;
+                }
+            }
+
+            return refreshed;
+        }
+
+        public int RemoveItemsById(ISet<string> ids, List<ImageItem> keptProtected = null)
         {
             int removed = 0;
             foreach (var category in Categories)
                 removed += category.Items.RemoveAll(i =>
                 {
-                    bool hit = !string.IsNullOrEmpty(i.Id) && ids.Contains(i.Id);
-                    if (hit) _itemNodes.Remove(i);
-                    return hit;
+                    if (string.IsNullOrEmpty(i.Id) || !ids.Contains(i.Id))
+                        return false;
+
+                    if (IsProtectedFromUpdates(i))
+                    {
+                        keptProtected?.Add(i);
+                        return false;
+                    }
+
+                    _itemNodes.Remove(i);
+                    return true;
                 });
             return removed;
         }

@@ -450,7 +450,7 @@ namespace BedrockCosmos
 
                         var syncResult = await SyncCapesAsync();
                         if (syncResult.CustomFileChanged && capesDocument != null)
-                            LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+                            LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"), true);
 
                         if (syncResult.DefaultsDamaged && !redownloadTried)
                         {
@@ -460,7 +460,7 @@ namespace BedrockCosmos
 
                             syncResult = await SyncCapesAsync();
                             if (syncResult.CustomFileChanged && capesDocument != null)
-                                LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+                                LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"), true);
 
                             UpdateNewBadges();
                         }
@@ -745,59 +745,63 @@ namespace BedrockCosmos
 
         private async void CapesEditorButton_Click(object sender, EventArgs e)
         {
-            editorContext = "Cape";
-            AddNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddCape");
-            ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalCapes");
-            ShowNodeIdsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowCapeUUIDs");
+            var button = sender as Control;
+            if (button != null) button.Enabled = false;
 
-            await launchManager.InternetCheck();
-
-            if (launchManager.LatestResponsesVersion > 0)
+            try
             {
-                if (launchManager.CheckResponsesUpdate() || !Directory.Exists(PathDefinitions.ResponsesDirectory))
+                editorContext = "Cape";
+                AddNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddCape");
+                ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalCapes");
+                ShowNodeIdsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowCapeUUIDs");
+
+                await launchManager.InternetCheck();
+
+                bool online = launchManager.LatestResponsesVersion > 0;
+                bool haveResponses = File.Exists(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json")) || File.Exists(Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+
+                if (!online && !haveResponses)
                 {
-                    using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
-                    {
-                        await launchManager.UpdateResponses();
-
-                        var syncResult = await SyncCapesAsync();
-                        if (syncResult.CustomFileChanged && capesDocument != null)
-                            LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
-
-                        if (syncResult.DefaultsDamaged && !redownloadTried)
-                        {
-                            redownloadTried = true;
-                            CosmosConsole.WriteLine("Default Capes.json looks damaged, re-downloading responses.");
-                            await launchManager.UpdateResponses();
-
-                            syncResult = await SyncCapesAsync();
-                            if (syncResult.CustomFileChanged && capesDocument != null)
-                                LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
-                        }
-                    }
-                }
-            }
-            else // Can still use offline if launched before.
-            {
-                if (!File.Exists(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json")) &&
-                    !File.Exists(Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json")))
-                {
-                    DialogResult resultNote = StyledMessageBox.Show(
-                    this,
-                    LanguageHandler.Get("Editor.NoInternet.Text"),
-                    LanguageHandler.Get("Editor.NoInternet.Title"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning,
-                    showCloseButton: true);
-
+                    StyledMessageBox.Show(this,
+                        LanguageHandler.Get("Editor.NoInternet.Text"),
+                        LanguageHandler.Get("Editor.NoInternet.Title"),
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning,
+                        showCloseButton: true);
                     return;
                 }
+
+                if (online && (!haveResponses || launchManager.CheckResponsesUpdate()))
+                    using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
+                        await launchManager.UpdateResponses();
+
+                bool customChanged = await SyncCapesWithRepairAsync();
+                TabControl.SelectedTab = MenuEditorPage;
+                LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, "Capes.json"), customChanged);
+                UpdateNewBadges();
+            }
+            finally
+            {
+                if (button != null) button.Enabled = true;
+            }
+        }
+
+        private async Task<bool> SyncCapesWithRepairAsync()
+        {
+            var result = await SyncCapesAsync();
+            bool customChanged = result.CustomFileChanged;
+
+            if (result.DefaultsDamaged && !redownloadTried)
+            {
+                redownloadTried = true;
+                CosmosConsole.WriteLine("Default Capes.json looks damaged, re-downloading responses.");
+                await launchManager.UpdateResponses();
+
+                result = await SyncCapesAsync();
+                customChanged |= result.CustomFileChanged;
             }
 
-            TabControl.SelectedTab = MenuEditorPage;
-            await SyncCapesAsync();
-            LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
-            UpdateNewBadges();
+            return customChanged;
         }
 
         private void SkinPacksEditorButton_Click(object sender, EventArgs e)
@@ -830,6 +834,9 @@ namespace BedrockCosmos
             var result = await Task.Run(() =>
                 NodeSync.Run(DefaultCapesPath, CustomCapesPath, CapesSyncStatePath, autoAdd, counts));
 
+            foreach (var id in result.RefreshedThumbnailIds)
+                ImageCache.Evict(id);
+
             if (result.Message != null)
                 CosmosConsole.WriteLine(result.Message);
 
@@ -837,8 +844,11 @@ namespace BedrockCosmos
             return result;
         }
 
-        private void LoadEditorMenu(string defaultFile, string customFile)
+        private void LoadEditorMenuCapes(string defaultFile, string customFile, bool force = false)
         {
+            if (SettingsManager.EditorCapesLoaded && !force)
+                return;
+
             NodeNameLabel.Text = "";
             NodeUuidLabel.Text = "";
             NodeStatusLabel.Text = "";
@@ -869,6 +879,8 @@ namespace BedrockCosmos
 
                 if (activeCapesFile == customFile && hasCounts.HasValue)
                     SetNodeCountSetting(hasCounts.Value);
+
+                SettingsManager.EditorCapesLoaded = true;
             }
             catch
             {
@@ -885,7 +897,7 @@ namespace BedrockCosmos
 
             var syncResult = await SyncCapesAsync();
             if (syncResult.CustomFileChanged && capesDocument != null)
-                LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+                LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
 
             if (syncResult.DefaultsDamaged && !redownloadTried)
             {
@@ -895,7 +907,7 @@ namespace BedrockCosmos
 
                 syncResult = await SyncCapesAsync();
                 if (syncResult.CustomFileChanged && capesDocument != null)
-                    LoadEditorMenu(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
+                    LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
 
                 UpdateNewBadges();
             }

@@ -21,6 +21,7 @@ namespace BedrockCosmos.App
         private static bool _discordRpc = true;
         private static string _language = "en_US";
         private static bool _news = true;
+        private static bool _editorCapesLoaded = false;
         private static bool _editorAutoAddNewNodes = true;
         private static bool _editorNodeCount = true;
         private static bool _editorWarningDialogs = true;
@@ -65,11 +66,18 @@ namespace BedrockCosmos.App
             set { _news = value; SaveSettings(); }
         }
 
+        internal static bool EditorCapesLoaded
+        {
+            get { return _editorCapesLoaded; }
+            set { _editorCapesLoaded = value; }
+        }
+
         internal static bool EditorAutoAddNewNodes
         {
             get { return _editorAutoAddNewNodes; }
             set { _editorAutoAddNewNodes = value; SaveSettings(); }
         }
+
         internal static bool EditorNodeCount
         {
             get { return _editorNodeCount; }

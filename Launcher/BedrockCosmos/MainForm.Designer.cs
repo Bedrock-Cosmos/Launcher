@@ -337,6 +337,7 @@
             this.LaunchButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
             this.LaunchButton.PressedForeColor = System.Drawing.Color.White;
             this.LaunchButton.Radius = 10;
+            this.LaunchButton.ShowDisabledState = false;
             this.LaunchButton.Size = new System.Drawing.Size(340, 100);
             this.LaunchButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.LaunchButton.TabIndex = 4;
@@ -622,6 +623,7 @@
             this.SkinPackMenuEditorButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.SkinPackMenuEditorButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.SkinPackMenuEditorButton.Radius = 5;
+            this.SkinPackMenuEditorButton.ShowDisabledState = false;
             this.SkinPackMenuEditorButton.Size = new System.Drawing.Size(90, 32);
             this.SkinPackMenuEditorButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.SkinPackMenuEditorButton.TabIndex = 31;
@@ -666,6 +668,7 @@
             this.CapeMenuEditorButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.CapeMenuEditorButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.CapeMenuEditorButton.Radius = 5;
+            this.CapeMenuEditorButton.ShowDisabledState = false;
             this.CapeMenuEditorButton.Size = new System.Drawing.Size(90, 32);
             this.CapeMenuEditorButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             this.CapeMenuEditorButton.TabIndex = 30;
