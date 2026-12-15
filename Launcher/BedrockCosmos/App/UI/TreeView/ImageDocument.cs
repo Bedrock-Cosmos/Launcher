@@ -154,10 +154,6 @@ namespace BedrockCosmos.App.UI
       },
       ""type"": ""itemListComp"",
       ""$type"": ""ItemListComponent""
-    },
-    {
-      ""type"": ""dispPreviewPieceComp"",
-      ""$type"": ""DisplayPreviewedPieceOfferComponent""
     }
   ]
 }";

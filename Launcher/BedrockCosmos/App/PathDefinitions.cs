@@ -22,5 +22,8 @@ namespace BedrockCosmos.App
         internal static string CustomJsonsDirectory = Path.Combine(CosmosAppData, @"CustomJsons\");
         internal static string MiscDirectory = Path.Combine(CosmosAppData, @"Misc\");
         internal static string ResponsesDirectory = Path.Combine(CosmosAppData, @"Responses\");
+        internal static string DefaultCapesFile = Path.Combine(ResponsesDirectory, @"MainPages\Capes.json");
+        internal static string CustomCapesFile = Path.Combine(CustomJsonsDirectory, "Capes.json");
+        internal static string CapesSyncStateFile = Path.Combine(MiscDirectory, "CapesSyncState.json");
     }
 }

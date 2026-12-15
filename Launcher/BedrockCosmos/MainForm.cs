@@ -29,23 +29,28 @@ namespace BedrockCosmos
 {
     public partial class MainForm : Form
     {
+        // Toggle button colors used by the editor settings buttons.
+        private static readonly Color EditorToggleOn = Color.FromArgb(0, 188, 71);
+        private static readonly Color EditorToggleOff = Color.FromArgb(75, 75, 75);
+        private static readonly Version NoVersion = new Version(0, 0, 0, 0);
+
         private ImageDocument capesDocument;
         private LaunchManager launchManager;
         private static ProxyController controller;
         private Image launcherBackground;
+        private Bitmap scaledBackground; // Used to scale the background properly in Tile mode.
         private readonly ThemeManager themes = new ThemeManager();
         private NodeSyncState syncState = new NodeSyncState();
+        private FormWindowState lastWindowState = FormWindowState.Normal;
+        private string _previewRequestId;
         private bool capesDirty;
         private bool redownloadTried;
+        private bool launchInProgress;
         public string editorContext = "Cape";
 
-        private static string DefaultCapesPath => Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json");
-        private static string CustomCapesPath => Path.Combine(PathDefinitions.CustomJsonsDirectory, "Capes.json");
-        private static string CapesSyncStatePath => PathDefinitions.MiscDirectory + "CapesSyncState.json";
-
         // For window movement
-        bool drag = false;
-        Point startPoint = new Point(0, 0);
+        private bool drag;
+        private Point startPoint = Point.Empty;
 
         public MainForm()
         {
@@ -53,19 +58,19 @@ namespace BedrockCosmos
             InitializeComponent();
             //ApplyHalloweenTheme();
 
-            syncState = NodeSyncState.Load(CapesSyncStatePath);
-            CapeTreeView.NewItemsSeen += items => { syncState.MarkSeen(items, CapesSyncStatePath); UpdateNewBadges(); };
+            syncState = NodeSyncState.Load(PathDefinitions.CapesSyncStateFile);
+            CapeTreeView.NewItemsSeen += items => { syncState.MarkSeen(items, PathDefinitions.CapesSyncStateFile); UpdateNewBadges(); };
             CapeTreeView.DataChanged += (s, e) => capesDirty = true;
             UpdateNewBadges();
 
             TabControl.MakeTransparent();
             StyledMessageBox.TitleBarImage = AppIcon.BackgroundImage;
 
-            if (File.Exists(PathDefinitions.AppDirectory + @"Background.png"))
-                GetLauncherBackground(PathDefinitions.AppDirectory + @"Background.png");
+            string backgroundPath = Path.Combine(PathDefinitions.AppDirectory, "Background.png");
+            if (File.Exists(backgroundPath))
+                GetLauncherBackground(backgroundPath);
 
-            if (!Directory.Exists(PathDefinitions.CosmosAppData))
-                Directory.CreateDirectory(PathDefinitions.CosmosAppData);
+            Directory.CreateDirectory(PathDefinitions.CosmosAppData);
 
             CosmosConsole.Initialize(DevConsole);
             launchManager = new LaunchManager();
@@ -87,15 +92,12 @@ namespace BedrockCosmos
             ShowSplashMessage();
         }
 
-        private FormWindowState lastWindowState = FormWindowState.Normal;
-
         private void GetLauncherBackground(string imagePath)
         {
-            launcherBackground = Image.FromFile(imagePath);
+            // Copy into memory so the file isn't locked for the lifetime of the app.
+            using (var img = Image.FromFile(imagePath))
+                launcherBackground = new Bitmap(img);
         }
-
-        // Used to scale the background properly in Tile mode
-        private Bitmap scaledBackground;
 
         private void RebuildScaledBackground()
         {
@@ -105,8 +107,7 @@ namespace BedrockCosmos
             if (launcherBackground == null || ClientSize.Width <= 0 || ClientSize.Height <= 0)
                 return;
 
-            scaledBackground = new Bitmap(ClientSize.Width, ClientSize.Height,
-                System.Drawing.Imaging.PixelFormat.Format32bppPArgb); // PArgb is the fastest format to blit.
+            scaledBackground = new Bitmap(ClientSize.Width, ClientSize.Height, PixelFormat.Format32bppPArgb); // PArgb is the fastest format to blit.
 
             using (var g = Graphics.FromImage(scaledBackground))
             {
@@ -162,39 +163,28 @@ namespace BedrockCosmos
 
         private void ShowSplashMessage()
         {
-            DateTime todaysDate = DateTime.Today;
-            if (todaysDate.Month == 10 && todaysDate.Day == 31)
+            DateTime today = DateTime.Today;
+            if (today.Month == 10 && today.Day == 31)
                 StatusLabel.Text = "Happy Halloween!";
-            else if (todaysDate.Month == 12 && todaysDate.Day == 25)
+            else if (today.Month == 12 && today.Day == 25)
                 StatusLabel.Text = "Merry Christmas!";
         }
 
         private void ApplyHalloweenTheme()
         {
+            var night = Color.FromArgb(0, 6, 16);
+            var orange = Color.FromArgb(244, 148, 15);
+            var slate = Color.FromArgb(50, 56, 66);
+            var slateDark = Color.FromArgb(30, 36, 46);
+
             var t = Theme.Dark.Clone();
-            t.Background = Color.FromArgb(0, 6, 16);
-            t.BackgroundDeep = Color.FromArgb(0, 6, 16);
-            t.Surface = Color.FromArgb(0, 6, 16);
-            t.Accent = Color.FromArgb(244, 148, 15);
+            t.Background = t.BackgroundDeep = t.Surface = t.ComboDivider = t.ComboDividerShadow = night;
+            t.Accent = t.ComboBorder = t.ComboArrow = t.DropdownHoverAccent = t.SwitchKnob = t.Text = (Color)(t.IconColor = orange);
             t.AccentDark = Color.FromArgb(224, 79, 0);
-            t.ComboBorder = Color.FromArgb(244, 148, 15);
-            t.ComboArrow = Color.FromArgb(244, 148, 15);
-            t.ComboDivider = Color.FromArgb(0, 6, 16);
-            t.ComboDividerShadow = Color.FromArgb(0, 6, 16);
-            t.ButtonNormal = Color.FromArgb(50, 56, 66);
-            t.ButtonHover = Color.FromArgb(50, 56, 66);
-            t.ButtonPressed = Color.FromArgb(50, 56, 66);
-            t.DropdownHover = Color.FromArgb(50, 56, 66);
+            t.ButtonNormal = t.ButtonHover = t.ButtonPressed = t.DropdownHover = t.SwitchOn = t.ScrollThumbHover = slate;
+            t.SwitchOff = t.ScrollThumb = slateDark;
             t.DropdownHoverText = Color.FromArgb(245, 190, 120);
-            t.DropdownHoverAccent = Color.FromArgb(244, 148, 15);
-            t.ButtonPressed = Color.FromArgb(50, 56, 66);
-            t.SwitchOff = Color.FromArgb(30, 36, 46);
-            t.SwitchOn = Color.FromArgb(50, 56, 66);
-            t.SwitchKnob = Color.FromArgb(244, 148, 15);
-            t.ScrollThumb = Color.FromArgb(30, 36, 46);
-            t.ScrollThumbHover = Color.FromArgb(50, 56, 66);
-            t.Text = Color.FromArgb(244, 148, 15);
-            t.IconColor = Color.FromArgb(244, 148, 15);
+
             themes.ExcludeFromIconTint(AppIcon, LaunchButton, AboutButton);
             themes.Apply(this, t);
         }
@@ -208,9 +198,9 @@ namespace BedrockCosmos
                 if (arg.StartsWith("bedrockcosmos://", StringComparison.OrdinalIgnoreCase))
                     HandleUri(arg);
                 else if (arg.EndsWith(".bcpack", StringComparison.OrdinalIgnoreCase))
-                    HandleBcPackFile(arg);
+                    ShowComingSoon("BCPack", arg);
                 else if (arg.EndsWith(".bcpersona", StringComparison.OrdinalIgnoreCase))
-                    HandleBcPersonaFile(arg);
+                    ShowComingSoon("BCPersona", arg);
             }
         }
 
@@ -220,13 +210,7 @@ namespace BedrockCosmos
             string handledUri = UriHandler.Handle(uri);
             if (!SettingsManager.ProxyStarted && !SettingsManager.BackgroundMode)
             {
-                LaunchButton.Enabled = false;
-                BackgroundModeSwitch.Enabled = false;
-                StatusLabel.Text = "";
-
-                CosmosConsole.WriteLine("Starting proxy...");
-                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Entering");
-                launchManager.UpdateLaunchButtonColor("purple");
+                BeginLaunchUi();
                 StartLaunch(false, handledUri);
             }
             else
@@ -235,21 +219,10 @@ namespace BedrockCosmos
             }
         }
 
-        private void HandleBcPackFile(string filePath)
+        private static void ShowComingSoon(string fileKind, string filePath)
         {
-            // For .bcpack files
             MessageBox.Show(
-                "Support for BCPack files is coming soon!",
-                Path.GetFileName(filePath),
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-        }
-
-        private void HandleBcPersonaFile(string filePath)
-        {
-            // For .bcpersona files
-            MessageBox.Show(
-                "Support for BCPersona files is coming soon!",
+                $"Support for {fileKind} files is coming soon!",
                 Path.GetFileName(filePath),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -257,16 +230,10 @@ namespace BedrockCosmos
 
         private void ApplySettings()
         {
-            // Language
             LanguageComboBox.SelectedItem = LanguageHandler.GetLanguageName(SettingsManager.Language);
-
-            // Background Mode
             BackgroundModeSwitch.Checked = SettingsManager.BackgroundMode;
-
-            // Discord RPC
             DiscordRichPresenceSwitch.Checked = SettingsManager.DiscordRpc;
 
-            // Dev Menu
             if (SettingsManager.DevMenuEnabled)
             {
                 SettingsManager.DevMenuClicks = 7;
@@ -274,71 +241,32 @@ namespace BedrockCosmos
                 CosmosConsole.WriteLine("Developer mode enabled.");
             }
 
-            // News
             NewsSwitch.Checked = SettingsManager.News;
 
-            // Menu Editor - Auto Add New Nodes
-            if (SettingsManager.EditorAutoAddNewNodes)
-            {
-                AutoAddNewNodesButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                AutoAddNewNodesButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                AutoAddNewNodesButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
-
-            // Menu Editor - Node Count
+            // Menu Editor toggles
+            SetToggleColor(AutoAddNewNodesButton, SettingsManager.EditorAutoAddNewNodes);
+            SetToggleColor(ShowNodeCountButton, SettingsManager.EditorNodeCount);
+            SetToggleColor(ShowWarningDialogsButton, SettingsManager.EditorWarningDialogs);
+            SetToggleColor(HdThumbnailsButton, SettingsManager.EditorHdThumbnails);
+            SetToggleColor(ShowNodeIdsButton, SettingsManager.EditorNodeIds);
             CapeTreeView.ShowItemCountInHeader = SettingsManager.EditorNodeCount;
-            if (SettingsManager.EditorNodeCount)
-            {
-                ShowNodeCountButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                ShowNodeCountButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                ShowNodeCountButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
-
-            // Menu Editor - Show Warning Dialogs
-            if (SettingsManager.EditorWarningDialogs)
-            {
-                ShowWarningDialogsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                ShowWarningDialogsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                ShowWarningDialogsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
-
-            // Menu Editor - HD Thumbnails
             ImageCache.SetHighQuality(SettingsManager.EditorHdThumbnails);
-            if (SettingsManager.EditorHdThumbnails)
-            {
-                HdThumbnailsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                HdThumbnailsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                HdThumbnailsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
 
-            // Menu Editor - Show Node IDs
-            if (SettingsManager.EditorNodeIds)
-            {
-                ShowNodeIdsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                ShowNodeIdsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                ShowNodeIdsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
-
-            // Port Number
             PortNumberUpDown.Value = SettingsManager.PortNumber;
-
-            // Logging
             EnableLoggingSwitch.Checked = SettingsManager.EnableLogging;
-
-            // Detailed Logs
             DetailedLoggingSwitch.Checked = SettingsManager.DetailedLogging;
         }
 
         private void MinimizeButton_Click(object sender, EventArgs e)
         {
-            if (!SettingsManager.BackgroundMode)
-            {
-                WindowState = FormWindowState.Minimized;
-            }
-            else
+            if (SettingsManager.BackgroundMode)
             {
                 Hide();
                 TrayIcon.Visible = true;
+            }
+            else
+            {
+                WindowState = FormWindowState.Minimized;
             }
         }
 
@@ -349,18 +277,26 @@ namespace BedrockCosmos
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (SettingsManager.ProxyStarted)
+            if (SettingsManager.ProxyStarted && controller != null)
             {
                 try { controller.Stop(); } catch { }
                 try { controller.Dispose(); } catch { }
-                try { controller = null; } catch { }
+                controller = null;
             }
 
             try { DiscordRichPresence.DisposeRpc(); } catch { }
             try { AsyncHttpOperations.Dispose(); } catch { }
+
+            scaledBackground?.Dispose();
+            launcherBackground?.Dispose();
         }
 
         private void TrayIcon_Click(object sender, EventArgs e)
+        {
+            RestoreFromTray();
+        }
+
+        private void RestoreFromTray()
         {
             Show();
             WindowState = FormWindowState.Normal;
@@ -370,16 +306,15 @@ namespace BedrockCosmos
         private void TopPanel_MouseDown(object sender, MouseEventArgs e)
         {
             drag = true;
-            startPoint = new Point(e.X, e.Y);
+            startPoint = e.Location;
         }
 
         private void TopPanel_MouseMove(object sender, MouseEventArgs e)
         {
-            if (drag)
-            {
-                Point p = PointToScreen(e.Location);
-                Location = new Point(p.X - startPoint.X, p.Y - startPoint.Y);
-            }
+            if (!drag) return;
+
+            Point p = PointToScreen(e.Location);
+            Location = new Point(p.X - startPoint.X, p.Y - startPoint.Y);
         }
 
         private void TopPanel_MouseUp(object sender, MouseEventArgs e)
@@ -391,13 +326,7 @@ namespace BedrockCosmos
         {
             if (!SettingsManager.ProxyStarted)
             {
-                LaunchButton.Enabled = false;
-                BackgroundModeSwitch.Enabled = false;
-                StatusLabel.Text = "";
-
-                CosmosConsole.WriteLine("Starting proxy...");
-                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Entering");
-                launchManager.UpdateLaunchButtonColor("purple");
+                BeginLaunchUi();
                 StartLaunch();
             }
             else
@@ -412,112 +341,171 @@ namespace BedrockCosmos
             }
         }
 
+        private void BeginLaunchUi()
+        {
+            LaunchButton.Enabled = false;
+            BackgroundModeSwitch.Enabled = false;
+            StatusLabel.Text = "";
+
+            CosmosConsole.WriteLine("Starting proxy...");
+            LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Entering");
+            launchManager.UpdateLaunchButtonColor("purple");
+        }
+
         private async void StartLaunch(bool backgroundMode = false, string uri = "")
+        {
+            if (launchInProgress) return;
+
+            launchInProgress = true;
+            try { await StartLaunchAsync(backgroundMode, uri); }
+            finally { launchInProgress = false; }
+        }
+
+        private async Task StartLaunchAsync(bool backgroundMode, string uri)
         {
             await launchManager.InternetCheck();
             await AsyncHttpOperations.TrackSessionStartAsync();
 
-            if (launchManager.LatestLauncherVersion > new Version("0.0.0.0"))
-            {
-                bool updateLauncher = launchManager.CheckLauncherUpdate();
-
-                if (updateLauncher && !SettingsManager.LauncherUpdatePrompted)
-                {
-                    SettingsManager.LauncherUpdatePrompted = true;
-                    TabControl.SelectedTab = UpdatePage;
-                    if (!backgroundMode)
-                    {
-                        launchManager.ResetLaunchStatus();
-                    }
-                    else
-                    {
-                        Show(); // Launcher pops back up if there is an update while in background mode.
-                        WindowState = FormWindowState.Normal;
-                        TrayIcon.Visible = false;
-                    }
-                }
-                else if (!backgroundMode || (backgroundMode && TabControl.SelectedTab != UpdatePage))
-                {
-                    if (launchManager.CheckResponsesUpdate() && !updateLauncher ||
-                        !Directory.Exists(PathDefinitions.ResponsesDirectory))
-                    {
-                        if (backgroundMode)
-                            BackgroundModeTimer.Stop();
-
-                        launchManager.UpdateLaunchButtonColor("purple");
-                        LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Updating");
-                        await launchManager.UpdateResponses();
-
-                        var syncResult = await SyncCapesAsync();
-                        if (syncResult.CustomFileChanged && capesDocument != null)
-                            LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"), true);
-
-                        if (syncResult.DefaultsDamaged && !redownloadTried)
-                        {
-                            redownloadTried = true;
-                            CosmosConsole.WriteLine("Default Capes.json looks damaged, re-downloading responses.");
-                            await launchManager.UpdateResponses();
-
-                            syncResult = await SyncCapesAsync();
-                            if (syncResult.CustomFileChanged && capesDocument != null)
-                                LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"), true);
-
-                            UpdateNewBadges();
-                        }
-                    }
-
-                    try
-                    {
-                        JsonData.InitializeJsons();
-                    }
-                    catch (Exception)
-                    {
-                        JsonData.ClearRequiredResponseFiles();
-
-                        if (!backgroundMode)
-                        {
-                            launchManager.ResetLaunchStatus();
-                            StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.JsonsFailed");
-                        }
-                        else
-                        {
-                            StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.JsonsFailedBackground");
-                        }
-                            
-                        return;
-                    }
-                    
-                    SettingsManager.ProxyStarted = true;
-
-                    await Task.Run(() =>
-                    {
-                        try { controller.StartProxy(); } catch { }
-                    });
-
-                    if (!backgroundMode) // Different button/label behaviors depending on current mode.
-                    {
-                        LaunchButton.Enabled = true;
-                        BackgroundModeSwitch.Enabled = true;
-                        LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Running");
-                        launchManager.OpenMinecraft(uri);
-                    }
-                    else
-                    {
-                        BackgroundModeTimer.Start();
-                        launchManager.UpdateLaunchButtonColor("purple");
-                        LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Listening");
-                        StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.ProxyEnabled");
-                    }
-                    CosmosConsole.WriteLine("Proxy started!");
-                }
-            }
-            else
+            if (!(launchManager.LatestLauncherVersion > NoVersion))
             {
                 if (!backgroundMode)
                     launchManager.ResetLaunchStatus();
 
                 StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.NoInternet");
+                return;
             }
+
+            bool updateLauncher = launchManager.CheckLauncherUpdate();
+
+            if (updateLauncher && !SettingsManager.LauncherUpdatePrompted)
+            {
+                SettingsManager.LauncherUpdatePrompted = true;
+                TabControl.SelectedTab = UpdatePage;
+
+                if (!backgroundMode)
+                    launchManager.ResetLaunchStatus();
+                else
+                    RestoreFromTray(); // Launcher pops back up if there is an update while in background mode.
+
+                return;
+            }
+
+            if (backgroundMode && TabControl.SelectedTab == UpdatePage)
+                return;
+
+            if (launchManager.CheckResponsesUpdate() && !updateLauncher ||
+                !Directory.Exists(PathDefinitions.ResponsesDirectory))
+            {
+                if (backgroundMode)
+                    BackgroundModeTimer.Stop();
+
+                launchManager.UpdateLaunchButtonColor("purple");
+                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Updating");
+                await launchManager.UpdateResponses();
+                await SyncAndRefreshCapesAsync();
+            }
+
+            try
+            {
+                JsonData.InitializeJsons();
+            }
+            catch (Exception)
+            {
+                JsonData.ClearRequiredResponseFiles();
+
+                if (!backgroundMode)
+                    launchManager.ResetLaunchStatus();
+
+                StatusLabel.Text = LanguageHandler.Get(backgroundMode
+                    ? "Home.StatusLabel.JsonsFailedBackground"
+                    : "Home.StatusLabel.JsonsFailed");
+                return;
+            }
+
+            SettingsManager.ProxyStarted = true;
+
+            await Task.Run(() =>
+            {
+                try { controller.StartProxy(); } catch { }
+            });
+
+            if (!backgroundMode) // Different button/label behaviors depending on current mode.
+            {
+                LaunchButton.Enabled = true;
+                BackgroundModeSwitch.Enabled = true;
+                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Running");
+                launchManager.OpenMinecraft(uri);
+            }
+            else
+            {
+                BackgroundModeTimer.Start();
+                launchManager.UpdateLaunchButtonColor("purple");
+                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Listening");
+                StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.ProxyEnabled");
+            }
+            CosmosConsole.WriteLine("Proxy started!");
+        }
+
+        private void BackgroundModeToggle_CheckedChanged(object sender, EventArgs e)
+        {
+            bool on = BackgroundModeSwitch.Checked;
+            SettingsManager.BackgroundMode = on;
+
+            if (on)
+            {
+                LaunchButton.Enabled = false;
+                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Listening");
+                StatusLabel.Text = LanguageHandler.Get(SettingsManager.ProxyStarted
+                    ? "Home.StatusLabel.ProxyEnabled"
+                    : "Home.StatusLabel.ProxyDisabled");
+                BackgroundModeTimer.Start();
+            }
+            else
+            {
+                LaunchButton.Enabled = true;
+                LaunchButton.Text = LanguageHandler.Get(SettingsManager.ProxyStarted
+                    ? "Home.LaunchButton.Running"
+                    : "Home.LaunchButton.Launch");
+                StatusLabel.Text = "";
+                BackgroundModeTimer.Stop();
+            }
+
+            CosmosConsole.WriteLine(on ? "Background Mode enabled." : "Background Mode disabled.");
+        }
+
+        private void BackgroundModeTimer_Tick(object sender, EventArgs e)
+        {
+            if (IsMinecraftRunning())
+            {
+                if (!SettingsManager.ProxyStarted)
+                    StartLaunch(true);
+            }
+            else if (SettingsManager.ProxyStarted)
+            {
+                SettingsManager.ProxyStarted = false;
+                launchManager.UpdateLaunchButtonColor("green");
+                StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.ProxyDisabled");
+                controller.Stop();
+                CosmosConsole.WriteLine("Proxy stopped!");
+            }
+        }
+
+        private static bool IsMinecraftRunning()
+        {
+            Process[] processes = Process.GetProcessesByName("Minecraft.Windows");
+            try { return processes.Length > 0; }
+            finally { foreach (var p in processes) p.Dispose(); }
+        }
+
+        private async void FixProxyHangButton_Click(object sender, EventArgs e)
+        {
+            if (SettingsManager.ProxyStarted)
+                return;
+
+            await Task.Run(() => controller.StartProxy());
+
+            controller.Stop();
+            CosmosConsole.WriteLine("Reset proxy.");
         }
 
         private void AboutButton_Click(object sender, EventArgs e)
@@ -532,8 +520,7 @@ namespace BedrockCosmos
 
         private void AppIcon_Click(object sender, EventArgs e)
         {
-            bool isDevMenuEnabled = SettingsManager.DevMenuCheck();
-            if (isDevMenuEnabled)
+            if (SettingsManager.DevMenuCheck())
             {
                 AppIcon.Cursor = Cursors.Default;
                 TabControl.SelectedTab = DevPage;
@@ -548,371 +535,41 @@ namespace BedrockCosmos
             TabControl.SelectedTab = HomePage;
         }
 
-        private void OpenDiscordLink(object sender, EventArgs e)
+        private static void OpenUrl(string url)
         {
-            Process.Start("https://discord.gg/HRG2NapegP");
+            Process.Start(url);
         }
 
-        private void OpenGitHubLink(object sender, EventArgs e)
-        {
-            Process.Start("https://github.com/Bedrock-Cosmos");
-        }
+        private void OpenDiscordLink(object sender, EventArgs e) => OpenUrl("https://discord.gg/HRG2NapegP");
 
-        private void OpenWebsiteLink(object sender, EventArgs e)
-        {
-            Process.Start("https://bedrock-cosmos.app/");
-        }
+        private void OpenGitHubLink(object sender, EventArgs e) => OpenUrl("https://github.com/Bedrock-Cosmos");
 
-        private void BackgroundModeToggle_CheckedChanged(object sender, EventArgs e)
-        {
-            SettingsManager.BackgroundMode = BackgroundModeSwitch.Checked;
+        private void OpenWebsiteLink(object sender, EventArgs e) => OpenUrl("https://bedrock-cosmos.app/");
 
-            if (SettingsManager.BackgroundMode)
-            {
-                LaunchButton.Enabled = false;
-                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Listening");
-
-                if (SettingsManager.ProxyStarted)
-                    StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.ProxyEnabled");
-                else
-                    StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.ProxyDisabled");
-
-                BackgroundModeTimer.Start();
-                CosmosConsole.WriteLine("Background Mode enabled.");
-            }
-            else
-            {
-                LaunchButton.Enabled = true;
-
-                if (SettingsManager.ProxyStarted)
-                    LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Running");
-                else
-                    LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Launch");
-
-                StatusLabel.Text = "";
-                BackgroundModeTimer.Stop();
-                CosmosConsole.WriteLine("Background Mode disabled.");
-            }
-        }
+        private void ChangelogLabel_Click(object sender, EventArgs e) => OpenUrl("https://bedrock-cosmos.app/changelogs/");
 
         private void DiscordRichPresenceSwitch_CheckedChanged(object sender, EventArgs e)
         {
             SettingsManager.DiscordRpc = DiscordRichPresenceSwitch.Checked;
 
-            if (SettingsManager.DiscordRpc)
+            try
             {
-                try
+                if (SettingsManager.DiscordRpc)
                 {
                     DiscordRichPresence.InitializeRpc();
                     DiscordRichPresence.UpdatePresence();
                 }
-                catch
+                else
                 {
-
+                    DiscordRichPresence.DisposeRpc();
                 }
             }
-            else
-            {
-                try { DiscordRichPresence.DisposeRpc(); } catch { }
-            }
-        }
-
-        private void BackgroundModeTimer_Tick(object sender, EventArgs e)
-        {
-            Process[] pname = Process.GetProcessesByName("Minecraft.Windows");
-
-            if (pname.Length != 0)
-            {
-                if (!SettingsManager.ProxyStarted)
-                {
-                    StartLaunch(true);
-                }
-                //CosmosConsole.WriteLine("Minecraft is open.");
-            }
-            else
-            {
-                if (SettingsManager.ProxyStarted)
-                {
-                    SettingsManager.ProxyStarted = false;
-                    launchManager.UpdateLaunchButtonColor("green");
-                    StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.ProxyDisabled");
-                    controller.Stop();
-                    CosmosConsole.WriteLine("Proxy stopped!");
-                }
-                //CosmosConsole.WriteLine("Minecraft is closed.");
-            }
-        }
-
-        private void LanguageComboBox_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            string selectedLanguage = LanguageComboBox.SelectedItem.ToString();
-            string langFile = LanguageHandler.GetLangFileName(selectedLanguage);
-            SettingsManager.Language = langFile;
-
-            LanguageHandler.Load(PathDefinitions.AppDirectory + @"Texts\" + langFile + ".lang");
-            UpdateLauncherLanguage();
-            CosmosConsole.WriteLine($"Language set to {selectedLanguage}.");
+            catch { }
         }
 
         private void NewsSwitch_CheckedChanged(object sender, EventArgs e)
         {
             SettingsManager.News = NewsSwitch.Checked;
-        }
-
-        private void UpdateLauncherLanguage()
-        {
-            TopLabel.Text = LanguageHandler.Get("App.TopLabel.Name");
-            AboutLabel.Text = LanguageHandler.Get("About.AboutLabel.Text");
-            DiscordLabel.Text = LanguageHandler.Get("About.DiscordLabel.Text");
-            GitHubLabel.Text = LanguageHandler.Get("About.GitHubLabel.Text");
-            WebsiteLabel.Text = LanguageHandler.Get("About.WebsiteLabel.Text");
-            CapeMenuEditorTitleLabel.Text = LanguageHandler.Get("Settings.CapeMenuEditor.Title");
-            CapeMenuEditorDescriptionLabel.Text = LanguageHandler.Get("Settings.CapeMenuEditor.Text");
-            CapeMenuEditorButton.Text = LanguageHandler.Get("Settings.Button.Open");
-            SkinPackMenuEditorTitleLabel.Text = LanguageHandler.Get("Settings.SkinPackMenuEditor.Title");
-            SkinPackMenuEditorDescriptionLabel.Text = LanguageHandler.Get("Settings.SkinPackMenuEditor.Text");
-            SkinPackMenuEditorButton.Text = LanguageHandler.Get("Settings.Button.Open");
-            BackgroundModeTitleLabel.Text = LanguageHandler.Get("Settings.BackgroundMode.Title");
-            BackgroundModeDescriptionLabel.Text = LanguageHandler.Get("Settings.BackgroundMode.Description");
-            DiscordRichPresenceLabel.Text = LanguageHandler.Get("Settings.DiscordRichPresence.Title");
-            DiscordRichPresenceDescription.Text = LanguageHandler.Get("Settings.DiscordRichPresence.Description");
-            LanguageTitleLabel.Text = LanguageHandler.Get("Settings.Language.Title");
-            LanguageDescriptionLabel.Text = LanguageHandler.Get("Settings.Language.Description");
-            NewsTitleLabel.Text = LanguageHandler.Get("Settings.News.Title");
-            NewsDescriptionLabel.Text = LanguageHandler.Get("Settings.News.Description");
-            UpdateLabel.Text = LanguageHandler.Get("Update.UpdateLabel.Text");
-            ChangelogLabel.Text = LanguageHandler.Get("Update.ChangelogLabel.Text");
-            UpdateButton.Text = LanguageHandler.Get("Update.UpdateButton.Text");
-            CancelUpdateButton.Text = LanguageHandler.Get("Update.CancelUpdateButton.Text");
-
-            if (!SettingsManager.ProxyStarted && !SettingsManager.BackgroundMode)
-                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Launch");
-            else if (SettingsManager.ProxyStarted && !SettingsManager.BackgroundMode)
-                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Running");
-            else
-                LaunchButton.Text = LanguageHandler.Get("Home.LaunchButton.Listening");
-
-            if (!SettingsManager.ProxyStarted && SettingsManager.BackgroundMode)
-                StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.ProxyDisabled");
-            else if (SettingsManager.ProxyStarted && SettingsManager.BackgroundMode)
-                StatusLabel.Text = LanguageHandler.Get("Home.StatusLabel.ProxyEnabled");
-            else
-                StatusLabel.Text = "";
-
-            CapeTreeView.SetContextMenuText(
-                copy: LanguageHandler.Get("Editor.Operation.Copy"),
-                cut: LanguageHandler.Get("Editor.Operation.Cut"),
-                paste: LanguageHandler.Get("Editor.Operation.Paste"),
-                rename: LanguageHandler.Get("Editor.Operation.Rename"),
-                rarity: LanguageHandler.Get("Editor.Operation.Rarity"),
-                delete: LanguageHandler.Get("Editor.Operation.Delete"),
-                rarityNames: new Dictionary<ItemRarity, string>
-                {
-                    { ItemRarity.None,      LanguageHandler.Get("Editor.Rarity.None") },
-                    { ItemRarity.Common,    LanguageHandler.Get("Editor.Rarity.Common") },
-                    { ItemRarity.Uncommon,  LanguageHandler.Get("Editor.Rarity.Uncommon") },
-                    { ItemRarity.Rare,      LanguageHandler.Get("Editor.Rarity.Rare") },
-                    { ItemRarity.Epic,      LanguageHandler.Get("Editor.Rarity.Epic") },
-                    { ItemRarity.Legendary, LanguageHandler.Get("Editor.Rarity.Legendary") },
-                });
-
-            NodeRarityComboBox.Items[1] = LanguageHandler.Get("Editor.Rarity.Common");
-            NodeRarityComboBox.Items[2] = LanguageHandler.Get("Editor.Rarity.Uncommon");
-            NodeRarityComboBox.Items[3] = LanguageHandler.Get("Editor.Rarity.Rare");
-            NodeRarityComboBox.Items[4] = LanguageHandler.Get("Editor.Rarity.Epic");
-            NodeRarityComboBox.Items[5] = LanguageHandler.Get("Editor.Rarity.Legendary");
-            SaveMenuButton.TooltipText = LanguageHandler.Get("Editor.Operation.Save");
-            ExportMenuButton.TooltipText = LanguageHandler.Get("Editor.Operation.Export");
-            ImportMenuButton.TooltipText = LanguageHandler.Get("Editor.Operation.Import");
-            AddNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddCape");
-            AddCategoryButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddCategory");
-            CopyNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Copy");
-            CutNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Cut");
-            PasteNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Paste");
-            RenameNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Rename");
-            RemoveNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.Delete");
-            ResetNodesButton.TooltipText = LanguageHandler.Get("Editor.Operation.Reset");
-            MarkAllAsSeenButton.TooltipText = LanguageHandler.Get("Editor.Operation.MarkAsSeen");
-            AutoAddNewNodesButton.TooltipText = LanguageHandler.Get("Editor.Setting.AutoAddCapes");
-            ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalCapes");
-            ShowWarningDialogsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowWarningDialogs");
-            HdThumbnailsButton.TooltipText = LanguageHandler.Get("Editor.Setting.HdThumbnails");
-            ShowNodeIdsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowCapeUUIDs");
-
-            if (DiscordRichPresence.IsInitialized())
-                DiscordRichPresence.UpdatePresence();
-        }
-
-        private async void CapesEditorButton_Click(object sender, EventArgs e)
-        {
-            var button = sender as Control;
-            if (button != null) button.Enabled = false;
-
-            try
-            {
-                editorContext = "Cape";
-                AddNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddCape");
-                ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalCapes");
-                ShowNodeIdsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowCapeUUIDs");
-
-                await launchManager.InternetCheck();
-
-                bool online = launchManager.LatestResponsesVersion > 0;
-                bool haveResponses = File.Exists(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json")) || File.Exists(Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
-
-                if (!online && !haveResponses)
-                {
-                    StyledMessageBox.Show(this,
-                        LanguageHandler.Get("Editor.NoInternet.Text"),
-                        LanguageHandler.Get("Editor.NoInternet.Title"),
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning,
-                        showCloseButton: true);
-                    return;
-                }
-
-                if (online && (!haveResponses || launchManager.CheckResponsesUpdate()))
-                    using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
-                        await launchManager.UpdateResponses();
-
-                bool customChanged = await SyncCapesWithRepairAsync();
-                TabControl.SelectedTab = MenuEditorPage;
-                LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, "Capes.json"), customChanged);
-                UpdateNewBadges();
-            }
-            finally
-            {
-                if (button != null) button.Enabled = true;
-            }
-        }
-
-        private async Task<bool> SyncCapesWithRepairAsync()
-        {
-            var result = await SyncCapesAsync();
-            bool customChanged = result.CustomFileChanged;
-
-            if (result.DefaultsDamaged && !redownloadTried)
-            {
-                redownloadTried = true;
-                CosmosConsole.WriteLine("Default Capes.json looks damaged, re-downloading responses.");
-                await launchManager.UpdateResponses();
-
-                result = await SyncCapesAsync();
-                customChanged |= result.CustomFileChanged;
-            }
-
-            return customChanged;
-        }
-
-        private void SkinPacksEditorButton_Click(object sender, EventArgs e)
-        {
-            editorContext = "SkinPack";
-            AddNodeButton.TooltipText = LanguageHandler.Get("Editor.Operation.AddSkinPack");
-            ShowNodeCountButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalSkinPacks");
-            ShowNodeIdsButton.TooltipText = LanguageHandler.Get("Editor.Setting.ShowTotalSkinPacks");
-
-            // Temp
-            NodeNameLabel.Text = "";
-            NodeUuidLabel.Text = "";
-            NodeStatusLabel.Text = "";
-            NodeRarityComboBox.Text = "-";
-            ActiveNodePreview.ButtonImage = null;
-
-            TabControl.SelectedTab = MenuEditorPage;
-        }
-
-        private async Task<NodeSync.Result> SyncCapesAsync()
-        {
-            if (capesDocument != null && capesDirty)
-            {
-                CosmosConsole.WriteLine("Capes sync postponed: the editor has unsaved edits.");
-                return new NodeSync.Result();
-            }
-
-            bool autoAdd = SettingsManager.EditorAutoAddNewNodes;
-            bool counts = SettingsManager.EditorNodeCount;
-            var result = await Task.Run(() =>
-                NodeSync.Run(DefaultCapesPath, CustomCapesPath, CapesSyncStatePath, autoAdd, counts));
-
-            foreach (var id in result.RefreshedThumbnailIds)
-                ImageCache.Evict(id);
-
-            if (result.Message != null)
-                CosmosConsole.WriteLine(result.Message);
-
-            syncState = NodeSyncState.Load(CapesSyncStatePath);
-            return result;
-        }
-
-        private void LoadEditorMenuCapes(string defaultFile, string customFile, bool force = false)
-        {
-            if (SettingsManager.EditorCapesLoaded && !force)
-                return;
-
-            NodeNameLabel.Text = "";
-            NodeUuidLabel.Text = "";
-            NodeStatusLabel.Text = "";
-            NodeRarityComboBox.Text = "-";
-            ActiveNodePreview.ButtonImage = null;
-            RemoveNodeButton.Enabled = false;
-            NodeToTopButton.Enabled = false;
-            NodeUpButton.Enabled = false;
-            NodeDownButton.Enabled = false;
-            NodeToBottomButton.Enabled = false;
-            CopyNodeButton.Enabled = CapeTreeView.CanCopy;
-            CutNodeButton.Enabled = CapeTreeView.CanCut;
-            PasteNodeButton.Enabled = CapeTreeView.CanPaste;
-            RenameNodeButton.Enabled = CapeTreeView.CanRename;
-            RemoveNodeButton.Enabled = CapeTreeView.CanDelete;
-
-            string activeCapesFile = File.Exists(CustomCapesPath) ? CustomCapesPath : DefaultCapesPath;
-
-            try
-            {
-                string json = File.ReadAllText(activeCapesFile);
-                capesDocument = ImageDocument.LoadFromMarketplaceJson(json);
-                bool? hasCounts = CapeMenuEditor.DetectItemCountInHeaders(capesDocument.Categories);
-                CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
-                syncState.ApplyNewFlags(capesDocument.Categories);
-                CapeTreeView.LoadData(capesDocument.Categories);
-                capesDirty = false;
-
-                if (activeCapesFile == customFile && hasCounts.HasValue)
-                    SetNodeCountSetting(hasCounts.Value);
-
-                SettingsManager.EditorCapesLoaded = true;
-            }
-            catch
-            {
-
-            }
-        }
-
-        private async void DownloadZipButton_Click(object sender, EventArgs e)
-        {
-            DownloadZipButton.Enabled = false;
-            DownloadZipProgressLabel.Visible = true;
-            var progress = new Progress<string>(status => DownloadZipProgressLabel.Text = status);
-            await launchManager.UpdateResponses("https://github.com/Bedrock-Cosmos/Responses/archive/refs/heads/main.zip", true, progress);
-
-            var syncResult = await SyncCapesAsync();
-            if (syncResult.CustomFileChanged && capesDocument != null)
-                LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
-
-            if (syncResult.DefaultsDamaged && !redownloadTried)
-            {
-                redownloadTried = true;
-                CosmosConsole.WriteLine("Default Capes.json looks damaged, re-downloading responses.");
-                await launchManager.UpdateResponses();
-
-                syncResult = await SyncCapesAsync();
-                if (syncResult.CustomFileChanged && capesDocument != null)
-                    LoadEditorMenuCapes(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"), Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
-
-                UpdateNewBadges();
-            }
-
-            DownloadZipButton.Enabled = true;
         }
 
         private void PortNumberUpDown_Validated(object sender, EventArgs e)
@@ -950,16 +607,8 @@ namespace BedrockCosmos
 
         private void DetailedLoggingSwitch_CheckedChanged(object sender, EventArgs e)
         {
-            if (DetailedLoggingSwitch.Checked)
-            {
-                SettingsManager.DetailedLogging = true;
-                CosmosConsole.WriteLine("Detailed logs enabled.");
-            }
-            else
-            {
-                SettingsManager.DetailedLogging = false;
-                CosmosConsole.WriteLine("Detailed logs disabled.");
-            }
+            SettingsManager.DetailedLogging = DetailedLoggingSwitch.Checked;
+            CosmosConsole.WriteLine(DetailedLoggingSwitch.Checked ? "Detailed logs enabled." : "Detailed logs disabled.");
         }
 
         private void ExportLogsButton_Click(object sender, EventArgs e)
@@ -972,28 +621,11 @@ namespace BedrockCosmos
             DevConsole.Text = "";
         }
 
-        private async void FixProxyHangButton_Click(object sender, EventArgs e)
-        {
-            if (!SettingsManager.ProxyStarted)
-            {
-                await Task.Run(() =>
-                {
-                    controller.StartProxy();
-                });
-
-                controller.Stop();
-                CosmosConsole.WriteLine("Reset proxy.");
-            }
-        }
-
         private void ResetNewsButton_Click(object sender, EventArgs e)
         {
-            if (File.Exists(PathDefinitions.MiscDirectory + @"NewsHistory.json"))
-                File.Delete(PathDefinitions.MiscDirectory + @"NewsHistory.json");
-            if (File.Exists(PathDefinitions.CustomJsonsDirectory + @"CurrentLoginAnnouncement.json"))
-                File.Delete(PathDefinitions.CustomJsonsDirectory + @"CurrentLoginAnnouncement.json");
-            if (File.Exists(PathDefinitions.CustomJsonsDirectory + @"News.json"))
-                File.Delete(PathDefinitions.CustomJsonsDirectory + @"News.json");
+            File.Delete(Path.Combine(PathDefinitions.MiscDirectory, "NewsHistory.json"));
+            File.Delete(Path.Combine(PathDefinitions.CustomJsonsDirectory, "CurrentLoginAnnouncement.json"));
+            File.Delete(Path.Combine(PathDefinitions.CustomJsonsDirectory, "News.json"));
 
             NewsManager.ResetNewsVariables();
             CosmosConsole.WriteLine("Reset news.");
@@ -1005,12 +637,7 @@ namespace BedrockCosmos
             TabControl.SelectedTab = HomePage;
         }
 
-        private void ChangelogLabel_Click(object sender, EventArgs e)
-        {
-            Process.Start("https://bedrock-cosmos.app/changelogs/");
-        }
-
-        private async void UpdateButton_Click(object sender, EventArgs e)
+        private void UpdateButton_Click(object sender, EventArgs e)
         {
             UpdateButton.Enabled = false;
             CancelUpdateButton.Enabled = false;
@@ -1038,43 +665,388 @@ namespace BedrockCosmos
             }
         }
 
-        private void CustomMenuToggle_CheckedChanged(object sender, EventArgs e)
+        private void LanguageComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            //EnableMenuItemToggle.Visible = CustomMenuToggle.Checked;
-            //EnableMenuItemLabel.Visible = CustomMenuToggle.Checked;
-            //NodeStatus.Visible = CustomMenuToggle.Checked;
+            string selectedLanguage = LanguageComboBox.SelectedItem?.ToString();
+            if (selectedLanguage == null)
+                return;
+
+            string langFile = LanguageHandler.GetLangFileName(selectedLanguage);
+            SettingsManager.Language = langFile;
+
+            LanguageHandler.Load(Path.Combine(PathDefinitions.AppDirectory, "Texts", langFile + ".lang"));
+            UpdateLauncherLanguage();
+            CosmosConsole.WriteLine($"Language set to {selectedLanguage}.");
+        }
+
+        private static void SetTexts(params (Control control, string key)[] items)
+        {
+            foreach (var (control, key) in items)
+                control.Text = LanguageHandler.Get(key);
+        }
+
+        private static void SetTooltips(params (RoundButton button, string key)[] items)
+        {
+            foreach (var (button, key) in items)
+                button.TooltipText = LanguageHandler.Get(key);
+        }
+
+        private void UpdateLauncherLanguage()
+        {
+            SetTexts(
+                (TopLabel, "App.TopLabel.Name"),
+                (AboutLabel, "About.AboutLabel.Text"),
+                (DiscordLabel, "About.DiscordLabel.Text"),
+                (GitHubLabel, "About.GitHubLabel.Text"),
+                (WebsiteLabel, "About.WebsiteLabel.Text"),
+                (CapeMenuEditorTitleLabel, "Settings.CapeMenuEditor.Title"),
+                (CapeMenuEditorDescriptionLabel, "Settings.CapeMenuEditor.Text"),
+                (CapeMenuEditorButton, "Settings.Button.Open"),
+                (SkinPackMenuEditorTitleLabel, "Settings.SkinPackMenuEditor.Title"),
+                (SkinPackMenuEditorDescriptionLabel, "Settings.SkinPackMenuEditor.Text"),
+                (SkinPackMenuEditorButton, "Settings.Button.Open"),
+                (BackgroundModeTitleLabel, "Settings.BackgroundMode.Title"),
+                (BackgroundModeDescriptionLabel, "Settings.BackgroundMode.Description"),
+                (DiscordRichPresenceLabel, "Settings.DiscordRichPresence.Title"),
+                (DiscordRichPresenceDescription, "Settings.DiscordRichPresence.Description"),
+                (LanguageTitleLabel, "Settings.Language.Title"),
+                (LanguageDescriptionLabel, "Settings.Language.Description"),
+                (NewsTitleLabel, "Settings.News.Title"),
+                (NewsDescriptionLabel, "Settings.News.Description"),
+                (UpdateLabel, "Update.UpdateLabel.Text"),
+                (ChangelogLabel, "Update.ChangelogLabel.Text"),
+                (UpdateButton, "Update.UpdateButton.Text"),
+                (CancelUpdateButton, "Update.CancelUpdateButton.Text"));
+
+            LaunchButton.Text = LanguageHandler.Get(
+                SettingsManager.BackgroundMode ? "Home.LaunchButton.Listening" :
+                SettingsManager.ProxyStarted ? "Home.LaunchButton.Running" : "Home.LaunchButton.Launch");
+
+            if (SettingsManager.BackgroundMode)
+                StatusLabel.Text = LanguageHandler.Get(SettingsManager.ProxyStarted
+                    ? "Home.StatusLabel.ProxyEnabled"
+                    : "Home.StatusLabel.ProxyDisabled");
+            else
+                StatusLabel.Text = "";
+
+            // Context menu & combo box.
+            var rarityNames = new Dictionary<ItemRarity, string>();
+            foreach (ItemRarity rarity in Enum.GetValues(typeof(ItemRarity)))
+            {
+                string name = LanguageHandler.Get("Editor.Rarity." + rarity);
+                rarityNames[rarity] = name;
+                if (rarity != ItemRarity.None)
+                    NodeRarityComboBox.Items[(int)rarity] = name;
+            }
+
+            CapeTreeView.SetContextMenuText(
+                copy: LanguageHandler.Get("Editor.Operation.Copy"),
+                cut: LanguageHandler.Get("Editor.Operation.Cut"),
+                paste: LanguageHandler.Get("Editor.Operation.Paste"),
+                rename: LanguageHandler.Get("Editor.Operation.Rename"),
+                rarity: LanguageHandler.Get("Editor.Operation.Rarity"),
+                delete: LanguageHandler.Get("Editor.Operation.Delete"),
+                rarityNames: rarityNames);
+
+            SetTooltips(
+                (SaveMenuButton, "Editor.Operation.Save"),
+                (ExportMenuButton, "Editor.Operation.Export"),
+                (ImportMenuButton, "Editor.Operation.Import"),
+                (AddCategoryButton, "Editor.Operation.AddCategory"),
+                (CopyNodeButton, "Editor.Operation.Copy"),
+                (CutNodeButton, "Editor.Operation.Cut"),
+                (PasteNodeButton, "Editor.Operation.Paste"),
+                (RenameNodeButton, "Editor.Operation.Rename"),
+                (RemoveNodeButton, "Editor.Operation.Delete"),
+                (ResetNodesButton, "Editor.Operation.Reset"),
+                (MarkAllAsSeenButton, "Editor.Operation.MarkAsSeen"),
+                (AutoAddNewNodesButton, "Editor.Setting.AutoAddCapes"),
+                (ShowWarningDialogsButton, "Editor.Setting.ShowWarningDialogs"),
+                (HdThumbnailsButton, "Editor.Setting.HdThumbnails"));
+
+            ApplyEditorContextTooltips();
+
+            if (DiscordRichPresence.IsInitialized())
+                DiscordRichPresence.UpdatePresence();
+        }
+
+        private void SetEditorContext(string context)
+        {
+            editorContext = context;
+            ApplyEditorContextTooltips();
+        }
+
+        private void ApplyEditorContextTooltips()
+        {
+            bool cape = editorContext == "Cape";
+            SetTooltips(
+                (AddNodeButton, cape ? "Editor.Operation.AddCape" : "Editor.Operation.AddSkinPack"),
+                (ShowNodeCountButton, cape ? "Editor.Setting.ShowTotalCapes" : "Editor.Setting.ShowTotalSkinPacks"),
+                (ShowNodeIdsButton, cape ? "Editor.Setting.ShowCapeUUIDs" : "Editor.Setting.ShowSkinPackUUIDs"));
+        }
+
+        // Singular/plural name of the current editor item type (cape(s)).
+        private string NodeNoun(int count = 0, bool lower = true)
+        {
+            string noun = LanguageHandler.Get($"Editor.{editorContext}.Text", count == 1 ? 1 : 0);
+            return lower ? noun.ToLower() : noun;
+        }
+
+        private async void CapesEditorButton_Click(object sender, EventArgs e)
+        {
+            var button = sender as Control;
+            if (button != null) button.Enabled = false;
+
+            try
+            {
+                SetEditorContext("Cape");
+
+                await launchManager.InternetCheck();
+
+                bool online = launchManager.LatestResponsesVersion > 0;
+                bool haveResponses = File.Exists(PathDefinitions.DefaultCapesFile) || File.Exists(PathDefinitions.CustomCapesFile);
+
+                if (!online && !haveResponses)
+                {
+                    StyledMessageBox.Show(this,
+                        LanguageHandler.Get("Editor.NoInternet.Text"),
+                        LanguageHandler.Get("Editor.NoInternet.Title"),
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning,
+                        showCloseButton: true);
+                    return;
+                }
+
+                if (online && (!haveResponses || launchManager.CheckResponsesUpdate()))
+                    using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
+                        await launchManager.UpdateResponses();
+
+                bool customChanged = await SyncCapesWithRepairAsync();
+                TabControl.SelectedTab = MenuEditorPage;
+                LoadEditorMenuCapes(customChanged);
+                UpdateNewBadges();
+            }
+            finally
+            {
+                if (button != null) button.Enabled = true;
+            }
+        }
+
+        private void SkinPacksEditorButton_Click(object sender, EventArgs e)
+        {
+            SetEditorContext("SkinPack");
+            ResetEditorNodeInfoPanel();
+            TabControl.SelectedTab = MenuEditorPage;
+        }
+
+        private async Task<NodeSync.Result> SyncCapesAsync()
+        {
+            if (capesDocument != null && capesDirty)
+            {
+                CosmosConsole.WriteLine("Capes sync postponed: the editor has unsaved edits.");
+                return new NodeSync.Result();
+            }
+
+            bool autoAdd = SettingsManager.EditorAutoAddNewNodes;
+            bool counts = SettingsManager.EditorNodeCount;
+            var result = await Task.Run(() =>
+                NodeSync.Run(PathDefinitions.DefaultCapesFile, PathDefinitions.CustomCapesFile, PathDefinitions.CapesSyncStateFile, autoAdd, counts));
+
+            foreach (var id in result.RefreshedThumbnailIds)
+                ImageCache.Evict(id);
+
+            if (result.Message != null)
+                CosmosConsole.WriteLine(result.Message);
+
+            syncState = NodeSyncState.Load(PathDefinitions.CapesSyncStateFile);
+            return result;
+        }
+
+        private async Task<bool> SyncCapesWithRepairAsync()
+        {
+            var result = await SyncCapesAsync();
+            bool customChanged = result.CustomFileChanged;
+
+            if (result.DefaultsDamaged && !redownloadTried)
+            {
+                redownloadTried = true;
+                CosmosConsole.WriteLine("Default Capes.json looks damaged, re-downloading responses.");
+                await launchManager.UpdateResponses();
+
+                result = await SyncCapesAsync();
+                customChanged |= result.CustomFileChanged;
+            }
+
+            return customChanged;
+        }
+
+        private async Task SyncAndRefreshCapesAsync()
+        {
+            bool customChanged = await SyncCapesWithRepairAsync();
+            if (customChanged && capesDocument != null)
+                LoadEditorMenuCapes(force: true);
+
+            UpdateNewBadges();
+        }
+
+        private void LoadEditorMenuCapes(bool force = false)
+        {
+            if (SettingsManager.EditorCapesLoaded && !force)
+                return;
+
+            ResetEditorNodeInfoPanel();
+
+            string activeFile = File.Exists(PathDefinitions.CustomCapesFile) ? PathDefinitions.CustomCapesFile : PathDefinitions.DefaultCapesFile;
+
+            try
+            {
+                capesDocument = ImageDocument.LoadFromMarketplaceJson(File.ReadAllText(activeFile));
+                bool? hasCounts = CapeMenuEditor.DetectItemCountInHeaders(capesDocument.Categories);
+                CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
+                syncState.ApplyNewFlags(capesDocument.Categories);
+                CapeTreeView.LoadData(capesDocument.Categories);
+                capesDirty = false;
+
+                if (activeFile == PathDefinitions.CustomCapesFile && hasCounts.HasValue)
+                    SetNodeCountSetting(hasCounts.Value);
+
+                SettingsManager.EditorCapesLoaded = true;
+            }
+            catch (Exception ex)
+            {
+                CosmosConsole.WriteLine($"Could not load Capes: {ex.Message}");
+            }
+            finally
+            {
+                UpdateEditorButtonStates();
+            }
+        }
+
+        private static ImageDocument LoadDefaultCapes()
+        {
+            var doc = ImageDocument.LoadFromMarketplaceJson(File.ReadAllText(PathDefinitions.DefaultCapesFile));
+            CapeMenuEditor.ApplyHeaderTitleOverrides(doc.Categories);
+            return doc;
+        }
+
+        private void RefreshTree()
+        {
+            CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
+            CapeTreeView.LoadData(capesDocument.Categories);
+        }
+
+        private async void DownloadZipButton_Click(object sender, EventArgs e)
+        {
+            DownloadZipButton.Enabled = false;
+            DownloadZipProgressLabel.Visible = true;
+
+            try
+            {
+                var progress = new Progress<string>(status => DownloadZipProgressLabel.Text = status);
+                await launchManager.UpdateResponses("https://github.com/Bedrock-Cosmos/Responses/archive/refs/heads/main.zip", true, progress);
+                await SyncAndRefreshCapesAsync();
+            }
+            finally
+            {
+                DownloadZipButton.Enabled = true;
+            }
+        }
+
+        private static void SetToggleColor(RoundButton button, bool on)
+        {
+            button.NormalBackColor = button.HoverBackColor = button.PressedBackColor = on ? EditorToggleOn : EditorToggleOff;
+        }
+
+        private void AutoAddNewNodesButton_Click(object sender, EventArgs e)
+        {
+            bool on = !SettingsManager.EditorAutoAddNewNodes;
+            SettingsManager.EditorAutoAddNewNodes = on;
+            SetToggleColor(AutoAddNewNodesButton, on);
+        }
+
+        private void ShowNodeCountButton_Click(object sender, EventArgs e)
+        {
+            SetNodeCountSetting(!SettingsManager.EditorNodeCount);
+        }
+
+        private void SetNodeCountSetting(bool enabled)
+        {
+            SettingsManager.EditorNodeCount = enabled;
+            CapeTreeView.ShowItemCountInHeader = enabled;
+            SetToggleColor(ShowNodeCountButton, enabled);
+        }
+
+        private void ShowWarningDialogsButton_Click(object sender, EventArgs e)
+        {
+            bool on = !SettingsManager.EditorWarningDialogs;
+            SettingsManager.EditorWarningDialogs = on;
+            SetToggleColor(ShowWarningDialogsButton, on);
+        }
+
+        private void HDThumbnailsButton_Click(object sender, EventArgs e)
+        {
+            bool on = !SettingsManager.EditorHdThumbnails;
+            SettingsManager.EditorHdThumbnails = on;
+            SetToggleColor(HdThumbnailsButton, on);
+
+            ImageCache.SetHighQuality(on);
+            CapeTreeView.Invalidate();
+            _previewRequestId = null;
+            UpdateNodePreview();
+        }
+
+        private void ShowNodeIdsButton_Click(object sender, EventArgs e)
+        {
+            bool on = !SettingsManager.EditorNodeIds;
+            SettingsManager.EditorNodeIds = on;
+            SetToggleColor(ShowNodeIdsButton, on);
+
+            if (on) UpdateSelectedNodeUI();
+            else NodeUuidLabel.Visible = false;
         }
 
         private void CapeTreeView_SelectionChanged(object sender, EventArgs e)
         {
-            int currentNodes = CapeTreeView.SelectedNodes.Count;
-            bool hasSelection = currentNodes > 0;
-            RemoveNodeButton.Enabled = hasSelection;
+            UpdateEditorButtonStates();
+            EnableMenuItemToggle.Checked = false;
+            UpdateSelectedNodeUI();
+        }
+
+        private void UpdateEditorButtonStates()
+        {
+            bool hasSelection = CapeTreeView.SelectedNodes.Count > 0;
             NodeToTopButton.Enabled = hasSelection;
             NodeUpButton.Enabled = hasSelection;
             NodeDownButton.Enabled = hasSelection;
             NodeToBottomButton.Enabled = hasSelection;
+
             CopyNodeButton.Enabled = CapeTreeView.CanCopy;
             CutNodeButton.Enabled = CapeTreeView.CanCut;
             PasteNodeButton.Enabled = CapeTreeView.CanPaste;
             RenameNodeButton.Enabled = CapeTreeView.CanRename;
             RemoveNodeButton.Enabled = CapeTreeView.CanDelete;
-            EnableMenuItemToggle.Checked = false;
-            UpdateSelectedNodeUI();
+        }
+
+        private void ResetEditorNodeInfoPanel()
+        {
+            NodeNameLabel.Text = "";
+            NodeUuidLabel.Text = "";
+            NodeStatusLabel.Text = "";
+            NodeRarityComboBox.Text = "-";
+            _previewRequestId = null; 
+            SetPreviewImage(null);
         }
 
         private void UpdateSelectedNodeUI()
         {
             if (CapeTreeView.SelectedNodes.Count <= 1)
             {
-                var node = CapeTreeView.SelectedNodes.FirstOrDefault();
-
-                switch (node)
+                switch (CapeTreeView.SelectedNodes.FirstOrDefault())
                 {
                     case ImageItem item:
-                        NodeNameLabel.Text = $"{item.Title}";
+                        NodeNameLabel.Text = item.Title;
                         NodeUuidLabel.Text = item.Id;
-                        if (SettingsManager.EditorNodeIds) { NodeUuidLabel.Visible = true; }
+                        NodeUuidLabel.Visible = SettingsManager.EditorNodeIds;
                         NodeRarityComboBox.Text = item.Rarity.ToString();
                         break;
 
@@ -1084,8 +1056,8 @@ namespace BedrockCosmos
                         NodeRarityComboBox.Text = "-";
                         break;
 
-                    default:
-                        NodeNameLabel.Text = string.Empty; // Nothing selected.
+                    default: // Nothing selected.
+                        NodeNameLabel.Text = string.Empty;
                         NodeUuidLabel.Visible = false;
                         NodeRarityComboBox.Text = "-";
                         break;
@@ -1095,14 +1067,12 @@ namespace BedrockCosmos
             }
             else
             {
-                NodeNameLabel.Text = LanguageHandler.Format("Editor.Status.Multiselect", CapeTreeView.GetSelectedNodeCount(), LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
+                NodeNameLabel.Text = LanguageHandler.Format("Editor.Status.Multiselect", CapeTreeView.GetSelectedNodeCount(), NodeNoun());
                 NodeRarityComboBox.Text = "-";
                 MultipleNodesIcon.Visible = true;
                 NodeUuidLabel.Visible = false;
             }
         }
-
-        private string _previewRequestId;
 
         private void UpdateNodePreview()
         {
@@ -1167,104 +1137,9 @@ namespace BedrockCosmos
             CapeTreeView.SetSelectedEnabled(EnableMenuItemToggle.Checked);
         }
 
-        private void AutoAddNewNodesButton_Click(object sender, EventArgs e)
-        {
-            if (AutoAddNewNodesButton.NormalBackColor != Color.FromArgb(75, 75, 75))
-            {
-                SettingsManager.EditorAutoAddNewNodes = false;
-                AutoAddNewNodesButton.NormalBackColor = Color.FromArgb(75, 75, 75);
-                AutoAddNewNodesButton.HoverBackColor = Color.FromArgb(75, 75, 75);
-                AutoAddNewNodesButton.PressedBackColor = Color.FromArgb(75, 75, 75);
-            }
-            else
-            {
-                SettingsManager.EditorAutoAddNewNodes = true;
-                AutoAddNewNodesButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                AutoAddNewNodesButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                AutoAddNewNodesButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
-        }
-
-        private void ShowNodeCountButton_Click(object sender, EventArgs e)
-        {
-            SetNodeCountSetting(!SettingsManager.EditorNodeCount);
-        }
-
-        private void SetNodeCountSetting(bool enabled)
-        {
-            SettingsManager.EditorNodeCount = enabled;
-            CapeTreeView.ShowItemCountInHeader = enabled;
-
-            Color color = enabled ? Color.FromArgb(0, 188, 71) : Color.FromArgb(75, 75, 75);
-            ShowNodeCountButton.NormalBackColor = color;
-            ShowNodeCountButton.HoverBackColor = color;
-            ShowNodeCountButton.PressedBackColor = color;
-        }
-
-        private void ShowWarningDialogsButton_Click(object sender, EventArgs e)
-        {
-            if (ShowWarningDialogsButton.NormalBackColor != Color.FromArgb(75, 75, 75))
-            {
-                SettingsManager.EditorWarningDialogs = false;
-                ShowWarningDialogsButton.NormalBackColor = Color.FromArgb(75, 75, 75);
-                ShowWarningDialogsButton.HoverBackColor = Color.FromArgb(75, 75, 75);
-                ShowWarningDialogsButton.PressedBackColor = Color.FromArgb(75, 75, 75);
-            }
-            else
-            {
-                SettingsManager.EditorWarningDialogs = true;
-                ShowWarningDialogsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                ShowWarningDialogsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                ShowWarningDialogsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
-        }
-
-        private void HDThumbnailsButton_Click(object sender, EventArgs e)
-        {
-            if (HdThumbnailsButton.NormalBackColor != Color.FromArgb(75, 75, 75))
-            {
-                SettingsManager.EditorHdThumbnails = false;
-                HdThumbnailsButton.NormalBackColor = Color.FromArgb(75, 75, 75);
-                HdThumbnailsButton.HoverBackColor = Color.FromArgb(75, 75, 75);
-                HdThumbnailsButton.PressedBackColor = Color.FromArgb(75, 75, 75);
-            }
-            else
-            {
-                SettingsManager.EditorHdThumbnails = true;
-                HdThumbnailsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                HdThumbnailsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                HdThumbnailsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-            }
-
-            ImageCache.SetHighQuality(SettingsManager.EditorHdThumbnails);
-            CapeTreeView.Invalidate();
-            _previewRequestId = null;
-            UpdateNodePreview();
-        }
-
-        private void ShowNodeIdsButton_Click(object sender, EventArgs e)
-        {
-            if (ShowNodeIdsButton.NormalBackColor != Color.FromArgb(75, 75, 75))
-            {
-                SettingsManager.EditorNodeIds = false;
-                ShowNodeIdsButton.NormalBackColor = Color.FromArgb(75, 75, 75);
-                ShowNodeIdsButton.HoverBackColor = Color.FromArgb(75, 75, 75);
-                ShowNodeIdsButton.PressedBackColor = Color.FromArgb(75, 75, 75);
-                NodeUuidLabel.Visible = false;
-            }
-            else
-            {
-                SettingsManager.EditorNodeIds = true;
-                ShowNodeIdsButton.NormalBackColor = Color.FromArgb(0, 188, 71);
-                ShowNodeIdsButton.HoverBackColor = Color.FromArgb(0, 188, 71);
-                ShowNodeIdsButton.PressedBackColor = Color.FromArgb(0, 188, 71);
-                UpdateSelectedNodeUI();
-            }
-        }
-
         private void MarkAllAsSeenButton_Click(object sender, EventArgs e)
         {
-            syncState.MarkAllSeen(CapesSyncStatePath);
+            syncState.MarkAllSeen(PathDefinitions.CapesSyncStateFile);
             CapeTreeView.ClearNewMarkers();
             UpdateNewBadges();
         }
@@ -1278,25 +1153,13 @@ namespace BedrockCosmos
             MarkAllAsSeenButton.Visible = hasNew;
         }
 
-        private void NodeToTopButton_Click(object sender, EventArgs e)
-        {
-            CapeTreeView.MoveSelectedToTop();
-        }
+        private void NodeToTopButton_Click(object sender, EventArgs e) => CapeTreeView.MoveSelectedToTop();
 
-        private void NodeUpButton_Click(object sender, EventArgs e)
-        {
-            CapeTreeView.MoveSelectedUp();
-        }
+        private void NodeUpButton_Click(object sender, EventArgs e) => CapeTreeView.MoveSelectedUp();
 
-        private void NodeDownButton_Click(object sender, EventArgs e)
-        {
-            CapeTreeView.MoveSelectedDown();
-        }
+        private void NodeDownButton_Click(object sender, EventArgs e) => CapeTreeView.MoveSelectedDown();
 
-        private void NodeToBottomButton_Click(object sender, EventArgs e)
-        {
-            CapeTreeView.MoveSelectedToBottom();
-        }
+        private void NodeToBottomButton_Click(object sender, EventArgs e) => CapeTreeView.MoveSelectedToBottom();
 
         private void AddCategoryButton_Click(object sender, EventArgs e)
         {
@@ -1308,9 +1171,7 @@ namespace BedrockCosmos
             if (capesDocument == null)
                 return;
 
-            string json = File.ReadAllText(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"));
-            ImageDocument defaults = ImageDocument.LoadFromMarketplaceJson(json);
-            CapeMenuEditor.ApplyHeaderTitleOverrides(defaults.Categories);
+            ImageDocument defaults = LoadDefaultCapes();
 
             bool allowDuplicates = !CapeTreeView.GenerateNewIdOnCopy && CapeTreeView.AllowCopying;
             var available = capesDocument.GetMissingCategories(defaults, includeExisting: allowDuplicates);
@@ -1327,7 +1188,7 @@ namespace BedrockCosmos
                 dialog.NewMarker = NewMarkerMode.UntilClicked;
                 dialog.NewItemsSeen += items =>
                 {
-                    syncState.MarkSeen(items, CapesSyncStatePath);
+                    syncState.MarkSeen(items, PathDefinitions.CapesSyncStateFile);
                     UpdateNewBadges();
                 };
 
@@ -1336,10 +1197,10 @@ namespace BedrockCosmos
 
                 var added = capesDocument.AddItemsFrom(defaults, dialog.Placements);
                 foreach (var item in added) item.IsNew = false;
-                syncState.MarkSeen(added, CapesSyncStatePath);
+                syncState.MarkSeen(added, PathDefinitions.CapesSyncStateFile);
                 CapeTreeView.LoadData(capesDocument.Categories);
                 CapeTreeView.SelectNodes(added.Cast<object>());
-                NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, added.Count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
+                NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, NodeNoun(added.Count));
             }
         }
 
@@ -1354,22 +1215,26 @@ namespace BedrockCosmos
                 return;
 
             int count = CapeTreeView.GetSelectedNodeCount();
-            var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
-            var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
-
-            var result = StyledMessageBox.Show(this,
-                LanguageHandler.Format("Editor.Delete.Text", count, count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower()),
-                LanguageHandler.Get("Editor.Delete.Title"),
-                new[] { yes, no },
-                MessageBoxIcon.Warning,
-                showCloseButton: true);
-
-            e.Cancel = (result == no || result == null);
+            e.Cancel = !Confirm(
+                LanguageHandler.Format("Editor.Delete.Text", count, NodeNoun(count)),
+                LanguageHandler.Get("Editor.Delete.Title"));
         }
 
         private void CapeTreeView_AfterDelete(object sender, NodesEventArgs e)
         {
-            NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.RemovedNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
+            NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.RemovedNodes", NodeNoun(0, lower: false));
+        }
+
+        // Yes/No warning dialog. Returns true only if the user clicked Yes.
+        private bool Confirm(string text, string title)
+        {
+            var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
+            var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
+
+            var result = StyledMessageBox.Show(this, text, title, new[] { yes, no },
+                MessageBoxIcon.Warning, showCloseButton: true);
+
+            return result == yes;
         }
 
         private void ResetNodesButton_Click(object sender, EventArgs e)
@@ -1378,61 +1243,31 @@ namespace BedrockCosmos
             var resetJson = new StyledMessageBoxButton(LanguageHandler.Get("Editor.ResetJson.Title"));
 
             var result = StyledMessageBox.Show(this,
-            LanguageHandler.Get("Editor.Reset.Text"),
-            LanguageHandler.Get("Editor.Operation.Reset"),
-            new[] { resetUi, resetJson },
-            MessageBoxIcon.Question,
-            showCloseButton: true);
+                LanguageHandler.Get("Editor.Reset.Text"),
+                LanguageHandler.Get("Editor.Operation.Reset"),
+                new[] { resetUi, resetJson },
+                MessageBoxIcon.Question,
+                showCloseButton: true);
 
             if (result == resetUi)
             {
-                if (SettingsManager.EditorWarningDialogs)
-                {
-                    var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
-                    var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
+                if (SettingsManager.EditorWarningDialogs &&
+                    !Confirm(LanguageHandler.Get("Editor.ResetMenuUi.Text"), LanguageHandler.Get("Editor.ResetMenuUi.Title")))
+                    return;
 
-                    var resultUi = StyledMessageBox.Show(this,
-                    LanguageHandler.Get("Editor.ResetMenuUi.Text"),
-                    LanguageHandler.Get("Editor.ResetMenuUi.Title"),
-                    new[] { yes, no },
-                    MessageBoxIcon.Warning,
-                    showCloseButton: true);
-
-                    if (resultUi == no || resultUi == null)
-                        return;
-                }
-
-                string json = File.ReadAllText(Path.Combine(PathDefinitions.ResponsesDirectory, @"MainPages\Capes.json"));
-                capesDocument = ImageDocument.LoadFromMarketplaceJson(json);
-                CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
+                capesDocument = LoadDefaultCapes();
                 CapeTreeView.LoadData(capesDocument.Categories);
-                NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.ResetNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0));
+                NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.ResetNodes", NodeNoun(0, lower: false));
             }
             else if (result == resetJson)
             {
-                if (SettingsManager.EditorWarningDialogs)
-                {
-                    var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
-                    var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
+                if (SettingsManager.EditorWarningDialogs &&
+                    !Confirm(LanguageHandler.Get("Editor.ResetJson.Text"), LanguageHandler.Get("Editor.ResetJson.Title")))
+                    return;
 
-                    var resultJson = StyledMessageBox.Show(this,
-                    LanguageHandler.Get("Editor.ResetJson.Text"),
-                    LanguageHandler.Get("Editor.ResetJson.Title"),
-                    new[] { yes, no },
-                    MessageBoxIcon.Warning,
-                    showCloseButton: true);
-
-                    if (resultJson == no || resultJson == null)
-                        return;
-                }
-
-                if (File.Exists(Path.Combine(PathDefinitions.CustomJsonsDirectory, "Capes.json")))
-                    File.Delete(Path.Combine(PathDefinitions.CustomJsonsDirectory, "Capes.json"));
-
+                File.Delete(PathDefinitions.CustomCapesFile);
                 NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ResetJson");
             }
-
-            return;
         }
 
         private void RenameNodeButton_Click(object sender, EventArgs e)
@@ -1470,6 +1305,11 @@ namespace BedrockCosmos
                 CapeTreeView.SetSelectedRarity(rarity);
         }
 
+        private string CapesJson()
+        {
+            return capesDocument.ToJson(indented: true, includeItemCountInCategoryName: CapeTreeView.ShowItemCountInHeader);
+        }
+
         private void SaveMenuButton_Click(object sender, EventArgs e)
         {
             if (capesDocument == null)
@@ -1478,11 +1318,8 @@ namespace BedrockCosmos
                 return;
             }
 
-            if (!Directory.Exists(PathDefinitions.CustomJsonsDirectory))
-                Directory.CreateDirectory(PathDefinitions.CustomJsonsDirectory);
-
-            string json = capesDocument.ToJson(indented: true, includeItemCountInCategoryName: CapeTreeView.ShowItemCountInHeader);
-            File.WriteAllText(Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"), json, Encoding.UTF8);
+            Directory.CreateDirectory(PathDefinitions.CustomJsonsDirectory);
+            File.WriteAllText(PathDefinitions.CustomCapesFile, CapesJson(), Encoding.UTF8);
             capesDirty = false;
             NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.SavedNodes");
         }
@@ -1496,33 +1333,30 @@ namespace BedrockCosmos
             }
 
             string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            string defaultPath = Path.Combine(userProfile, @"Downloads\Capes.json");
 
             using (var dialog = new SaveFileDialog
             {
                 Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
-                FileName = defaultPath,
+                FileName = Path.Combine(userProfile, "Downloads", "Capes.json"),
                 Title = LanguageHandler.Get("Editor.Export.PopUpTitle")
             })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
 
-                string json = capesDocument.ToJson(indented: true, includeItemCountInCategoryName: CapeTreeView.ShowItemCountInHeader);
-                File.WriteAllText(dialog.FileName, json, Encoding.UTF8);
+                File.WriteAllText(dialog.FileName, CapesJson(), Encoding.UTF8);
                 NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ExportedNodes");
             }
         }
 
         private void ImportMenuButton_Click(object sender, EventArgs e)
         {
-            string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             string filePath;
 
             using (var dialog = new OpenFileDialog
             {
                 Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
-                InitialDirectory = userProfile,
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 Title = LanguageHandler.Get("Editor.Import.PopUpTitle"),
                 CheckFileExists = true
                 //AutoUpgradeEnabled = false // Force legacy file dialogue.
@@ -1551,28 +1385,26 @@ namespace BedrockCosmos
             if (!JsonParser.LooksLikeJson(jsonContent))
                 return;
 
-            if (clicked == merge)
+            if (clicked == merge && capesDocument != null)
             {
                 ImageDocument.MergeResult result = capesDocument.MergeFromMarketplaceJson(jsonContent, !CapeTreeView.GenerateNewIdOnCopy);
-                CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
-                CapeTreeView.LoadData(capesDocument.Categories);
+                RefreshTree();
 
                 if (SettingsManager.EditorWarningDialogs && result.HadDuplicates)
                 {
-                    DialogResult resultNote = StyledMessageBox.Show(
-                    this,
-                    LanguageHandler.Format("Editor.DuplicateFound.Text", LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower()),
-                    LanguageHandler.Get("Editor.DuplicateFound.Title"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning,
-                    showCloseButton: true);
+                    StyledMessageBox.Show(
+                        this,
+                        LanguageHandler.Format("Editor.DuplicateFound.Text", NodeNoun()),
+                        LanguageHandler.Get("Editor.DuplicateFound.Title"),
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning,
+                        showCloseButton: true);
                 }
             }
-            else if (clicked == overwrite)
+            else
             {
                 capesDocument = ImageDocument.LoadFromMarketplaceJson(jsonContent);
-                CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
-                CapeTreeView.LoadData(capesDocument.Categories);
+                RefreshTree();
             }
 
             NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ImportedNodes");
