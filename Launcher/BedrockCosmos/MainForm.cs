@@ -46,6 +46,8 @@ namespace BedrockCosmos
         private bool capesDirty;
         private bool redownloadTried;
         private bool launchInProgress;
+        private DateTime nextBackgroundRetry = DateTime.MinValue; // Background mode won't retry a failed launch before this time (UTC).
+        private static readonly TimeSpan BackgroundRetryCooldown = TimeSpan.FromSeconds(60);
         public string editorContext = "Cape";
 
         // For window movement
@@ -419,9 +421,17 @@ namespace BedrockCosmos
                 StatusLabel.Text = LanguageHandler.Get(backgroundMode
                     ? "Home.StatusLabel.JsonsFailedBackground"
                     : "Home.StatusLabel.JsonsFailed");
+
+                if (backgroundMode && SettingsManager.BackgroundMode)
+                {
+                    // Try again after a cooldown instead of leaving the timer stopped.
+                    nextBackgroundRetry = DateTime.UtcNow + BackgroundRetryCooldown;
+                    BackgroundModeTimer.Start();
+                }
                 return;
             }
 
+            nextBackgroundRetry = DateTime.MinValue;
             SettingsManager.ProxyStarted = true;
 
             await Task.Run(() =>
@@ -458,6 +468,7 @@ namespace BedrockCosmos
                 StatusLabel.Text = LanguageHandler.Get(SettingsManager.ProxyStarted
                     ? "Home.StatusLabel.ProxyEnabled"
                     : "Home.StatusLabel.ProxyDisabled");
+                nextBackgroundRetry = DateTime.MinValue; // Toggling on always allows an immediate attempt.
                 BackgroundModeTimer.Start();
             }
             else
@@ -477,7 +488,7 @@ namespace BedrockCosmos
         {
             if (IsMinecraftRunning())
             {
-                if (!SettingsManager.ProxyStarted)
+                if (!SettingsManager.ProxyStarted && DateTime.UtcNow >= nextBackgroundRetry)
                     StartLaunch(true);
             }
             else if (SettingsManager.ProxyStarted)
@@ -1033,7 +1044,7 @@ namespace BedrockCosmos
             NodeUuidLabel.Text = "";
             NodeStatusLabel.Text = "";
             NodeRarityComboBox.Text = "-";
-            _previewRequestId = null; 
+            _previewRequestId = null;
             SetPreviewImage(null);
         }
 
