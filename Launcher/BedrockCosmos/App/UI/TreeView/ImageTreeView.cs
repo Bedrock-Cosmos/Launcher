@@ -1448,8 +1448,19 @@ namespace BedrockCosmos.App.UI
                 {
                     Color borderColor = item.IsEnabled ? EnabledHighlightColor : (hasRarity ? rarityColor : IdleBorderColor);
                     float borderWidth = item.IsEnabled ? 2f : 1f; // Border grows to 2px if node is enabled.
-                    using (var pen = new Pen(borderColor, borderWidth))
-                        g.DrawPath(pen, path);
+
+                    if (!item.IsEnabled && !hasRarity)
+                    {
+                        var crispBounds = new RectangleF(cellRect.X + 0.5f, cellRect.Y + 0.5f, cellRect.Width - 1, cellRect.Height - 1);
+                        using (var crispPath = RoundedRect(crispBounds, CornerRadius))
+                        using (var pen = new Pen(borderColor, borderWidth))
+                            g.DrawPath(pen, crispPath);
+                    }
+                    else
+                    {
+                        using (var pen = new Pen(borderColor, borderWidth))
+                            g.DrawPath(pen, path);
+                    }
                 }
 
                 if (beingDragged || (_clipboardIsCut && _clipboard.Contains(item)))
@@ -1518,6 +1529,18 @@ namespace BedrockCosmos.App.UI
                 (int)(baseColor.R + (top.R - baseColor.R) * amount),
                 (int)(baseColor.G + (top.G - baseColor.G) * amount),
                 (int)(baseColor.B + (top.B - baseColor.B) * amount));
+        }
+
+        private static GraphicsPath RoundedRect(RectangleF bounds, int radius)
+        {
+            float diameter = radius * 2;
+            var path = new GraphicsPath();
+            path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
         private static GraphicsPath RoundedRect(Rectangle bounds, int radius)

@@ -86,7 +86,7 @@ namespace BedrockCosmos.App.UI
             ThreadPool.QueueUserWorkItem(_ => LoadWorker(id, url, decodeSize));
         }
 
-        public static void RequestPreview(string id, string url, Action<string, Bitmap> onLoaded)
+        public static void RequestPreview(string id, string url, Action<string, Bitmap> onLoaded, float decodeScale = 1f)
         {
             if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(url) || onLoaded == null)
                 return;
@@ -95,7 +95,7 @@ namespace BedrockCosmos.App.UI
             {
                 Bitmap preview;
 
-                try { preview = DownloadAndDownscale(url, PreviewSize); }
+                try { preview = DownloadAndDownscale(url, Math.Max(1, (int)Math.Round(PreviewSize * decodeScale))); }
                 catch { return; } // Keep showing placeholder.
 
                 try { onLoaded(id, preview); }

@@ -21,7 +21,7 @@ namespace BedrockCosmos.App.MenuEditor
 {
     public sealed class SkinPackDocument : IMenuDocument
     {
-        public const string CategoryName = "Bedrock Cosmos Skin Packs";
+        public const string CategoryName = "Bedrock Cosmos Skins";
         public const string SelectorPagePrefix = "MultiItemPage_PersonaSkinSelector%7cSkinPack_"; // Opening to viewer response.
         public const string DetailPagePrefix = "ItemDetail_";
         public const string OwnedOwnership = "Purchased";
@@ -136,51 +136,74 @@ namespace BedrockCosmos.App.MenuEditor
                 return FromSelectorRow(row);
 
             var document = CreateEmpty();
-            document.AppendOffers(ExtractSkinPackOffers(root), keepExisting: false, result: null);
+            document.AppendOffers(ExtractSkinPackOffers(json), keepExisting: false, result: null);
             return document;
         }
 
-        // Builds "Add skin pack" picks from *Marketplace.jsons then LegacyVault.json.
-        public static SkinPackDocument LoadCatalog(IEnumerable<KeyValuePair<string, string>> pages)
+        // Builds "Add skin pack" picks from *Marketplace.jsons then LegacyVault.json, one category per page.
+        public static SkinPackDocument LoadCatalog(IEnumerable<(string Source, string Category, string Json)> pages)
         {
             var document = CreateEmpty();
+            document.Categories.Clear();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var items = document.Categories[0].Items;
 
             foreach (var page in pages)
             {
-                JsonNode root;
+                List<JsonObject> offers;
                 try
                 {
-                    root = JsonNode.Parse(page.Value, null, ParseOptions);
+                    offers = ExtractSkinPackOffers(page.Json);
                 }
-                catch (Exception ex)
+                catch (JsonException ex)
                 {
-                    document.LoadWarnings.Add($"{page.Key}: not valid JSON ({ex.Message})");
+                    document.LoadWarnings.Add($"{page.Source}: not valid JSON ({ex.Message})");
                     continue;
                 }
 
-                if (root == null)
-                    continue;
+                var category = new ImageCategory { Name = page.Category, IsExpanded = true };
 
-                int found = 0;
-                foreach (var offer in ExtractSkinPackOffers(root))
+                foreach (var offer in offers)
                 {
                     string id = GetString(offer["id"]);
                     if (!seen.Add(id))
-                        continue;
+                        continue; // Already listed under an earlier page.
 
                     var item = CreateItem(offer);
-                    items.Add(item);
-                    document._itemNodes[item] = (JsonObject)offer.DeepClone(); // Detached so parsed page can be released.
-                    found++;
+                    category.Items.Add(item);
+                    document._itemNodes[item] = BuildSelectorItem(offer); // Keeps the trimmed form only, big storefront entry is dropped.
                 }
 
-                if (found == 0)
-                    document.LoadWarnings.Add($"{page.Key}: no skin packs found.");
+                if (category.Items.Count > 0)
+                    document.Categories.Add(category);
+                else
+                    document.LoadWarnings.Add($"{page.Source}: no new skin packs found.");
             }
 
             return document;
+        }
+
+        // Used for category names in add node menu.
+        public static string CreatorCategoryName(string fileName)
+        {
+            string name = System.IO.Path.GetFileNameWithoutExtension(fileName) ?? "";
+
+            if (name.EndsWith("Marketplace", StringComparison.OrdinalIgnoreCase))
+                name = name.Substring(0, name.Length - "Marketplace".Length);
+
+            name = Regex.Replace(name.Replace('_', ' '), @"\s+", " ").Trim();
+            return name.Length == 0 ? "Marketplace Skin Packs" : name + "'s Skin Packs";
+        }
+
+        public int? GetSkinCount(ImageItem item)
+        {
+            if (!_itemNodes.TryGetValue(item, out var node))
+            {
+                var match = _itemNodes.Keys.FirstOrDefault(k => string.Equals(k.Id, item.Id, StringComparison.OrdinalIgnoreCase));
+                if (match == null || !_itemNodes.TryGetValue(match, out node))
+                    return null;
+            }
+
+            return node["statistics"]?["skins"] is JsonValue value && value.TryGetValue<int>(out int skins) ? skins : (int?)null;
         }
 
         private static SkinPackDocument FromSelectorRow(JsonObject row)
@@ -217,14 +240,16 @@ namespace BedrockCosmos.App.MenuEditor
                 Categories.SelectMany(c => c.Items).Select(i => i.Id).Where(id => !string.IsNullOrEmpty(id)),
                 StringComparer.OrdinalIgnoreCase);
 
-            var available = source.Categories
-                .SelectMany(c => c.Items)
-                .Where(i => !string.IsNullOrEmpty(i.Id) && (includeExisting || !have.Contains(i.Id)))
-                .ToList();
-
             var result = new List<ImageCategory>();
-            if (available.Count > 0)
-                result.Add(new ImageCategory { Name = CategoryName, Items = available, IsExpanded = true });
+            foreach (var category in source.Categories)
+            {
+                var available = category.Items
+                    .Where(i => !string.IsNullOrEmpty(i.Id) && (includeExisting || !have.Contains(i.Id)))
+                    .ToList();
+
+                if (available.Count > 0)
+                    result.Add(new ImageCategory { Name = category.Name, Items = available, IsExpanded = true });
+            }
 
             return result;
         }
@@ -268,9 +293,9 @@ namespace BedrockCosmos.App.MenuEditor
             if (string.IsNullOrWhiteSpace(json))
                 throw new ArgumentException("JSON is empty.", nameof(json));
 
-            JsonNode root = JsonNode.Parse(json, null, ParseOptions); // Throws before anything is changed.
+            var offers = ExtractSkinPackOffers(json); // Throws before anything is changed.
             var result = new ImageDocument.MergeResult();
-            AppendOffers(ExtractSkinPackOffers(root), keepExisting: true, result: result);
+            AppendOffers(offers, keepExisting: true, result: result);
             return result;
         }
 
@@ -466,11 +491,12 @@ namespace BedrockCosmos.App.MenuEditor
             {
                 Id = GetString(node["id"]),
                 Title = GetString(node["title"]),
-                ThumbnailUrl = GetString(node["thumbnail"]?["url"]) ?? GetString(node["thumbnail"]?["urlWithResolution"])
+                // Tries urlWithResolution first to save memory, this is depreciated so only works on some older packs.
+                ThumbnailUrl = FirstNonEmpty(GetString(node["thumbnail"]?["urlWithResolution"]), GetString(node["thumbnail"]?["url"]))
             };
         }
 
-        private static JsonObject FindSelectorRow(JsonNode node) // Can be  file's root or sit inside a full page.
+        private static JsonObject FindSelectorRow(JsonNode node) // Can be file's root or sit inside a full page.
         {
             if (node is JsonObject obj)
             {
@@ -504,54 +530,77 @@ namespace BedrockCosmos.App.MenuEditor
         }
 
         // Every skin pack listing under any "items" array of a storefront page.
-        public static List<JsonObject> ExtractSkinPackOffers(JsonNode root)
+        public static List<JsonObject> ExtractSkinPackOffers(string json)
         {
             var found = new List<JsonObject>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            CollectOffers(root, found, seen);
+
+            using (var document = JsonDocument.Parse(json, ParseOptions))
+                CollectOffers(document.RootElement, found, seen);
+
             return found;
         }
 
-        private static void CollectOffers(JsonNode node, List<JsonObject> found, HashSet<string> seen)
+        private static void CollectOffers(JsonElement element, List<JsonObject> found, HashSet<string> seen)
         {
-            if (node is JsonObject obj)
+            if (element.ValueKind == JsonValueKind.Object)
             {
-                foreach (var property in obj)
+                foreach (var property in element.EnumerateObject())
                 {
-                    if (property.Value == null)
-                        continue;
-
-                    if (property.Key == "items" && property.Value is JsonArray items)
+                    if (property.Name == "items" && property.Value.ValueKind == JsonValueKind.Array)
                     {
-                        foreach (var entry in items.OfType<JsonObject>())
-                            if (IsSkinPackOffer(entry) && seen.Add(GetString(entry["id"])))
-                                found.Add(entry);
+                        foreach (var entry in property.Value.EnumerateArray())
+                        {
+                            if (entry.ValueKind == JsonValueKind.Object && IsSkinPackOffer(entry) && seen.Add(GetString(entry, "id")))
+                                found.Add((JsonObject)JsonNode.Parse(entry.GetRawText()));
+                        }
                     }
 
                     CollectOffers(property.Value, found, seen);
                 }
             }
-            else if (node is JsonArray array)
+            else if (element.ValueKind == JsonValueKind.Array)
             {
-                foreach (var child in array)
-                    if (child != null)
-                        CollectOffers(child, found, seen);
+                foreach (var child in element.EnumerateArray())
+                    CollectOffers(child, found, seen);
             }
         }
 
         // Listing counts as a skin pack if it has an id, a title, and a "skinpack" pack identity.
-        private static bool IsSkinPackOffer(JsonObject entry)
+        private static bool IsSkinPackOffer(JsonElement entry)
         {
-            if (string.IsNullOrEmpty(GetString(entry["id"])) || string.IsNullOrEmpty(GetString(entry["title"])))
+            if (string.IsNullOrEmpty(GetString(entry, "id")) || string.IsNullOrEmpty(GetString(entry, "title")))
                 return false;
 
-            return entry["packIdentity"] is JsonArray identities && identities.OfType<JsonObject>().Any(IsSkinPackIdentity);
+            if (!entry.TryGetProperty("packIdentity", out var identities) || identities.ValueKind != JsonValueKind.Array)
+                return false;
+
+            foreach (var identity in identities.EnumerateArray())
+            {
+                if (identity.ValueKind == JsonValueKind.Object
+                    && string.Equals(GetString(identity, "type"), SkinPackIdentityType, StringComparison.OrdinalIgnoreCase)
+                    && !string.IsNullOrEmpty(GetString(identity, "uuid")))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static string GetString(JsonElement element, string name)
+        {
+            return element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
         }
 
         private static bool IsSkinPackIdentity(JsonObject identity)
         {
             return string.Equals(GetString(identity["type"]), SkinPackIdentityType, StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrEmpty(GetString(identity["uuid"]));
+        }
+
+        // urlWithResolution may be missing (null or empty).
+        private static string FirstNonEmpty(string first, string second)
+        {
+            return string.IsNullOrWhiteSpace(first) ? second : first;
         }
 
         private static JsonObject ParseObject(string json)

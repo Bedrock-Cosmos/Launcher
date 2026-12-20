@@ -47,6 +47,9 @@ namespace BedrockCosmos
         private bool capesDirty;
         private bool skinPacksDirty;
         private bool skinPacksLoaded;
+        private Label skinCountLabel;
+        private Rectangle? capePreviewBounds; // Where the designer put the preview button, restored when back on capes.
+        private Point capeMultipleIconLocation;
         private string treeContext = EditorContexts.Cape; // Dataset currently in TreeView.
         private bool redownloadTried;
         private bool launchInProgress;
@@ -62,6 +65,7 @@ namespace BedrockCosmos
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             InitializeComponent();
+            CreateSkinCountLabel();
             //ApplyHalloweenTheme();
 
             syncState = NodeSyncState.Load(PathDefinitions.CapesSyncStateFile);
@@ -797,6 +801,56 @@ namespace BedrockCosmos
             ApplyEditorContextTooltips();
         }
 
+        private void CreateSkinCountLabel()
+        {
+            skinCountLabel = new Label
+            {
+                Name = "NodeSkinCountLabel",
+                AutoSize = false,
+                BackColor = Color.Transparent,
+                ForeColor = Color.FromArgb(153, 153, 153),
+                Font = new Font("Segoe UI", 10F),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = NodeRarityComboBox.Anchor,
+                Bounds = NodeRarityComboBox.Bounds,
+                Visible = false
+            };
+
+            NodeRarityComboBox.Parent.Controls.Add(skinCountLabel);
+        }
+
+        private void ShowSkinCount(int? count)
+        {
+            if (skinCountLabel == null)
+                return;
+
+            bool show = editorContext == EditorContexts.SkinPack && count.HasValue && count.Value > 0;
+            skinCountLabel.Visible = show;
+
+            if (show)
+                skinCountLabel.Text = count.Value + " " + LanguageHandler.Get("Editor.Skin.Text", count == 1 ? 1 : 0);
+        }
+
+        private void LayoutNodePreview(MenuDataset dataset)
+        {
+            if (capePreviewBounds == null)
+            {
+                // First bind happens before anything here has changed (designer layout).
+                capePreviewBounds = ActiveNodePreview.Bounds;
+                capeMultipleIconLocation = MultipleNodesIcon.Location;
+            }
+
+            Rectangle design = capePreviewBounds.Value;
+            int width = (int)Math.Round(design.Height * dataset.PreviewWidthRatio);
+            int centerX = design.Left + design.Width / 2;
+
+            ActiveNodePreview.Bounds = new Rectangle(centerX - width / 2, design.Top, width, design.Height);
+            ActiveNodePreview.ButtonImageSize = dataset.PreviewImageSize;
+
+            int gap = capeMultipleIconLocation.X - design.Right;
+            MultipleNodesIcon.Location = new Point(ActiveNodePreview.Right + gap, capeMultipleIconLocation.Y);
+        }
+
         // Dataset (capes / skin packs) the menu editor is currently on.
         private MenuDataset Dataset => MenuDataset.For(editorContext);
 
@@ -833,7 +887,7 @@ namespace BedrockCosmos
 
             dataset.ApplyTo(CapeTreeView);
             NodeRarityComboBox.Visible = dataset.UsesRarity;
-            ActiveNodePreview.ButtonImageSize = dataset.PreviewImageSize;
+            LayoutNodePreview(dataset);
 
             if (document != null)
             {
@@ -1160,6 +1214,7 @@ namespace BedrockCosmos
             NodeUuidLabel.Text = "";
             NodeStatusLabel.Text = "";
             NodeRarityComboBox.Text = "-";
+            ShowSkinCount(null);
             _previewRequestId = null;
             SetPreviewImage(null);
         }
@@ -1175,18 +1230,21 @@ namespace BedrockCosmos
                         NodeUuidLabel.Text = item.Id;
                         NodeUuidLabel.Visible = SettingsManager.EditorNodeIds;
                         NodeRarityComboBox.Text = item.Rarity.ToString();
+                        ShowSkinCount(skinPackDocument?.GetSkinCount(item));
                         break;
 
                     case ImageCategory category:
                         NodeNameLabel.Text = category.Name;
                         NodeUuidLabel.Visible = false;
                         NodeRarityComboBox.Text = "-";
+                        ShowSkinCount(null);
                         break;
 
                     default: // Nothing selected.
                         NodeNameLabel.Text = string.Empty;
                         NodeUuidLabel.Visible = false;
                         NodeRarityComboBox.Text = "-";
+                        ShowSkinCount(null);
                         break;
                 }
                 UpdateNodePreview();
@@ -1196,6 +1254,7 @@ namespace BedrockCosmos
             {
                 NodeNameLabel.Text = LanguageHandler.Format("Editor.Status.Multiselect", CapeTreeView.GetSelectedNodeCount(), NodeNoun());
                 NodeRarityComboBox.Text = "-";
+                ShowSkinCount(null);
                 MultipleNodesIcon.Visible = true;
                 NodeUuidLabel.Visible = false;
             }
@@ -1218,7 +1277,7 @@ namespace BedrockCosmos
             _previewRequestId = item.Id;
 
             SetPreviewImage(ImageCache.TryGetCopy(item.Id)); // 64x thumbnail is used first if cached.
-            ImageCache.RequestPreview(item.Id, item.ThumbnailUrl, OnPreviewLoaded);
+            ImageCache.RequestPreview(item.Id, item.ThumbnailUrl, OnPreviewLoaded, Dataset.ThumbnailDecodeScale);
         }
 
         // Background thread.

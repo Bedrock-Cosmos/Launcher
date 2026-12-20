@@ -42,6 +42,7 @@ namespace BedrockCosmos.App.MenuEditor
         public abstract int ItemWidth { get; }
         public abstract float ThumbnailDecodeScale { get; } // How much bigger than standard cache size are decoded.
         public abstract Size PreviewImageSize { get; }
+        public abstract float PreviewWidthRatio { get; }
         public abstract bool CatalogIsSlow { get; } // Displays a loading message if true, good for loading multiple files.
         public abstract string CustomFile { get; }
         public abstract string ExportFileName { get; }
@@ -72,6 +73,7 @@ namespace BedrockCosmos.App.MenuEditor
             public override int ItemWidth => 64;
             public override float ThumbnailDecodeScale => 1f;
             public override Size PreviewImageSize => new Size(110, 110);
+            public override float PreviewWidthRatio => 1f;
             public override bool CatalogIsSlow => false;
             public override string CustomFile => PathDefinitions.CustomCapesFile;
             public override string ExportFileName => "Capes.json";
@@ -110,9 +112,10 @@ namespace BedrockCosmos.App.MenuEditor
             public override bool UsesNewMarkers => false;
             public override int ThumbnailAspectWidth => 16;
             public override int ThumbnailAspectHeight => 9;
-            public override int ItemWidth => 128;
-            public override float ThumbnailDecodeScale => 2f;
-            public override Size PreviewImageSize => new Size(110, 62);
+            public override int ItemWidth => 114 + ImageTreeView.ThumbnailInset * 2;
+            public override float ThumbnailDecodeScale => 114f / 64f; // 64 -> 114, and 128 -> 228 in HD.
+            public override Size PreviewImageSize => new Size(196, 110); // Same margin as capes (button 128, image 110).
+            public override float PreviewWidthRatio => 228f / 128f;
             public override bool CatalogIsSlow => true;
             public override string CustomFile => PathDefinitions.CustomSkinPackMenuFile;
             public override string ExportFileName => "MultiItemPage_PersonaSkinSelector_append.json";
@@ -144,23 +147,26 @@ namespace BedrockCosmos.App.MenuEditor
             // First copy of packs found from storefront pages (*Marketplace.json), then Legacy Vault.
             public override IMenuDocument LoadCatalog()
             {
-                var pages = new List<KeyValuePair<string, string>>();
+                var catalog = SkinPackDocument.LoadCatalog(ReadPages());
+                LogWarnings(catalog, "Skin pack catalog");
+                return catalog;
+            }
 
+            // One file at a time, so a big page is released before the next one is read.
+            private static IEnumerable<(string Source, string Category, string Json)> ReadPages()
+            {
                 if (Directory.Exists(PathDefinitions.MarketplacePagesDirectory))
                 {
                     var files = Directory.GetFiles(PathDefinitions.MarketplacePagesDirectory, "*Marketplace.json", SearchOption.TopDirectoryOnly);
                     Array.Sort(files, StringComparer.OrdinalIgnoreCase);
 
                     foreach (string file in files)
-                        TryRead(file, pages);
+                        if (TryRead(file, out string json))
+                            yield return (Path.GetFileName(file), SkinPackDocument.CreatorCategoryName(file), json);
                 }
 
-                if (File.Exists(PathDefinitions.LegacyVaultFile))
-                    TryRead(PathDefinitions.LegacyVaultFile, pages);
-
-                var catalog = SkinPackDocument.LoadCatalog(pages);
-                LogWarnings(catalog, "Skin pack catalog");
-                return catalog;
+                if (File.Exists(PathDefinitions.LegacyVaultFile) && TryRead(PathDefinitions.LegacyVaultFile, out string vaultJson))
+                    yield return (Path.GetFileName(PathDefinitions.LegacyVaultFile), "Legacy Vault", vaultJson);
             }
 
             public override IMenuDocument ParseImport(string json)
@@ -168,15 +174,18 @@ namespace BedrockCosmos.App.MenuEditor
                 return SkinPackDocument.LoadFromAnyJson(json);
             }
 
-            private static void TryRead(string file, List<KeyValuePair<string, string>> pages)
+            private static bool TryRead(string file, out string json)
             {
                 try
                 {
-                    pages.Add(new KeyValuePair<string, string>(Path.GetFileName(file), File.ReadAllText(file)));
+                    json = File.ReadAllText(file);
+                    return true;
                 }
                 catch (Exception ex)
                 {
                     CosmosConsole.WriteLine($"Could not read {Path.GetFileName(file)} for the skin pack catalog: {ex.Message}");
+                    json = null;
+                    return false;
                 }
             }
 

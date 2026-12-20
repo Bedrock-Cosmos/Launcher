@@ -75,11 +75,15 @@
             this.LanguageDescriptionLabel = new System.Windows.Forms.Label();
             this.LanguageComboBox = new BedrockCosmos.App.UI.GradientComboBox();
             this.MenuEditorPage = new System.Windows.Forms.TabPage();
+            this.panel2 = new System.Windows.Forms.Panel();
+            this.NodeRarityComboBox = new BedrockCosmos.App.UI.GradientComboBox();
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.NodeNameLabel = new System.Windows.Forms.Label();
+            this.NodeUuidLabel = new System.Windows.Forms.Label();
             this.MarkAllAsSeenButton = new BedrockCosmos.App.UI.RoundButton();
             this.NodeStatusLabel = new System.Windows.Forms.Label();
             this.AutoAddNewNodesButton = new BedrockCosmos.App.UI.RoundButton();
             this.HdThumbnailsButton = new BedrockCosmos.App.UI.RoundButton();
-            this.NodeUuidLabel = new System.Windows.Forms.Label();
             this.ShowWarningDialogsButton = new BedrockCosmos.App.UI.RoundButton();
             this.MultipleNodesIcon = new System.Windows.Forms.PictureBox();
             this.ActiveNodePreview = new BedrockCosmos.App.UI.RoundButton();
@@ -87,7 +91,6 @@
             this.ShowNodeCountButton = new BedrockCosmos.App.UI.RoundButton();
             this.ImportMenuButton = new BedrockCosmos.App.UI.RoundButton();
             this.SaveMenuButton = new BedrockCosmos.App.UI.RoundButton();
-            this.NodeRarityComboBox = new BedrockCosmos.App.UI.GradientComboBox();
             this.ExportMenuButton = new BedrockCosmos.App.UI.RoundButton();
             this.RenameNodeButton = new BedrockCosmos.App.UI.RoundButton();
             this.AddCategoryButton = new BedrockCosmos.App.UI.RoundButton();
@@ -102,7 +105,6 @@
             this.AddNodeButton = new BedrockCosmos.App.UI.RoundButton();
             this.NodeDownButton = new System.Windows.Forms.Button();
             this.NodeUpButton = new System.Windows.Forms.Button();
-            this.NodeNameLabel = new System.Windows.Forms.Label();
             this.EnableMenuItemToggle = new BedrockCosmos.App.UI.Switch();
             this.MenuEditorBackButton = new System.Windows.Forms.Button();
             this.UpdatePage = new System.Windows.Forms.TabPage();
@@ -138,6 +140,8 @@
             this.SettingsPage.SuspendLayout();
             this.SettingsPanel.SuspendLayout();
             this.MenuEditorPage.SuspendLayout();
+            this.panel2.SuspendLayout();
+            this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.MultipleNodesIcon)).BeginInit();
             this.UpdatePage.SuspendLayout();
             this.DevPage.SuspendLayout();
@@ -848,11 +852,12 @@
             // MenuEditorPage
             // 
             this.MenuEditorPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.MenuEditorPage.Controls.Add(this.panel2);
+            this.MenuEditorPage.Controls.Add(this.panel1);
             this.MenuEditorPage.Controls.Add(this.MarkAllAsSeenButton);
             this.MenuEditorPage.Controls.Add(this.NodeStatusLabel);
             this.MenuEditorPage.Controls.Add(this.AutoAddNewNodesButton);
             this.MenuEditorPage.Controls.Add(this.HdThumbnailsButton);
-            this.MenuEditorPage.Controls.Add(this.NodeUuidLabel);
             this.MenuEditorPage.Controls.Add(this.ShowWarningDialogsButton);
             this.MenuEditorPage.Controls.Add(this.MultipleNodesIcon);
             this.MenuEditorPage.Controls.Add(this.ActiveNodePreview);
@@ -860,7 +865,6 @@
             this.MenuEditorPage.Controls.Add(this.ShowNodeCountButton);
             this.MenuEditorPage.Controls.Add(this.ImportMenuButton);
             this.MenuEditorPage.Controls.Add(this.SaveMenuButton);
-            this.MenuEditorPage.Controls.Add(this.NodeRarityComboBox);
             this.MenuEditorPage.Controls.Add(this.ExportMenuButton);
             this.MenuEditorPage.Controls.Add(this.RenameNodeButton);
             this.MenuEditorPage.Controls.Add(this.AddCategoryButton);
@@ -875,7 +879,6 @@
             this.MenuEditorPage.Controls.Add(this.AddNodeButton);
             this.MenuEditorPage.Controls.Add(this.NodeDownButton);
             this.MenuEditorPage.Controls.Add(this.NodeUpButton);
-            this.MenuEditorPage.Controls.Add(this.NodeNameLabel);
             this.MenuEditorPage.Controls.Add(this.EnableMenuItemToggle);
             this.MenuEditorPage.Controls.Add(this.MenuEditorBackButton);
             this.MenuEditorPage.Location = new System.Drawing.Point(4, 22);
@@ -883,6 +886,93 @@
             this.MenuEditorPage.Size = new System.Drawing.Size(816, 440);
             this.MenuEditorPage.TabIndex = 6;
             this.MenuEditorPage.Text = "Menu Editor";
+            // 
+            // panel2
+            // 
+            this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
+            this.panel2.Controls.Add(this.NodeRarityComboBox);
+            this.panel2.Controls.Add(this.NodeUuidLabel);
+            this.panel2.Location = new System.Drawing.Point(530, 315);
+            this.panel2.Name = "panel2";
+            this.panel2.Size = new System.Drawing.Size(271, 62);
+            this.panel2.TabIndex = 47;
+            // 
+            // NodeRarityComboBox
+            // 
+            this.NodeRarityComboBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeRarityComboBox.ColorA = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeRarityComboBox.ColorB = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeRarityComboBox.ColorC = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.NodeRarityComboBox.ColorD = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.NodeRarityComboBox.ColorE = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.NodeRarityComboBox.ColorF = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeRarityComboBox.ColorG = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeRarityComboBox.ColorH = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.NodeRarityComboBox.ColorI = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.NodeRarityComboBox.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.NodeRarityComboBox.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.NodeRarityComboBox.DropDownHeight = 158;
+            this.NodeRarityComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.NodeRarityComboBox.DropDownWidth = 253;
+            this.NodeRarityComboBox.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.NodeRarityComboBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeRarityComboBox.FormattingEnabled = true;
+            this.NodeRarityComboBox.HoverAccentColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeRarityComboBox.HoverSelectionColor = System.Drawing.Color.Empty;
+            this.NodeRarityComboBox.HoverTextColor = System.Drawing.Color.WhiteSmoke;
+            this.NodeRarityComboBox.IntegralHeight = false;
+            this.NodeRarityComboBox.ItemHeight = 26;
+            this.NodeRarityComboBox.Items.AddRange(new object[] {
+            "-",
+            "Common",
+            "Uncommon",
+            "Rare",
+            "Epic",
+            "Legendary"});
+            this.NodeRarityComboBox.Location = new System.Drawing.Point(9, 7);
+            this.NodeRarityComboBox.Name = "NodeRarityComboBox";
+            this.NodeRarityComboBox.ScrollBarWidth = 12;
+            this.NodeRarityComboBox.ScrollThumbColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.NodeRarityComboBox.ScrollThumbHoverColor = System.Drawing.Color.FromArgb(((int)(((byte)(110)))), ((int)(((byte)(110)))), ((int)(((byte)(110)))));
+            this.NodeRarityComboBox.ScrollTrackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.NodeRarityComboBox.Size = new System.Drawing.Size(253, 32);
+            this.NodeRarityComboBox.StartIndex = 0;
+            this.NodeRarityComboBox.TabIndex = 34;
+            this.NodeRarityComboBox.SelectedIndexChanged += new System.EventHandler(this.NodeRarityComboBox_SelectedIndexChanged);
+            // 
+            // panel1
+            // 
+            this.panel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.panel1.Controls.Add(this.NodeNameLabel);
+            this.panel1.Location = new System.Drawing.Point(530, 288);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(271, 28);
+            this.panel1.TabIndex = 46;
+            // 
+            // NodeNameLabel
+            // 
+            this.NodeNameLabel.BackColor = System.Drawing.Color.Transparent;
+            this.NodeNameLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.NodeNameLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeNameLabel.Location = new System.Drawing.Point(5, -21);
+            this.NodeNameLabel.Name = "NodeNameLabel";
+            this.NodeNameLabel.Size = new System.Drawing.Size(260, 44);
+            this.NodeNameLabel.TabIndex = 16;
+            this.NodeNameLabel.Text = "Name";
+            this.NodeNameLabel.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
+            // 
+            // NodeUuidLabel
+            // 
+            this.NodeUuidLabel.BackColor = System.Drawing.Color.Transparent;
+            this.NodeUuidLabel.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.NodeUuidLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeUuidLabel.Location = new System.Drawing.Point(7, 46);
+            this.NodeUuidLabel.Name = "NodeUuidLabel";
+            this.NodeUuidLabel.Size = new System.Drawing.Size(257, 13);
+            this.NodeUuidLabel.TabIndex = 41;
+            this.NodeUuidLabel.Text = "00000000-0000-4000-0000-000000000000";
+            this.NodeUuidLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.NodeUuidLabel.Visible = false;
             // 
             // MarkAllAsSeenButton
             // 
@@ -988,19 +1078,6 @@
             this.HdThumbnailsButton.TooltipText = "HD Thumbnails";
             this.HdThumbnailsButton.Click += new System.EventHandler(this.HDThumbnailsButton_Click);
             // 
-            // NodeUuidLabel
-            // 
-            this.NodeUuidLabel.BackColor = System.Drawing.Color.Transparent;
-            this.NodeUuidLabel.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.NodeUuidLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeUuidLabel.Location = new System.Drawing.Point(539, 328);
-            this.NodeUuidLabel.Name = "NodeUuidLabel";
-            this.NodeUuidLabel.Size = new System.Drawing.Size(251, 13);
-            this.NodeUuidLabel.TabIndex = 41;
-            this.NodeUuidLabel.Text = "00000000-0000-4000-0000-000000000000";
-            this.NodeUuidLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.NodeUuidLabel.Visible = false;
-            // 
             // ShowWarningDialogsButton
             // 
             this.ShowWarningDialogsButton.BackColor = System.Drawing.Color.Transparent;
@@ -1035,9 +1112,9 @@
             // 
             this.MultipleNodesIcon.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("MultipleNodesIcon.BackgroundImage")));
             this.MultipleNodesIcon.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.MultipleNodesIcon.Location = new System.Drawing.Point(731, 225);
+            this.MultipleNodesIcon.Location = new System.Drawing.Point(729, 237);
             this.MultipleNodesIcon.Name = "MultipleNodesIcon";
-            this.MultipleNodesIcon.Size = new System.Drawing.Size(32, 32);
+            this.MultipleNodesIcon.Size = new System.Drawing.Size(20, 20);
             this.MultipleNodesIcon.TabIndex = 4;
             this.MultipleNodesIcon.TabStop = false;
             this.MultipleNodesIcon.Visible = false;
@@ -1192,49 +1269,6 @@
             this.SaveMenuButton.TabIndex = 35;
             this.SaveMenuButton.TooltipText = "Save";
             this.SaveMenuButton.Click += new System.EventHandler(this.SaveMenuButton_Click);
-            // 
-            // NodeRarityComboBox
-            // 
-            this.NodeRarityComboBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeRarityComboBox.ColorA = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeRarityComboBox.ColorB = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeRarityComboBox.ColorC = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.NodeRarityComboBox.ColorD = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.NodeRarityComboBox.ColorE = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.NodeRarityComboBox.ColorF = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeRarityComboBox.ColorG = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeRarityComboBox.ColorH = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.NodeRarityComboBox.ColorI = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.NodeRarityComboBox.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.NodeRarityComboBox.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
-            this.NodeRarityComboBox.DropDownHeight = 158;
-            this.NodeRarityComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.NodeRarityComboBox.DropDownWidth = 253;
-            this.NodeRarityComboBox.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.NodeRarityComboBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeRarityComboBox.FormattingEnabled = true;
-            this.NodeRarityComboBox.HoverAccentColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeRarityComboBox.HoverSelectionColor = System.Drawing.Color.Empty;
-            this.NodeRarityComboBox.HoverTextColor = System.Drawing.Color.WhiteSmoke;
-            this.NodeRarityComboBox.IntegralHeight = false;
-            this.NodeRarityComboBox.ItemHeight = 26;
-            this.NodeRarityComboBox.Items.AddRange(new object[] {
-            "-",
-            "Common",
-            "Uncommon",
-            "Rare",
-            "Epic",
-            "Legendary"});
-            this.NodeRarityComboBox.Location = new System.Drawing.Point(538, 345);
-            this.NodeRarityComboBox.Name = "NodeRarityComboBox";
-            this.NodeRarityComboBox.ScrollBarWidth = 12;
-            this.NodeRarityComboBox.ScrollThumbColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
-            this.NodeRarityComboBox.ScrollThumbHoverColor = System.Drawing.Color.FromArgb(((int)(((byte)(110)))), ((int)(((byte)(110)))), ((int)(((byte)(110)))));
-            this.NodeRarityComboBox.ScrollTrackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.NodeRarityComboBox.Size = new System.Drawing.Size(253, 32);
-            this.NodeRarityComboBox.StartIndex = 0;
-            this.NodeRarityComboBox.TabIndex = 34;
-            this.NodeRarityComboBox.SelectedIndexChanged += new System.EventHandler(this.NodeRarityComboBox_SelectedIndexChanged);
             // 
             // ExportMenuButton
             // 
@@ -1631,18 +1665,6 @@
             this.NodeUpButton.TabIndex = 17;
             this.NodeUpButton.UseVisualStyleBackColor = false;
             this.NodeUpButton.Click += new System.EventHandler(this.NodeUpButton_Click);
-            // 
-            // NodeNameLabel
-            // 
-            this.NodeNameLabel.BackColor = System.Drawing.Color.Transparent;
-            this.NodeNameLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.NodeNameLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeNameLabel.Location = new System.Drawing.Point(537, 287);
-            this.NodeNameLabel.Name = "NodeNameLabel";
-            this.NodeNameLabel.Size = new System.Drawing.Size(257, 42);
-            this.NodeNameLabel.TabIndex = 16;
-            this.NodeNameLabel.Text = "Name";
-            this.NodeNameLabel.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // EnableMenuItemToggle
             // 
@@ -2162,6 +2184,8 @@
             this.SettingsPanel.PerformLayout();
             this.MenuEditorPage.ResumeLayout(false);
             this.MenuEditorPage.PerformLayout();
+            this.panel2.ResumeLayout(false);
+            this.panel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.MultipleNodesIcon)).EndInit();
             this.UpdatePage.ResumeLayout(false);
             this.DevPage.ResumeLayout(false);
@@ -2269,6 +2293,8 @@
         private System.Windows.Forms.Label PortNumberLabel;
         private System.Windows.Forms.NumericUpDown PortNumberUpDown;
         private App.UI.NotificationButton SettingsButton;
+        private System.Windows.Forms.Panel panel2;
+        private System.Windows.Forms.Panel panel1;
     }
 }
 
