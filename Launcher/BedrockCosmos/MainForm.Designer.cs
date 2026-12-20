@@ -1476,7 +1476,8 @@
             this.CapeTreeView.IdleBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.CapeTreeView.ItemLabelHeight = 16;
             this.CapeTreeView.ItemPadding = 10;
-            this.CapeTreeView.ItemSize = 64;
+            this.CapeTreeView.ItemHeight = 64;
+            this.CapeTreeView.ItemWidth = 64;
             this.CapeTreeView.ItemTitleColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.CapeTreeView.LegendaryRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(180)))), ((int)(((byte)(30)))));
             this.CapeTreeView.Location = new System.Drawing.Point(54, 80);

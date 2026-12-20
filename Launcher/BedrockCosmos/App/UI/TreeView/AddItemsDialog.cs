@@ -1,3 +1,4 @@
+using BedrockCosmos.App.MenuEditor;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -50,9 +51,12 @@ namespace BedrockCosmos.App.UI
 
         // missingCategories: categories from the default JSON containing ONLY items the user doesn't have.
         // userCategories: the user's current categories (including custom ones) for the destination dropdown.
-        public AddItemsDialog(IEnumerable<ImageCategory> missingCategories, IEnumerable<ImageCategory> userCategories, string context = "Cape")
+        // dataset decides the node dimensions, rarity, and if user can pick a destination category.
+        internal AddItemsDialog(IEnumerable<ImageCategory> missingCategories, IEnumerable<ImageCategory> userCategories, MenuDataset dataset)
         {
-            editorContext = context;
+            editorContext = dataset.Context;
+            bool pickDestination = dataset.AllowsMultipleCategories;
+            int footerTrim = pickDestination ? 0 : 64; // No destination rows when there's only one category.
             var missing = missingCategories.ToList();
             foreach (var category in missing)
                 foreach (var item in category.Items)
@@ -64,8 +68,8 @@ namespace BedrockCosmos.App.UI
             ShowInTaskbar = false;
             MinimizeBox = false;
             MaximizeBox = false;
-            MinimumSize = new Size(560, 480);
-            Size = new Size(640, 600);
+            MinimumSize = new Size(560, 480 - footerTrim);
+            Size = new Size(640, 600 - footerTrim);
             BackColor = BackgroundColor;
             ForeColor = TextColor;
             Font = new Font("Segoe UI", 9f);
@@ -85,16 +89,18 @@ namespace BedrockCosmos.App.UI
                 ShowContextMenu = false,
                 SearchPlaceholderText = LanguageHandler.Get("Editor.Operation.Search")
             };
+            dataset.ApplyTo(_picker);
             _picker.LoadData(missing);
             _picker.SelectionChanged += (s, e) => UpdateState();
 
-            var footer = new Panel { Dock = DockStyle.Bottom, Height = 112 };
+            var footer = new Panel { Dock = DockStyle.Bottom, Height = 112 - footerTrim };
 
             var destinationLabel = new Label
             {
                 Text = LanguageHandler.Get("Editor.AddMenu.AddTo"),
                 AutoSize = true,
-                Location = new Point(12, 17)
+                Location = new Point(12, 17),
+                Visible = pickDestination
             };
 
             _destination = new DarkComboBox
@@ -105,7 +111,8 @@ namespace BedrockCosmos.App.UI
                 ForeColor = Color.White,
                 Location = new Point(80, 13),
                 Width = footer.Width - 80 - 12,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Visible = pickDestination
             };
 
             _destination.Items.Add(new DestinationOption { Kind = DestinationKind.Original, Text = $"({LanguageHandler.Get("Editor.AddMenu.OriginalCategory")})" });
@@ -135,7 +142,7 @@ namespace BedrockCosmos.App.UI
             _summary = new Label
             {
                 AutoSize = true,
-                Location = new Point(12, 82),
+                Location = new Point(12, 82 - footerTrim),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
 
@@ -147,7 +154,7 @@ namespace BedrockCosmos.App.UI
                 Size = new Size(95, 28),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right
             };
-            _cancelButton.Location = new Point(footer.Width - 12 - _cancelButton.Width, 76);
+            _cancelButton.Location = new Point(footer.Width - 12 - _cancelButton.Width, 76 - footerTrim);
 
             _addButton = new DarkButton
             {
@@ -156,7 +163,7 @@ namespace BedrockCosmos.App.UI
                 Size = new Size(125, 28),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right
             };
-            _addButton.Location = new Point(_cancelButton.Left - 8 - _addButton.Width, 76);
+            _addButton.Location = new Point(_cancelButton.Left - 8 - _addButton.Width, 76 - footerTrim);
             _addButton.Click += AddButton_Click;
 
             footer.Controls.AddRange(new Control[] { destinationLabel, _destination, _newCategoryBox, _summary, _addButton, _cancelButton });

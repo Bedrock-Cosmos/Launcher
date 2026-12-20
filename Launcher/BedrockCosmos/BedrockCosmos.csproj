@@ -184,6 +184,8 @@
     <Compile Include="App\LanguageHandler.cs" />
     <Compile Include="App\LaunchManager.cs" />
     <Compile Include="App\MenuEditor\CapeMenuEditor.cs" />
+    <Compile Include="App\MenuEditor\MenuDataset.cs" />
+    <Compile Include="App\MenuEditor\SkinPackDocument.cs" />
     <Compile Include="App\PathDefinitions.cs" />
     <Compile Include="App\SettingsManager.cs" />
     <Compile Include="App\SingleInstanceHelper.cs" />
@@ -222,6 +224,7 @@
     </Compile>
     <Compile Include="App\UI\TreeView\NodeSync.cs" />
     <Compile Include="App\UI\TreeView\ImageCategory.cs" />
+    <Compile Include="App\UI\TreeView\IMenuDocument.cs" />
     <Compile Include="App\UI\TreeView\ImageDocument.cs" />
     <Compile Include="App\UI\TreeView\ImageTreeView.cs">
       <SubType>Component</SubType>

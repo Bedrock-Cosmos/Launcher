@@ -19,7 +19,7 @@ using System.Text.RegularExpressions;
 namespace BedrockCosmos.App.UI
 {
     // Loads category/item data out of marketplace JSON response.
-    public sealed class ImageDocument
+    public sealed class ImageDocument : IMenuDocument
     {
         private readonly JsonNode _root;
 
@@ -168,6 +168,18 @@ namespace BedrockCosmos.App.UI
         {
             _root = root;
         }
+
+        List<ImageCategory> IMenuDocument.GetMissingCategories(IMenuDocument catalog, bool includeExisting)
+            => GetMissingCategories((ImageDocument)catalog, includeExisting);
+
+        List<ImageItem> IMenuDocument.AddItemsFrom(IMenuDocument catalog, IEnumerable<(ImageItem Item, string CategoryName)> placements, bool keepDefaultOrder)
+            => AddItemsFrom((ImageDocument)catalog, placements, keepDefaultOrder);
+
+        MergeResult IMenuDocument.MergeFromJson(string json, bool allowDuplicateIds)
+            => MergeFromMarketplaceJson(json, allowDuplicateIds);
+
+        string IMenuDocument.ToJson(bool includeItemCountInCategoryName)
+            => ToJson(true, includeItemCountInCategoryName);
 
         public static ImageDocument CreateEmpty()
         {

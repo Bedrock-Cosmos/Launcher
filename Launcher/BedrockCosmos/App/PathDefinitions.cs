@@ -25,5 +25,9 @@ namespace BedrockCosmos.App
         internal static string DefaultCapesFile = Path.Combine(ResponsesDirectory, @"MainPages\Capes.json");
         internal static string CustomCapesFile = Path.Combine(CustomJsonsDirectory, "Capes.json");
         internal static string CapesSyncStateFile = Path.Combine(MiscDirectory, "CapesSyncState.json");
+        internal static string DefaultSkinPackMenuFile = Path.Combine(ResponsesDirectory, @"MainPages\MultiItemPage_PersonaSkinSelector_append.json");
+        internal static string CustomSkinPackMenuFile = Path.Combine(CustomJsonsDirectory, "MultiItemPage_PersonaSkinSelector_append.json");
+        internal static string MarketplacePagesDirectory = Path.Combine(ResponsesDirectory, @"MainPages\Creators\Marketplace\");
+        internal static string LegacyVaultFile = Path.Combine(ResponsesDirectory, @"MainPages\LegacyVault.json");
     }
 }

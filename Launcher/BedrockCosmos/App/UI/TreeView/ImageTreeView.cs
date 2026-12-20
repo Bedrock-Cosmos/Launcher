@@ -118,7 +118,44 @@ namespace BedrockCosmos.App.UI
             }
         }
 
-        public int ItemSize { get; set; } = 64;
+        [Category("Appearance"), DefaultValue(64)]
+        public int ItemWidth { get; set; } = 64;
+
+        [Category("Appearance"), DefaultValue(64)]
+        public int ItemHeight { get; set; } = 64;
+
+        // Other way to call to set node width/height at once.
+        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public int ItemSize
+        {
+            get => ItemWidth;
+            set { ItemWidth = value; ItemHeight = value; }
+        }
+
+        // Gap between a node's edge and its thumbnail.
+        public const int ThumbnailInset = 6;
+
+        // How much bigger than the standard cache size thumbnails are decoded.
+        [Category("Appearance"), DefaultValue(1f)]
+        public float ThumbnailDecodeScale { get; set; } = 1f;
+
+        public void SetItemAspect(int logicalWidth, int aspectWidth, int aspectHeight)
+        {
+            float scale = _metricsDpi / 96f;
+            int width = (int)Math.Round(logicalWidth * scale);
+            int imageWidth = Math.Max(1, width - ThumbnailInset * 2);
+            int imageHeight = Math.Max(1, (int)Math.Round(imageWidth * (double)aspectHeight / aspectWidth));
+
+            ItemWidth = width;
+            ItemHeight = imageHeight + ThumbnailInset * 2;
+
+            RebuildLayout();
+            Invalidate();
+        }
+
+        // False for datasets without rarity (skin packs): no rarity colors, no rarity item in the context menu, SetRarity does nothing.
+        [Category("Behavior"), DefaultValue(true)]
+        public bool AllowRarity { get; set; } = true;
         public int ItemPadding { get; set; } = 10;
         public int HeaderHeight { get; set; } = 30;
         public int ItemLabelHeight { get; set; } = 16;
@@ -138,7 +175,8 @@ namespace BedrockCosmos.App.UI
             _metricsDpi = DeviceDpi;
             Func<int, int> scale = v => (int)Math.Round(v * factor);
 
-            ItemSize = scale(ItemSize);
+            ItemWidth = scale(ItemWidth);
+            ItemHeight = scale(ItemHeight);
             ItemPadding = scale(ItemPadding);
             HeaderHeight = scale(HeaderHeight);
             ItemLabelHeight = scale(ItemLabelHeight);
@@ -1007,8 +1045,8 @@ namespace BedrockCosmos.App.UI
             _rows.Clear();
             _filterCache.Clear(); // Data or the search text may have changed, results are recomputed lazily.
 
-            int usableWidth = Math.Max(ClientSize.Width - ScrollBarWidth, ItemSize + ItemPadding * 2);
-            int cellStride = ItemSize + ItemPadding;
+            int usableWidth = Math.Max(ClientSize.Width - ScrollBarWidth, ItemWidth + ItemPadding * 2);
+            int cellStride = ItemWidth + ItemPadding;
             _itemsPerRow = Math.Max(1, usableWidth / cellStride);
 
             int y = 0;
@@ -1027,7 +1065,7 @@ namespace BedrockCosmos.App.UI
                     for (int i = 0; i < items.Count; i += _itemsPerRow)
                     {
                         int count = Math.Min(_itemsPerRow, items.Count - i);
-                        int rowHeight = ItemSize + ItemLabelHeight + ItemPadding;
+                        int rowHeight = ItemHeight + ItemLabelHeight + ItemPadding;
 
                         _rows.Add(new ItemsVisualRow
                         {
@@ -1194,7 +1232,7 @@ namespace BedrockCosmos.App.UI
 
             if (row is ItemsVisualRow itemsRow)
             {
-                int cellStride = ItemSize + ItemPadding;
+                int cellStride = ItemWidth + ItemPadding;
                 int localX = location.X - ItemPadding;
                 if (localX < 0) return result;
 
@@ -1202,7 +1240,7 @@ namespace BedrockCosmos.App.UI
                 if (column < 0 || column >= itemsRow.Items.Count) return result;
 
                 int cellLeft = ItemPadding + column * cellStride;
-                if (location.X < cellLeft || location.X > cellLeft + ItemSize) return result; // Gap between cells.
+                if (location.X < cellLeft || location.X > cellLeft + ItemWidth) return result; // Gap between cells.
 
                 result.Node = itemsRow.Items[column];
             }
@@ -1346,7 +1384,7 @@ namespace BedrockCosmos.App.UI
         private void DrawItemsRow(Graphics g, ItemsVisualRow row, int drawTop)
         {
             int x = ItemPadding;
-            int cellStride = ItemSize + ItemPadding;
+            int cellStride = ItemWidth + ItemPadding;
 
             // Reference equality (visually) on the exact row that was hovered
             // Used mainly for end/start of rows.
@@ -1375,7 +1413,7 @@ namespace BedrockCosmos.App.UI
         private void DrawInsertionCaret(Graphics g, int x, int y)
         {
             using (var pen = new Pen(DropIndicatorColor, 3f))
-                g.DrawLine(pen, x - ItemPadding / 2, y, x - ItemPadding / 2, y + ItemSize);
+                g.DrawLine(pen, x - ItemPadding / 2, y, x - ItemPadding / 2, y + ItemHeight);
         }
 
         // Horizontal line marking where a dragged category will land.
@@ -1390,7 +1428,7 @@ namespace BedrockCosmos.App.UI
         {
             bool selected = _selectionSet.Contains(item);
             bool beingDragged = _isDragging && _draggedItems != null && _draggedItems.Contains(item);
-            var cellRect = new Rectangle(x, y, ItemSize, ItemSize);
+            var cellRect = new Rectangle(x, y, ItemWidth, ItemHeight);
             bool hasRarity = TryGetRarityColor(item.Rarity, out Color rarityColor);
 
             using (var path = RoundedRect(cellRect, CornerRadius))
@@ -1422,8 +1460,8 @@ namespace BedrockCosmos.App.UI
                 }
             }
 
-            const int inset = 6;
-            var imageRect = new Rectangle(x + inset, y + inset, ItemSize - inset * 2, ItemSize - inset * 2);
+            const int inset = ThumbnailInset;
+            var imageRect = new Rectangle(x + inset, y + inset, ItemWidth - inset * 2, ItemHeight - inset * 2);
 
             if (_isDesignMode)
             {
@@ -1434,7 +1472,7 @@ namespace BedrockCosmos.App.UI
             {
                 Image thumbnail = string.IsNullOrEmpty(item.Id) ? null : ImageCache.TryGet(item.Id);
                 if (thumbnail == null)
-                    ImageCache.RequestLoad(item.Id, item.ThumbnailUrl);
+                    ImageCache.RequestLoad(item.Id, item.ThumbnailUrl, ThumbnailDecodeScale);
                 else
                     g.DrawImage(thumbnail, imageRect);
             }
@@ -1442,7 +1480,7 @@ namespace BedrockCosmos.App.UI
             using (var brush = new SolidBrush(
                 hasRarity && _showRarityColors == RarityDisplayMode.BackgroundAndNames ? rarityColor : ItemTitleColor))
             {
-                var labelRect = new RectangleF(x - 4, y + ItemSize + 2, ItemSize + 8, ItemLabelHeight);
+                var labelRect = new RectangleF(x - 4, y + ItemHeight + 2, ItemWidth + 8, ItemLabelHeight);
                 g.DrawString(item.Title, ItemFont, brush, labelRect, ItemLabelFormat);
             }
 
@@ -1459,7 +1497,7 @@ namespace BedrockCosmos.App.UI
         {
             color = Color.Empty;
 
-            if (_showRarityColors == RarityDisplayMode.None)
+            if (!AllowRarity || _showRarityColors == RarityDisplayMode.None)
                 return false;
 
             switch (rarity)
@@ -1522,7 +1560,7 @@ namespace BedrockCosmos.App.UI
         private void DrawNewMarker(Graphics g, int x, int y)
         {
             const int half = 5;
-            int cx = x + ItemSize - 9, cy = y + 9;
+            int cx = x + ItemWidth - 9, cy = y + 9;
             var points = new[]
             {
                 new Point(cx, cy - half), new Point(cx + half, cy),
@@ -1937,7 +1975,7 @@ namespace BedrockCosmos.App.UI
                 bool canRename = CanRename;
                 bool canDelete = CanDelete;
                 var rarityTargets = GetSelectedItemsIncludingCategories();
-                bool canSetRarity = rarityTargets.Count > 0;
+                bool canSetRarity = AllowRarity && rarityTargets.Count > 0;
 
                 _rarityMenuItem.Enabled = canSetRarity;
 
@@ -1961,7 +1999,7 @@ namespace BedrockCosmos.App.UI
                     _cutMenuItem.Visible = true;
                     _pasteMenuItem.Visible = true;
                     _renameMenuItem.Visible = true;
-                    _rarityMenuItem.Visible = true;
+                    _rarityMenuItem.Visible = AllowRarity;
                     _deleteMenuItem.Visible = true;
                     _contextMenuSeparator.Visible = true;
                     return;
@@ -2424,11 +2462,11 @@ namespace BedrockCosmos.App.UI
                     if (index < 0)
                         continue;
 
-                    int cellStride = ItemSize + ItemPadding;
+                    int cellStride = ItemWidth + ItemPadding;
                     int x = ItemPadding + index * cellStride;
                     int drawTop = row.Top - _scrollOffset + ViewTop;
 
-                    bounds = new RectangleF(x - 4, drawTop + ItemSize + 2, ItemSize + 8, ItemLabelHeight);
+                    bounds = new RectangleF(x - 4, drawTop + ItemHeight + 2, ItemWidth + 8, ItemLabelHeight);
                     return true;
                 }
             }
@@ -2649,7 +2687,7 @@ namespace BedrockCosmos.App.UI
         // Hovering the right half of a cell (& gap after it) targets "insert after that item".
         private ImageItem ResolveDropAnchor(ItemsVisualRow row, int x, out int globalIndex, out int localSlot)
         {
-            int cellStride = ItemSize + ItemPadding;
+            int cellStride = ItemWidth + ItemPadding;
             int localX = x - ItemPadding;
 
             int rawSlot;
@@ -2661,7 +2699,7 @@ namespace BedrockCosmos.App.UI
             {
                 int column = localX / cellStride;
                 int withinCell = localX - column * cellStride;
-                bool rightHalf = withinCell >= ItemSize / 2; // Trailing padding gap counts as the right half of its column.
+                bool rightHalf = withinCell >= ItemWidth / 2; // Trailing padding gap counts as the right half of its column.
                 rawSlot = column + (rightHalf ? 1 : 0);
             }
 
@@ -3296,6 +3334,9 @@ namespace BedrockCosmos.App.UI
 
         private bool SetItemRarityCore(ImageItem item, ItemRarity rarity)
         {
+            if (!AllowRarity)
+                return false;
+
             if (rarity == ItemRarity.None && HideNoRarityOption)
                 return false;
 

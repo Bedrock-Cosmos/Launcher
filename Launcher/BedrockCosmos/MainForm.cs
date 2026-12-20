@@ -35,6 +35,7 @@ namespace BedrockCosmos
         private static readonly Version NoVersion = new Version(0, 0, 0, 0);
 
         private ImageDocument capesDocument;
+        private SkinPackDocument skinPackDocument;
         private LaunchManager launchManager;
         private static ProxyController controller;
         private Image launcherBackground;
@@ -44,6 +45,9 @@ namespace BedrockCosmos
         private FormWindowState lastWindowState = FormWindowState.Normal;
         private string _previewRequestId;
         private bool capesDirty;
+        private bool skinPacksDirty;
+        private bool skinPacksLoaded;
+        private string treeContext = EditorContexts.Cape; // Dataset currently in TreeView.
         private bool redownloadTried;
         private bool launchInProgress;
         private DateTime nextBackgroundRetry = DateTime.MinValue; // Background mode won't retry a failed launch before this time (UTC).
@@ -62,7 +66,13 @@ namespace BedrockCosmos
 
             syncState = NodeSyncState.Load(PathDefinitions.CapesSyncStateFile);
             CapeTreeView.NewItemsSeen += items => { syncState.MarkSeen(items, PathDefinitions.CapesSyncStateFile); UpdateNewBadges(); };
-            CapeTreeView.DataChanged += (s, e) => capesDirty = true;
+            CapeTreeView.DataChanged += (s, e) =>
+            {
+                if (treeContext == EditorContexts.SkinPack)
+                    skinPacksDirty = true;
+                else
+                    capesDirty = true;
+            };
             UpdateNewBadges();
 
             TabControl.MakeTransparent();
@@ -787,6 +797,85 @@ namespace BedrockCosmos
             ApplyEditorContextTooltips();
         }
 
+        // Dataset (capes / skin packs) the menu editor is currently on.
+        private MenuDataset Dataset => MenuDataset.For(editorContext);
+
+        private IMenuDocument ActiveDocument
+        {
+            get { return editorContext == EditorContexts.SkinPack ? (IMenuDocument)skinPackDocument : capesDocument; }
+            set
+            {
+                if (editorContext == EditorContexts.SkinPack)
+                    skinPackDocument = (SkinPackDocument)value;
+                else
+                    capesDocument = (ImageDocument)value;
+            }
+        }
+
+        private bool ActiveDirty
+        {
+            get { return editorContext == EditorContexts.SkinPack ? skinPacksDirty : capesDirty; }
+            set
+            {
+                if (editorContext == EditorContexts.SkinPack)
+                    skinPacksDirty = value;
+                else
+                    capesDirty = value;
+            }
+        }
+
+        // Shows the active dataset's nodes in the shared tree, set up the way that dataset needs
+        private void BindTree()
+        {
+            MenuDataset dataset = Dataset;
+            IMenuDocument document = ActiveDocument;
+            bool switching = treeContext != editorContext;
+
+            dataset.ApplyTo(CapeTreeView);
+            NodeRarityComboBox.Visible = dataset.UsesRarity;
+            ActiveNodePreview.ButtonImageSize = dataset.PreviewImageSize;
+
+            if (document != null)
+            {
+                dataset.PrepareForDisplay(document);
+                CapeTreeView.LoadData(document.Categories);
+            }
+
+            treeContext = editorContext;
+
+            if (switching)
+                ResetEditorNodeInfoPanel();
+
+            UpdateEditorButtonStates();
+            UpdateNewBadges();
+        }
+
+        // Makes sure the Responses folder is there and current.
+        private async Task<bool> PrepareResponsesAsync()
+        {
+            await launchManager.InternetCheck();
+
+            bool online = launchManager.LatestResponsesVersion > 0;
+            bool haveResponses = Dataset.HasLocalData;
+
+            if (!online && !haveResponses)
+            {
+                StyledMessageBox.Show(this,
+                    LanguageHandler.Get("Editor.NoInternet.Text"),
+                    LanguageHandler.Get("Editor.NoInternet.Title"),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning,
+                    showCloseButton: true);
+                return false;
+            }
+
+            if (online && (!haveResponses || launchManager.CheckResponsesUpdate()))
+                using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
+                    await launchManager.UpdateResponses();
+
+            return true;
+        }
+
         private void ApplyEditorContextTooltips()
         {
             bool cape = editorContext == "Cape";
@@ -796,7 +885,7 @@ namespace BedrockCosmos
                 (ShowNodeIdsButton, cape ? "Editor.Setting.ShowCapeUUIDs" : "Editor.Setting.ShowSkinPackUUIDs"));
         }
 
-        // Singular/plural name of the current editor item type (cape(s)).
+        // Singular/plural name of the current editor type (cape(s)).
         private string NodeNoun(int count = 0, bool lower = true)
         {
             string noun = LanguageHandler.Get($"Editor.{editorContext}.Text", count == 1 ? 1 : 0);
@@ -810,27 +899,10 @@ namespace BedrockCosmos
 
             try
             {
-                SetEditorContext("Cape");
+                SetEditorContext(EditorContexts.Cape);
 
-                await launchManager.InternetCheck();
-
-                bool online = launchManager.LatestResponsesVersion > 0;
-                bool haveResponses = File.Exists(PathDefinitions.DefaultCapesFile) || File.Exists(PathDefinitions.CustomCapesFile);
-
-                if (!online && !haveResponses)
-                {
-                    StyledMessageBox.Show(this,
-                        LanguageHandler.Get("Editor.NoInternet.Text"),
-                        LanguageHandler.Get("Editor.NoInternet.Title"),
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning,
-                        showCloseButton: true);
+                if (!await PrepareResponsesAsync())
                     return;
-                }
-
-                if (online && (!haveResponses || launchManager.CheckResponsesUpdate()))
-                    using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
-                        await launchManager.UpdateResponses();
 
                 bool customChanged = await SyncCapesWithRepairAsync();
                 TabControl.SelectedTab = MenuEditorPage;
@@ -843,11 +915,54 @@ namespace BedrockCosmos
             }
         }
 
-        private void SkinPacksEditorButton_Click(object sender, EventArgs e)
+        private async void SkinPacksEditorButton_Click(object sender, EventArgs e)
         {
-            SetEditorContext("SkinPack");
+            var button = sender as Control;
+            if (button != null) button.Enabled = false;
+
+            try
+            {
+                SetEditorContext(EditorContexts.SkinPack);
+
+                if (!await PrepareResponsesAsync())
+                    return;
+
+                TabControl.SelectedTab = MenuEditorPage;
+                LoadEditorMenuSkinPacks();
+            }
+            finally
+            {
+                if (button != null) button.Enabled = true;
+            }
+        }
+
+        private void LoadEditorMenuSkinPacks(bool force = false)
+        {
+            if (skinPacksLoaded && !force)
+            {
+                if (treeContext != editorContext)
+                    BindTree();
+
+                return;
+            }
+
             ResetEditorNodeInfoPanel();
-            TabControl.SelectedTab = MenuEditorPage;
+
+            try
+            {
+                skinPackDocument = (SkinPackDocument)Dataset.LoadMenu(out bool fromCustomFile);
+                BindTree();
+                skinPacksDirty = false;
+                skinPacksLoaded = true;
+            }
+            catch (Exception ex)
+            {
+                CosmosConsole.WriteLine($"Could not load Skin Packs: {ex.Message}");
+            }
+            finally
+            {
+                UpdateEditorButtonStates();
+            }
         }
 
         private async Task<NodeSync.Result> SyncCapesAsync()
@@ -902,10 +1017,18 @@ namespace BedrockCosmos
 
         private void LoadEditorMenuCapes(bool force = false)
         {
-            if (SettingsManager.EditorCapesLoaded && !force)
-                return;
+            bool capesActive = editorContext == EditorContexts.Cape; // Can also run from a background sync while skin packs are being edited.
 
-            ResetEditorNodeInfoPanel();
+            if (SettingsManager.EditorCapesLoaded && !force)
+            {
+                if (capesActive && treeContext != editorContext)
+                    BindTree();
+
+                return;
+            }
+
+            if (capesActive)
+                ResetEditorNodeInfoPanel();
 
             string activeFile = File.Exists(PathDefinitions.CustomCapesFile) ? PathDefinitions.CustomCapesFile : PathDefinitions.DefaultCapesFile;
 
@@ -915,7 +1038,10 @@ namespace BedrockCosmos
                 bool? hasCounts = CapeMenuEditor.DetectItemCountInHeaders(capesDocument.Categories);
                 CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
                 syncState.ApplyNewFlags(capesDocument.Categories);
-                CapeTreeView.LoadData(capesDocument.Categories);
+
+                if (capesActive)
+                    BindTree();
+
                 capesDirty = false;
 
                 if (activeFile == PathDefinitions.CustomCapesFile && hasCounts.HasValue)
@@ -933,18 +1059,7 @@ namespace BedrockCosmos
             }
         }
 
-        private static ImageDocument LoadDefaultCapes()
-        {
-            var doc = ImageDocument.LoadFromMarketplaceJson(File.ReadAllText(PathDefinitions.DefaultCapesFile));
-            CapeMenuEditor.ApplyHeaderTitleOverrides(doc.Categories);
-            return doc;
-        }
 
-        private void RefreshTree()
-        {
-            CapeMenuEditor.ApplyHeaderTitleOverrides(capesDocument.Categories);
-            CapeTreeView.LoadData(capesDocument.Categories);
-        }
 
         private async void DownloadZipButton_Click(object sender, EventArgs e)
         {
@@ -1036,6 +1151,7 @@ namespace BedrockCosmos
             PasteNodeButton.Enabled = CapeTreeView.CanPaste;
             RenameNodeButton.Enabled = CapeTreeView.CanRename;
             RemoveNodeButton.Enabled = CapeTreeView.CanDelete;
+            AddCategoryButton.Enabled = Dataset.AllowsMultipleCategories;
         }
 
         private void ResetEditorNodeInfoPanel()
@@ -1159,9 +1275,10 @@ namespace BedrockCosmos
         {
             bool hasNew = syncState.HasUnseen;
             SettingsButton.ShowNewMarker = hasNew;
-            AddNodeButton.ShowNewMarker = capesDocument != null && syncState.HasUnseenMissingFrom(capesDocument.Categories);
+            bool capes = editorContext == EditorContexts.Cape; // New markers come from the capes sync only at the moment, will be updated.
+            AddNodeButton.ShowNewMarker = capes && capesDocument != null && syncState.HasUnseenMissingFrom(capesDocument.Categories);
             CapeMenuEditorButton.ShowNewMarker = hasNew;
-            MarkAllAsSeenButton.Visible = hasNew;
+            MarkAllAsSeenButton.Visible = capes && hasNew;
         }
 
         private void NodeToTopButton_Click(object sender, EventArgs e) => CapeTreeView.MoveSelectedToTop();
@@ -1174,45 +1291,86 @@ namespace BedrockCosmos
 
         private void AddCategoryButton_Click(object sender, EventArgs e)
         {
+            if (!Dataset.AllowsMultipleCategories)
+                return;
+
             CapeTreeView.AddCategory(name: "New Category");
         }
 
-        private void AddNodeButton_Click(object sender, EventArgs e)
+        private async void AddNodeButton_Click(object sender, EventArgs e)
         {
-            if (capesDocument == null)
+            MenuDataset dataset = Dataset;
+            IMenuDocument document = ActiveDocument;
+            if (document == null)
                 return;
 
-            ImageDocument defaults = LoadDefaultCapes();
+            IMenuDocument catalog;
+            AddNodeButton.Enabled = false;
+
+            try
+            {
+                catalog = await LoadCatalogAsync(dataset);
+            }
+            catch (Exception ex)
+            {
+                CosmosConsole.WriteLine($"Could not load the {dataset.Context} list: {ex.Message}");
+                return;
+            }
+            finally
+            {
+                AddNodeButton.Enabled = true;
+            }
+
+            if (editorContext != dataset.Context)
+                return; // Switched datasets while the list was loading.
 
             bool allowDuplicates = !CapeTreeView.GenerateNewIdOnCopy && CapeTreeView.AllowCopying;
-            var available = capesDocument.GetMissingCategories(defaults, includeExisting: allowDuplicates);
+            var available = document.GetMissingCategories(catalog, includeExisting: allowDuplicates);
             if (available.Count == 0)
             {
                 NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.AddFull", LanguageHandler.Get($"Editor.{editorContext}.Text").ToLower());
                 return;
             }
 
-            syncState.ApplyNewFlags(available);
+            if (dataset.UsesNewMarkers)
+                syncState.ApplyNewFlags(available);
 
-            using (var dialog = new AddItemsDialog(available, capesDocument.Categories, editorContext))
+            using (var dialog = new AddItemsDialog(available, document.Categories, dataset))
             {
-                dialog.NewMarker = NewMarkerMode.UntilClicked;
-                dialog.NewItemsSeen += items =>
+                dialog.NewMarker = dataset.UsesNewMarkers ? NewMarkerMode.UntilClicked : NewMarkerMode.Off;
+
+                if (dataset.UsesNewMarkers)
                 {
-                    syncState.MarkSeen(items, PathDefinitions.CapesSyncStateFile);
-                    UpdateNewBadges();
-                };
+                    dialog.NewItemsSeen += items =>
+                    {
+                        syncState.MarkSeen(items, PathDefinitions.CapesSyncStateFile);
+                        UpdateNewBadges();
+                    };
+                }
 
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
 
-                var added = capesDocument.AddItemsFrom(defaults, dialog.Placements);
+                var added = document.AddItemsFrom(catalog, dialog.Placements);
                 foreach (var item in added) item.IsNew = false;
-                syncState.MarkSeen(added, PathDefinitions.CapesSyncStateFile);
-                CapeTreeView.LoadData(capesDocument.Categories);
+
+                if (dataset.UsesNewMarkers)
+                    syncState.MarkSeen(added, PathDefinitions.CapesSyncStateFile);
+
+                BindTree();
                 CapeTreeView.SelectNodes(added.Cast<object>());
                 NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, NodeNoun(added.Count));
             }
+        }
+
+        // Everything the active editor dataset can add.
+        private async Task<IMenuDocument> LoadCatalogAsync(MenuDataset dataset)
+        {
+            if (!dataset.CatalogIsSlow)
+                return dataset.LoadCatalog();
+
+            using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Loading.Message")))
+                return await Task.Run(() => dataset.LoadCatalog());
         }
 
         private void RemoveNodeButton_Click(object sender, EventArgs e)
@@ -1236,7 +1394,7 @@ namespace BedrockCosmos
             NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.RemovedNodes", NodeNoun(0, lower: false));
         }
 
-        // Yes/No warning dialog. Returns true only if the user clicked Yes.
+        // Yes/No warning dialog.
         private bool Confirm(string text, string title)
         {
             var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
@@ -1266,8 +1424,8 @@ namespace BedrockCosmos
                     !Confirm(LanguageHandler.Get("Editor.ResetMenuUi.Text"), LanguageHandler.Get("Editor.ResetMenuUi.Title")))
                     return;
 
-                capesDocument = LoadDefaultCapes();
-                CapeTreeView.LoadData(capesDocument.Categories);
+                ActiveDocument = Dataset.LoadDefaultMenu();
+                BindTree();
                 NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.ResetNodes", NodeNoun(0, lower: false));
             }
             else if (result == resetJson)
@@ -1276,7 +1434,7 @@ namespace BedrockCosmos
                     !Confirm(LanguageHandler.Get("Editor.ResetJson.Text"), LanguageHandler.Get("Editor.ResetJson.Title")))
                     return;
 
-                File.Delete(PathDefinitions.CustomCapesFile);
+                File.Delete(Dataset.CustomFile);
                 NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ResetJson");
             }
         }
@@ -1316,28 +1474,28 @@ namespace BedrockCosmos
                 CapeTreeView.SetSelectedRarity(rarity);
         }
 
-        private string CapesJson()
+        private string MenuJson()
         {
-            return capesDocument.ToJson(indented: true, includeItemCountInCategoryName: CapeTreeView.ShowItemCountInHeader);
+            return ActiveDocument.ToJson(CapeTreeView.ShowItemCountInHeader);
         }
 
         private void SaveMenuButton_Click(object sender, EventArgs e)
         {
-            if (capesDocument == null)
+            if (ActiveDocument == null)
             {
                 NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.EmptySave");
                 return;
             }
 
             Directory.CreateDirectory(PathDefinitions.CustomJsonsDirectory);
-            File.WriteAllText(PathDefinitions.CustomCapesFile, CapesJson(), Encoding.UTF8);
-            capesDirty = false;
+            File.WriteAllText(Dataset.CustomFile, MenuJson(), Encoding.UTF8);
+            ActiveDirty = false;
             NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.SavedNodes");
         }
 
         private void ExportMenuButton_Click(object sender, EventArgs e)
         {
-            if (capesDocument == null)
+            if (ActiveDocument == null)
             {
                 NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.EmptyExport");
                 return;
@@ -1348,14 +1506,14 @@ namespace BedrockCosmos
             using (var dialog = new SaveFileDialog
             {
                 Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
-                FileName = Path.Combine(userProfile, "Downloads", "Capes.json"),
+                FileName = Path.Combine(userProfile, "Downloads", Dataset.ExportFileName),
                 Title = LanguageHandler.Get("Editor.Export.PopUpTitle")
             })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
 
-                File.WriteAllText(dialog.FileName, CapesJson(), Encoding.UTF8);
+                File.WriteAllText(dialog.FileName, MenuJson(), Encoding.UTF8);
                 NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ExportedNodes");
             }
         }
@@ -1396,26 +1554,35 @@ namespace BedrockCosmos
             if (!JsonParser.LooksLikeJson(jsonContent))
                 return;
 
-            if (clicked == merge && capesDocument != null)
+            try
             {
-                ImageDocument.MergeResult result = capesDocument.MergeFromMarketplaceJson(jsonContent, !CapeTreeView.GenerateNewIdOnCopy);
-                RefreshTree();
-
-                if (SettingsManager.EditorWarningDialogs && result.HadDuplicates)
+                if (clicked == merge && ActiveDocument != null)
                 {
-                    StyledMessageBox.Show(
-                        this,
-                        LanguageHandler.Format("Editor.DuplicateFound.Text", NodeNoun()),
-                        LanguageHandler.Get("Editor.DuplicateFound.Title"),
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning,
-                        showCloseButton: true);
+                    ImageDocument.MergeResult result = ActiveDocument.MergeFromJson(jsonContent, !CapeTreeView.GenerateNewIdOnCopy);
+                    BindTree();
+
+                    if (SettingsManager.EditorWarningDialogs && result.HadDuplicates)
+                    {
+                        StyledMessageBox.Show(
+                            this,
+                            LanguageHandler.Format("Editor.DuplicateFound.Text", NodeNoun()),
+                            LanguageHandler.Get("Editor.DuplicateFound.Title"),
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning,
+                            showCloseButton: true);
+                    }
+                }
+                else
+                {
+                    ActiveDocument = Dataset.ParseImport(jsonContent);
+                    BindTree();
                 }
             }
-            else
+            catch (Exception ex)
             {
-                capesDocument = ImageDocument.LoadFromMarketplaceJson(jsonContent);
-                RefreshTree();
+                CosmosConsole.WriteLine($"Could not import {Path.GetFileName(filePath)}: {ex.Message}");
+                NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ImportFailed");
+                return;
             }
 
             NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ImportedNodes");

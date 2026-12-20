@@ -66,7 +66,7 @@ namespace BedrockCosmos.App.UI
         }
 
         // Starts background load for node id/url if it isn't already cached in memory.
-        public static void RequestLoad(string id, string url)
+        public static void RequestLoad(string id, string url, float decodeScale = 1f)
         {
             if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(url))
                 return;
@@ -82,7 +82,8 @@ namespace BedrockCosmos.App.UI
                 InFlight.Add(id);
             }
 
-            ThreadPool.QueueUserWorkItem(_ => LoadWorker(id, url));
+            int decodeSize = Math.Max(1, (int)Math.Round(DecodeSize * decodeScale));
+            ThreadPool.QueueUserWorkItem(_ => LoadWorker(id, url, decodeSize));
         }
 
         public static void RequestPreview(string id, string url, Action<string, Bitmap> onLoaded)
@@ -102,22 +103,11 @@ namespace BedrockCosmos.App.UI
             });
         }
 
-        private static void LoadWorker(string id, string url)
+        private static void LoadWorker(string id, string url, int decodeSize)
         {
             try
             {
-                Bitmap thumbnail = DownloadAndDownscale(url, DecodeSize);
-
-                using (var client = new WebClient())
-                {
-                    byte[] bytes = client.DownloadData(url);
-
-                    using (var memoryStream = new MemoryStream(bytes))
-                    using (var fullSize = Image.FromStream(memoryStream))
-                    {
-                        thumbnail = DownscaleTo(fullSize, DecodeSize);
-                    }
-                }
+                Bitmap thumbnail = DownloadAndDownscale(url, decodeSize);
 
                 lock (Lock)
                 {

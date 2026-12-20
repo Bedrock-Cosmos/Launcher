@@ -518,7 +518,9 @@ namespace BedrockCosmos.Proxy
 
         private async Task HandlePersonaSkinSelectorRequest(string localPath, SessionEventArgs e)
         {
-            // Append custom pack to skin packs menu
+            if (File.Exists(PathDefinitions.CustomSkinPackMenuFile))
+                localPath = PathDefinitions.CustomSkinPackMenuFile;
+
             string responseBody = await e.GetResponseBodyAsString();
             string appendedJson = JsonParser.AppendJsonToSkinPackMenu(responseBody, localPath);
             e.SetResponseBodyString(appendedJson);
@@ -548,7 +550,6 @@ namespace BedrockCosmos.Proxy
 
         private void SetResponseBodyFromFile(string localPath, SessionEventArgs e)
         {
-            // Very rough implementation of loading a user's custom cape menu they made, will be changed later.
             if (localPath.EndsWith("Capes.json") && File.Exists(Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json")))
                 localPath = (Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
 
