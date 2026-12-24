@@ -14,6 +14,61 @@ using System.Text.Json.Nodes;
 
 namespace BedrockCosmos.App
 {
+    internal sealed class EditorContextSettings
+    {
+        private bool _autoAddNew = true;
+        private bool _nodeCount = true;
+        private bool _warningDialogs = true;
+        private bool _hdThumbnails = false;
+        private bool _nodeIds = false;
+
+        public bool AutoAddNew
+        {
+            get { return _autoAddNew; }
+            set { _autoAddNew = value; SettingsManager.SaveSettings(); }
+        }
+
+        public bool NodeCount
+        {
+            get { return _nodeCount; }
+            set { _nodeCount = value; SettingsManager.SaveSettings(); }
+        }
+
+        public bool WarningDialogs
+        {
+            get { return _warningDialogs; }
+            set { _warningDialogs = value; SettingsManager.SaveSettings(); }
+        }
+
+        public bool HdThumbnails
+        {
+            get { return _hdThumbnails; }
+            set { _hdThumbnails = value; SettingsManager.SaveSettings(); }
+        }
+
+        public bool NodeIds
+        {
+            get { return _nodeIds; }
+            set { _nodeIds = value; SettingsManager.SaveSettings(); }
+        }
+
+        // suffix is "Capes" or "SkinPacks".
+        internal void Load(JsonObject settings, string suffix)
+        {
+            _autoAddNew = Read(settings, "EditorAutoAddNew" + suffix, _autoAddNew);
+            _nodeCount = Read(settings, "EditorNodeCount" + suffix, _nodeCount);
+            _warningDialogs = Read(settings, "EditorConfirmationDialogs" + suffix, _warningDialogs);
+            _hdThumbnails = Read(settings, "EditorHdThumbnails" + suffix, _hdThumbnails);
+            _nodeIds = Read(settings, "EditorNodeIds" + suffix, _nodeIds);
+        }
+
+        private static bool Read(JsonObject settings, string key, bool current)
+        {
+            try { return settings[key]?.GetValue<bool>() ?? current; }
+            catch { return current; }
+        }
+    }
+
     internal static class SettingsManager
     {
         private static bool _proxyStarted = false;
@@ -21,12 +76,8 @@ namespace BedrockCosmos.App
         private static bool _discordRpc = true;
         private static string _language = "en_US";
         private static bool _news = true;
-        private static bool _editorCapesLoaded = false;
-        private static bool _editorAutoAddNewNodes = true;
-        private static bool _editorNodeCount = true;
-        private static bool _editorWarningDialogs = true;
-        private static bool _editorHdThumbnails = false;
-        private static bool _editorNodeIds = false;
+        private static readonly EditorContextSettings _editorCapes = new EditorContextSettings();
+        private static readonly EditorContextSettings _editorSkinPacks = new EditorContextSettings();
         private static int _devMenuClicks = 0;
         private static bool _devMenuEnabled = false;
         private static int _portNumber = 8080;
@@ -66,40 +117,19 @@ namespace BedrockCosmos.App
             set { _news = value; SaveSettings(); }
         }
 
-        internal static bool EditorCapesLoaded
+        internal static EditorContextSettings EditorCapes
         {
-            get { return _editorCapesLoaded; }
-            set { _editorCapesLoaded = value; }
+            get { return _editorCapes; }
         }
 
-        internal static bool EditorAutoAddNewNodes
+        internal static EditorContextSettings EditorSkinPacks
         {
-            get { return _editorAutoAddNewNodes; }
-            set { _editorAutoAddNewNodes = value; SaveSettings(); }
+            get { return _editorSkinPacks; }
         }
 
-        internal static bool EditorNodeCount
+        internal static EditorContextSettings EditorFor(string context)
         {
-            get { return _editorNodeCount; }
-            set { _editorNodeCount = value; SaveSettings(); }
-        }
-
-        internal static bool EditorWarningDialogs
-        {
-            get { return _editorWarningDialogs; }
-            set { _editorWarningDialogs = value; SaveSettings(); }
-        }
-
-        internal static bool EditorHdThumbnails
-        {
-            get { return _editorHdThumbnails; }
-            set { _editorHdThumbnails = value; SaveSettings(); }
-        }
-
-        internal static bool EditorNodeIds
-        {
-            get { return _editorNodeIds; }
-            set { _editorNodeIds = value; SaveSettings(); }
+            return context == "SkinPack" ? _editorSkinPacks : _editorCapes;
         }
 
         internal static int DevMenuClicks
@@ -173,11 +203,16 @@ namespace BedrockCosmos.App
                 DiscordRpc = _discordRpc,
                 Language = _language,
                 News = _news,
-                EditorAutoAddNewNodes = _editorAutoAddNewNodes,
-                EditorNodeCount = _editorNodeCount,
-                EditorConfirmationDialogs = _editorWarningDialogs,
-                EditorHdThumbnails = _editorHdThumbnails,
-                EditorNodeIds = _editorNodeIds,
+                EditorAutoAddNewCapes = _editorCapes.AutoAddNew,
+                EditorAutoAddNewSkinPacks = _editorSkinPacks.AutoAddNew,
+                EditorNodeCountCapes = _editorCapes.NodeCount,
+                EditorNodeCountSkinPacks = _editorSkinPacks.NodeCount,
+                EditorConfirmationDialogsCapes = _editorCapes.WarningDialogs,
+                EditorConfirmationDialogsSkinPacks = _editorSkinPacks.WarningDialogs,
+                EditorHdThumbnailsCapes = _editorCapes.HdThumbnails,
+                EditorHdThumbnailsSkinPacks = _editorSkinPacks.HdThumbnails,
+                EditorNodeIdsCapes = _editorCapes.NodeIds,
+                EditorNodeIdsSkinPacks = _editorSkinPacks.NodeIds,
                 PortNumber = _portNumber,
                 DevMenuEnabled = _devMenuEnabled,
                 EnableLogging = _enableLogging,
@@ -205,11 +240,8 @@ namespace BedrockCosmos.App
                     try { _discordRpc = settings["DiscordRpc"]?.GetValue<bool>() ?? _discordRpc; } catch { }
                     try { _language = settings["Language"]?.GetValue<string>() ?? _language; } catch { }
                     try { _news = settings["News"]?.GetValue<bool>() ?? _news; } catch { }
-                    try { _editorAutoAddNewNodes = settings["EditorAutoAddNewNodes"]?.GetValue<bool>() ?? _editorAutoAddNewNodes; } catch { }
-                    try { _editorNodeCount = settings["EditorNodeCount"]?.GetValue<bool>() ?? _editorNodeCount; } catch { }
-                    try { _editorWarningDialogs = settings["EditorConfirmationDialogs"]?.GetValue<bool>() ?? _editorWarningDialogs; } catch { }
-                    try { _editorHdThumbnails = settings["EditorHdThumbnails"]?.GetValue<bool>() ?? _editorHdThumbnails; } catch { }
-                    try { _editorNodeIds = settings["EditorNodeIds"]?.GetValue<bool>() ?? _editorNodeIds; } catch { }
+                    _editorCapes.Load(settings, "Capes");
+                    _editorSkinPacks.Load(settings, "SkinPacks");
                     try { _portNumber = settings["PortNumber"]?.GetValue<int>() ?? _portNumber; } catch { }
                     try { _devMenuEnabled = settings["DevMenuEnabled"]?.GetValue<bool>() ?? _devMenuEnabled; } catch { }
                     try { _enableLogging = settings["EnableLogging"]?.GetValue<bool>() ?? _enableLogging; } catch { }

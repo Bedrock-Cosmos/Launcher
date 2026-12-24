@@ -75,11 +75,11 @@
             this.LanguageDescriptionLabel = new System.Windows.Forms.Label();
             this.LanguageComboBox = new BedrockCosmos.App.UI.GradientComboBox();
             this.MenuEditorPage = new System.Windows.Forms.TabPage();
-            this.panel2 = new System.Windows.Forms.Panel();
+            this.EditorDescriptionPanel = new System.Windows.Forms.Panel();
             this.NodeRarityComboBox = new BedrockCosmos.App.UI.GradientComboBox();
-            this.panel1 = new System.Windows.Forms.Panel();
-            this.NodeNameLabel = new System.Windows.Forms.Label();
             this.NodeUuidLabel = new System.Windows.Forms.Label();
+            this.EditorNamePanel = new System.Windows.Forms.Panel();
+            this.NodeNameLabel = new System.Windows.Forms.Label();
             this.MarkAllAsSeenButton = new BedrockCosmos.App.UI.RoundButton();
             this.NodeStatusLabel = new System.Windows.Forms.Label();
             this.AutoAddNewNodesButton = new BedrockCosmos.App.UI.RoundButton();
@@ -99,7 +99,7 @@
             this.PasteNodeButton = new BedrockCosmos.App.UI.RoundButton();
             this.CutNodeButton = new BedrockCosmos.App.UI.RoundButton();
             this.CopyNodeButton = new BedrockCosmos.App.UI.RoundButton();
-            this.CapeTreeView = new BedrockCosmos.App.UI.ImageTreeView();
+            this.EditorTreeView = new BedrockCosmos.App.UI.ImageTreeView();
             this.ResetNodesButton = new BedrockCosmos.App.UI.RoundButton();
             this.RemoveNodeButton = new BedrockCosmos.App.UI.RoundButton();
             this.AddNodeButton = new BedrockCosmos.App.UI.RoundButton();
@@ -140,8 +140,8 @@
             this.SettingsPage.SuspendLayout();
             this.SettingsPanel.SuspendLayout();
             this.MenuEditorPage.SuspendLayout();
-            this.panel2.SuspendLayout();
-            this.panel1.SuspendLayout();
+            this.EditorDescriptionPanel.SuspendLayout();
+            this.EditorNamePanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.MultipleNodesIcon)).BeginInit();
             this.UpdatePage.SuspendLayout();
             this.DevPage.SuspendLayout();
@@ -622,6 +622,7 @@
             this.SkinPackMenuEditorButton.Location = new System.Drawing.Point(13, 117);
             this.SkinPackMenuEditorButton.Name = "SkinPackMenuEditorButton";
             this.SkinPackMenuEditorButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.SkinPackMenuEditorButton.NewMarkerOffset = new System.Drawing.Point(8, -8);
             this.SkinPackMenuEditorButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.SkinPackMenuEditorButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
             this.SkinPackMenuEditorButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
@@ -852,8 +853,8 @@
             // MenuEditorPage
             // 
             this.MenuEditorPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.MenuEditorPage.Controls.Add(this.panel2);
-            this.MenuEditorPage.Controls.Add(this.panel1);
+            this.MenuEditorPage.Controls.Add(this.EditorDescriptionPanel);
+            this.MenuEditorPage.Controls.Add(this.EditorNamePanel);
             this.MenuEditorPage.Controls.Add(this.MarkAllAsSeenButton);
             this.MenuEditorPage.Controls.Add(this.NodeStatusLabel);
             this.MenuEditorPage.Controls.Add(this.AutoAddNewNodesButton);
@@ -873,7 +874,7 @@
             this.MenuEditorPage.Controls.Add(this.PasteNodeButton);
             this.MenuEditorPage.Controls.Add(this.CutNodeButton);
             this.MenuEditorPage.Controls.Add(this.CopyNodeButton);
-            this.MenuEditorPage.Controls.Add(this.CapeTreeView);
+            this.MenuEditorPage.Controls.Add(this.EditorTreeView);
             this.MenuEditorPage.Controls.Add(this.ResetNodesButton);
             this.MenuEditorPage.Controls.Add(this.RemoveNodeButton);
             this.MenuEditorPage.Controls.Add(this.AddNodeButton);
@@ -887,15 +888,15 @@
             this.MenuEditorPage.TabIndex = 6;
             this.MenuEditorPage.Text = "Menu Editor";
             // 
-            // panel2
+            // EditorDescriptionPanel
             // 
-            this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
-            this.panel2.Controls.Add(this.NodeRarityComboBox);
-            this.panel2.Controls.Add(this.NodeUuidLabel);
-            this.panel2.Location = new System.Drawing.Point(530, 315);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(271, 62);
-            this.panel2.TabIndex = 47;
+            this.EditorDescriptionPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
+            this.EditorDescriptionPanel.Controls.Add(this.NodeRarityComboBox);
+            this.EditorDescriptionPanel.Controls.Add(this.NodeUuidLabel);
+            this.EditorDescriptionPanel.Location = new System.Drawing.Point(529, 315);
+            this.EditorDescriptionPanel.Name = "EditorDescriptionPanel";
+            this.EditorDescriptionPanel.Size = new System.Drawing.Size(271, 62);
+            this.EditorDescriptionPanel.TabIndex = 47;
             // 
             // NodeRarityComboBox
             // 
@@ -940,27 +941,6 @@
             this.NodeRarityComboBox.TabIndex = 34;
             this.NodeRarityComboBox.SelectedIndexChanged += new System.EventHandler(this.NodeRarityComboBox_SelectedIndexChanged);
             // 
-            // panel1
-            // 
-            this.panel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.panel1.Controls.Add(this.NodeNameLabel);
-            this.panel1.Location = new System.Drawing.Point(530, 288);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(271, 28);
-            this.panel1.TabIndex = 46;
-            // 
-            // NodeNameLabel
-            // 
-            this.NodeNameLabel.BackColor = System.Drawing.Color.Transparent;
-            this.NodeNameLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.NodeNameLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeNameLabel.Location = new System.Drawing.Point(5, -21);
-            this.NodeNameLabel.Name = "NodeNameLabel";
-            this.NodeNameLabel.Size = new System.Drawing.Size(260, 44);
-            this.NodeNameLabel.TabIndex = 16;
-            this.NodeNameLabel.Text = "Name";
-            this.NodeNameLabel.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-            // 
             // NodeUuidLabel
             // 
             this.NodeUuidLabel.BackColor = System.Drawing.Color.Transparent;
@@ -973,6 +953,27 @@
             this.NodeUuidLabel.Text = "00000000-0000-4000-0000-000000000000";
             this.NodeUuidLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.NodeUuidLabel.Visible = false;
+            // 
+            // EditorNamePanel
+            // 
+            this.EditorNamePanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.EditorNamePanel.Controls.Add(this.NodeNameLabel);
+            this.EditorNamePanel.Location = new System.Drawing.Point(529, 288);
+            this.EditorNamePanel.Name = "EditorNamePanel";
+            this.EditorNamePanel.Size = new System.Drawing.Size(271, 28);
+            this.EditorNamePanel.TabIndex = 46;
+            // 
+            // NodeNameLabel
+            // 
+            this.NodeNameLabel.BackColor = System.Drawing.Color.Transparent;
+            this.NodeNameLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.NodeNameLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.NodeNameLabel.Location = new System.Drawing.Point(5, -21);
+            this.NodeNameLabel.Name = "NodeNameLabel";
+            this.NodeNameLabel.Size = new System.Drawing.Size(260, 44);
+            this.NodeNameLabel.TabIndex = 16;
+            this.NodeNameLabel.Text = "Name";
+            this.NodeNameLabel.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // MarkAllAsSeenButton
             // 
@@ -1490,52 +1491,52 @@
             this.CopyNodeButton.Visible = false;
             this.CopyNodeButton.Click += new System.EventHandler(this.CopyNodeButton_Click);
             // 
-            // CapeTreeView
+            // EditorTreeView
             // 
-            this.CapeTreeView.AllowCopying = false;
-            this.CapeTreeView.AutoExpandCategoryOnInsert = false;
-            this.CapeTreeView.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.CapeTreeView.CommonRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CapeTreeView.CornerRadius = 8;
-            this.CapeTreeView.DragThreshold = 4;
-            this.CapeTreeView.DropIndicatorColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
-            this.CapeTreeView.EnabledHighlightColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
-            this.CapeTreeView.EpicRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(163)))), ((int)(((byte)(73)))), ((int)(((byte)(214)))));
-            this.CapeTreeView.GenerateNewIdOnCopy = true;
-            this.CapeTreeView.HeaderHeight = 30;
-            this.CapeTreeView.HeaderTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CapeTreeView.HideDisabledContextMenuItems = false;
-            this.CapeTreeView.HideNoRarityOption = true;
-            this.CapeTreeView.IdleBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
-            this.CapeTreeView.IdleBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
-            this.CapeTreeView.ItemLabelHeight = 16;
-            this.CapeTreeView.ItemPadding = 10;
-            this.CapeTreeView.ItemTitleColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CapeTreeView.LegendaryRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(180)))), ((int)(((byte)(30)))));
-            this.CapeTreeView.Location = new System.Drawing.Point(54, 80);
-            this.CapeTreeView.Name = "CapeTreeView";
-            this.CapeTreeView.NewMarker = BedrockCosmos.App.UI.NewMarkerMode.UntilClicked;
-            this.CapeTreeView.PastePlacement = BedrockCosmos.App.UI.ImageTreeView.PastePosition.Left;
-            this.CapeTreeView.RareRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(120)))), ((int)(((byte)(246)))));
-            this.CapeTreeView.SearchBarBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.CapeTreeView.SearchBarBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
-            this.CapeTreeView.SearchBarIconColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CapeTreeView.SearchBarTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CapeTreeView.SearchDebounceMilliseconds = 175;
-            this.CapeTreeView.SelectedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.CapeTreeView.SelectedHeaderTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.CapeTreeView.ShowItemCountInHeader = true;
-            this.CapeTreeView.Size = new System.Drawing.Size(468, 297);
-            this.CapeTreeView.TabIndex = 23;
-            this.CapeTreeView.Text = "CapeTreeView";
-            this.CapeTreeView.ThumbColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
-            this.CapeTreeView.ThumbHoverColor = System.Drawing.Color.FromArgb(((int)(((byte)(110)))), ((int)(((byte)(110)))), ((int)(((byte)(110)))));
-            this.CapeTreeView.TrackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.CapeTreeView.UncommonRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(175)))), ((int)(((byte)(80)))));
-            this.CapeTreeView.SelectionChanged += new System.EventHandler(this.CapeTreeView_SelectionChanged);
-            this.CapeTreeView.AfterRename += new System.EventHandler<BedrockCosmos.App.UI.RenameEventArgs>(this.CapeTreeView_AfterRename);
-            this.CapeTreeView.BeforeDelete += new System.EventHandler<BedrockCosmos.App.UI.NodesCancelEventArgs>(this.CapeTreeView_BeforeDelete);
-            this.CapeTreeView.AfterDelete += new System.EventHandler<BedrockCosmos.App.UI.NodesEventArgs>(this.CapeTreeView_AfterDelete);
+            this.EditorTreeView.AllowCopying = false;
+            this.EditorTreeView.AutoExpandCategoryOnInsert = false;
+            this.EditorTreeView.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.EditorTreeView.CommonRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.EditorTreeView.CornerRadius = 8;
+            this.EditorTreeView.DragThreshold = 4;
+            this.EditorTreeView.DropIndicatorColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.EditorTreeView.EnabledHighlightColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.EditorTreeView.EpicRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(163)))), ((int)(((byte)(73)))), ((int)(((byte)(214)))));
+            this.EditorTreeView.GenerateNewIdOnCopy = true;
+            this.EditorTreeView.HeaderHeight = 30;
+            this.EditorTreeView.HeaderTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.EditorTreeView.HideDisabledContextMenuItems = false;
+            this.EditorTreeView.HideNoRarityOption = true;
+            this.EditorTreeView.IdleBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(22)))), ((int)(((byte)(22)))));
+            this.EditorTreeView.IdleBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
+            this.EditorTreeView.ItemLabelHeight = 16;
+            this.EditorTreeView.ItemPadding = 10;
+            this.EditorTreeView.ItemTitleColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.EditorTreeView.LegendaryRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(180)))), ((int)(((byte)(30)))));
+            this.EditorTreeView.Location = new System.Drawing.Point(54, 80);
+            this.EditorTreeView.Name = "EditorTreeView";
+            this.EditorTreeView.NewMarker = BedrockCosmos.App.UI.NewMarkerMode.UntilClicked;
+            this.EditorTreeView.PastePlacement = BedrockCosmos.App.UI.ImageTreeView.PastePosition.Left;
+            this.EditorTreeView.RareRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(120)))), ((int)(((byte)(246)))));
+            this.EditorTreeView.SearchBarBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.EditorTreeView.SearchBarBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
+            this.EditorTreeView.SearchBarIconColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.EditorTreeView.SearchBarTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.EditorTreeView.SearchDebounceMilliseconds = 175;
+            this.EditorTreeView.SelectedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.EditorTreeView.SelectedHeaderTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.EditorTreeView.ShowItemCountInHeader = true;
+            this.EditorTreeView.Size = new System.Drawing.Size(468, 297);
+            this.EditorTreeView.TabIndex = 23;
+            this.EditorTreeView.Text = "CapeTreeView";
+            this.EditorTreeView.ThumbColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.EditorTreeView.ThumbHoverColor = System.Drawing.Color.FromArgb(((int)(((byte)(110)))), ((int)(((byte)(110)))), ((int)(((byte)(110)))));
+            this.EditorTreeView.TrackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.EditorTreeView.UncommonRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(175)))), ((int)(((byte)(80)))));
+            this.EditorTreeView.SelectionChanged += new System.EventHandler(this.CapeTreeView_SelectionChanged);
+            this.EditorTreeView.AfterRename += new System.EventHandler<BedrockCosmos.App.UI.RenameEventArgs>(this.CapeTreeView_AfterRename);
+            this.EditorTreeView.BeforeDelete += new System.EventHandler<BedrockCosmos.App.UI.NodesCancelEventArgs>(this.CapeTreeView_BeforeDelete);
+            this.EditorTreeView.AfterDelete += new System.EventHandler<BedrockCosmos.App.UI.NodesEventArgs>(this.CapeTreeView_AfterDelete);
             // 
             // ResetNodesButton
             // 
@@ -2184,8 +2185,8 @@
             this.SettingsPanel.PerformLayout();
             this.MenuEditorPage.ResumeLayout(false);
             this.MenuEditorPage.PerformLayout();
-            this.panel2.ResumeLayout(false);
-            this.panel1.ResumeLayout(false);
+            this.EditorDescriptionPanel.ResumeLayout(false);
+            this.EditorNamePanel.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.MultipleNodesIcon)).EndInit();
             this.UpdatePage.ResumeLayout(false);
             this.DevPage.ResumeLayout(false);
@@ -2274,7 +2275,7 @@
         private App.UI.RoundButton ShowNodeIdsButton;
         private App.UI.RoundButton ShowNodeCountButton;
         private App.UI.RoundButton ActiveNodePreview;
-        private App.UI.ImageTreeView CapeTreeView;
+        private App.UI.ImageTreeView EditorTreeView;
         private System.Windows.Forms.PictureBox MultipleNodesIcon;
         private App.UI.RoundButton ShowWarningDialogsButton;
         private App.UI.RoundButton CapeMenuEditorButton;
@@ -2293,8 +2294,8 @@
         private System.Windows.Forms.Label PortNumberLabel;
         private System.Windows.Forms.NumericUpDown PortNumberUpDown;
         private App.UI.NotificationButton SettingsButton;
-        private System.Windows.Forms.Panel panel2;
-        private System.Windows.Forms.Panel panel1;
+        private System.Windows.Forms.Panel EditorDescriptionPanel;
+        private System.Windows.Forms.Panel EditorNamePanel;
     }
 }
 

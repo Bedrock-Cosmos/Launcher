@@ -53,6 +53,7 @@ Editor.Operation.Rarity=Rarity
 Editor.Operation.Search=Search...
 Editor.Operation.MarkAsSeen=Mark All as Seen
 Editor.Setting.AutoAddCapes=Automatically Add New Capes to Saved Menu
+Editor.Setting.AutoAddSkinPacks=Automatically Add New Skin Packs to Saved Menu
 Editor.Setting.ShowTotalCapes=Show Total Capes
 Editor.Setting.ShowTotalSkinPacks=Show Total Skin Packs
 Editor.Setting.ShowWarningDialogs=Show Warning Dialogs

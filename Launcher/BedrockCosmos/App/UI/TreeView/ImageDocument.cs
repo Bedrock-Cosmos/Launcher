@@ -178,6 +178,9 @@ namespace BedrockCosmos.App.UI
         MergeResult IMenuDocument.MergeFromJson(string json, bool allowDuplicateIds)
             => MergeFromMarketplaceJson(json, allowDuplicateIds);
 
+        int IMenuDocument.RefreshItemsFrom(IMenuDocument reference, List<string> changedThumbnailIds)
+            => RefreshItemsFrom((ImageDocument)reference, changedThumbnailIds);
+
         string IMenuDocument.ToJson(bool includeItemCountInCategoryName)
             => ToJson(true, includeItemCountInCategoryName);
 

@@ -20,6 +20,8 @@ namespace BedrockCosmos.App.UI
         List<ImageItem> AddItemsFrom(IMenuDocument catalog, IEnumerable<(ImageItem Item, string CategoryName)> placements, // Copies picked catalog items into the document and returns the items that were added.
             bool keepDefaultOrder = true);
         ImageDocument.MergeResult MergeFromJson(string json, bool allowDuplicateIds); // Merges the items of an imported JSON file into this document.
+        int RemoveItemsById(ISet<string> ids, List<ImageItem> keptProtected = null); // Removes items by ID if default jsons dropped them.
+        int RefreshItemsFrom(IMenuDocument reference, List<string> changedThumbnailIds = null); // Updates items in reference with their latest metadata, leaving user edits alone. Returns how many changed.
         string ToJson(bool includeItemCountInCategoryName); // Builds the JSON that is saved/exported.
     }
 }

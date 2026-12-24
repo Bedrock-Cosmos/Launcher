@@ -96,6 +96,7 @@ namespace BedrockCosmos.App.MenuEditor
         private readonly JsonObject _row;
 
         private readonly string _originalHeader;
+        public bool? HeaderHasCount { get; }
 
         // MENU document: the selector-form JSON of each item, written out as is.
         // CATALOG document: the raw storefront JSON of each item, converted when the item is added to a menu.
@@ -109,7 +110,9 @@ namespace BedrockCosmos.App.MenuEditor
         private SkinPackDocument(JsonObject row)
         {
             _row = row;
-            _originalHeader = GetHeaderText(row);
+            string header = GetHeaderText(row);
+            _originalHeader = StripTrailingCount(header)?.Trim();
+            HeaderHasCount = header == null ? (bool?)null : TrailingCountRegex.IsMatch(header);
             Categories.Add(new ImageCategory { Name = CategoryName, IsExpanded = true });
         }
 
@@ -138,60 +141,6 @@ namespace BedrockCosmos.App.MenuEditor
             var document = CreateEmpty();
             document.AppendOffers(ExtractSkinPackOffers(json), keepExisting: false, result: null);
             return document;
-        }
-
-        // Builds "Add skin pack" picks from *Marketplace.jsons then LegacyVault.json, one category per page.
-        public static SkinPackDocument LoadCatalog(IEnumerable<(string Source, string Category, string Json)> pages)
-        {
-            var document = CreateEmpty();
-            document.Categories.Clear();
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var page in pages)
-            {
-                List<JsonObject> offers;
-                try
-                {
-                    offers = ExtractSkinPackOffers(page.Json);
-                }
-                catch (JsonException ex)
-                {
-                    document.LoadWarnings.Add($"{page.Source}: not valid JSON ({ex.Message})");
-                    continue;
-                }
-
-                var category = new ImageCategory { Name = page.Category, IsExpanded = true };
-
-                foreach (var offer in offers)
-                {
-                    string id = GetString(offer["id"]);
-                    if (!seen.Add(id))
-                        continue; // Already listed under an earlier page.
-
-                    var item = CreateItem(offer);
-                    category.Items.Add(item);
-                    document._itemNodes[item] = BuildSelectorItem(offer); // Keeps the trimmed form only, big storefront entry is dropped.
-                }
-
-                if (category.Items.Count > 0)
-                    document.Categories.Add(category);
-                else
-                    document.LoadWarnings.Add($"{page.Source}: no new skin packs found.");
-            }
-
-            return document;
-        }
-
-        // Used for category names in add node menu.
-        public static string CreatorCategoryName(string fileName)
-        {
-            string name = System.IO.Path.GetFileNameWithoutExtension(fileName) ?? "";
-
-            if (name.EndsWith("Marketplace", StringComparison.OrdinalIgnoreCase))
-                name = name.Substring(0, name.Length - "Marketplace".Length);
-
-            name = Regex.Replace(name.Replace('_', ' '), @"\s+", " ").Trim();
-            return name.Length == 0 ? "Marketplace Skin Packs" : name + "'s Skin Packs";
         }
 
         public int? GetSkinCount(ImageItem item)
@@ -233,6 +182,7 @@ namespace BedrockCosmos.App.MenuEditor
             return document;
         }
 
+        // Used for Add Skin Pack menu contents, grouped by creator (ex. "Minecraft's Skin Packs").
         public List<ImageCategory> GetMissingCategories(IMenuDocument catalog, bool includeExisting = false)
         {
             var source = (SkinPackDocument)catalog;
@@ -240,29 +190,48 @@ namespace BedrockCosmos.App.MenuEditor
                 Categories.SelectMany(c => c.Items).Select(i => i.Id).Where(id => !string.IsNullOrEmpty(id)),
                 StringComparer.OrdinalIgnoreCase);
 
-            var result = new List<ImageCategory>();
-            foreach (var category in source.Categories)
-            {
-                var available = category.Items
-                    .Where(i => !string.IsNullOrEmpty(i.Id) && (includeExisting || !have.Contains(i.Id)))
-                    .ToList();
+            var groups = new List<ImageCategory>();
+            var byName = new Dictionary<string, ImageCategory>(StringComparer.OrdinalIgnoreCase);
 
-                if (available.Count > 0)
-                    result.Add(new ImageCategory { Name = category.Name, Items = available, IsExpanded = true });
+            foreach (var item in source.Categories.SelectMany(c => c.Items))
+            {
+                if (string.IsNullOrEmpty(item.Id) || (!includeExisting && have.Contains(item.Id)))
+                    continue;
+
+                string name = GroupNameFor(source, item);
+                if (!byName.TryGetValue(name, out var group))
+                {
+                    group = new ImageCategory { Name = name, IsExpanded = true };
+                    byName[name] = group;
+                    groups.Add(group);
+                }
+
+                group.Items.Add(item);
             }
 
-            return result;
+            return groups;
         }
 
+        private static string GroupNameFor(SkinPackDocument source, ImageItem item)
+        {
+            string creator = null;
+            if (source._itemNodes.TryGetValue(item, out var node))
+                creator = GetString(node["creatorName"]);
+
+            creator = NormalizeCreatorName(string.IsNullOrWhiteSpace(creator) ? "Other" : creator.Trim());
+            return creator + "'s Skin Packs";
+        }
+
+        // Adds (and sorts if possible) picked catalog items.
         public List<ImageItem> AddItemsFrom(IMenuDocument catalog, IEnumerable<(ImageItem Item, string CategoryName)> placements,
             bool keepDefaultOrder = true)
         {
             var source = (SkinPackDocument)catalog;
 
+            var catalogItems = source.Categories.SelectMany(c => c.Items).ToList();
             var catalogOrder = new Dictionary<ImageItem, int>();
-            int index = 0;
-            foreach (var item in source.Categories.SelectMany(c => c.Items))
-                catalogOrder[item] = index++;
+            for (int i = 0; i < catalogItems.Count; i++)
+                catalogOrder[catalogItems[i]] = i;
 
             var have = new HashSet<string>(
                 Categories.SelectMany(c => c.Items).Select(i => i.Id).Where(id => !string.IsNullOrEmpty(id)),
@@ -279,13 +248,144 @@ namespace BedrockCosmos.App.MenuEditor
                 if (!source._itemNodes.TryGetValue(placement.Item, out var raw))
                     continue;
 
-                target.Items.Add(placement.Item);
+                int insertAt = keepDefaultOrder && catalogOrder.TryGetValue(placement.Item, out int itemPosition)
+                    ? FindInsertIndex(target.Items, catalogItems, itemPosition)
+                    : target.Items.Count;
+
+                target.Items.Insert(insertAt, placement.Item);
                 _itemNodes[placement.Item] = BuildSelectorItem(raw);
                 added.Add(placement.Item);
             }
 
             target.IsExpanded = true;
             return added;
+        }
+
+        private static int FindInsertIndex(List<ImageItem> menuItems, List<ImageItem> catalogItems, int position)
+        {
+            int previousIndex = -1;
+            for (int i = position - 1; i >= 0 && previousIndex < 0; i--)
+                previousIndex = IndexOfId(menuItems, catalogItems[i].Id);
+
+            int nextIndex = -1;
+            for (int i = position + 1; i < catalogItems.Count && nextIndex < 0; i++)
+                nextIndex = IndexOfId(menuItems, catalogItems[i].Id);
+
+            if (previousIndex >= 0 && nextIndex >= 0)
+                return previousIndex < nextIndex ? previousIndex + 1 : menuItems.Count; // Out of order if user rearranged them.
+
+            if (previousIndex >= 0)
+                return previousIndex + 1;
+
+            if (nextIndex >= 0)
+                return nextIndex;
+
+            return menuItems.Count;
+        }
+
+        private static int IndexOfId(List<ImageItem> items, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return -1;
+
+            for (int i = 0; i < items.Count; i++)
+                if (string.Equals(items[i].Id, id, StringComparison.OrdinalIgnoreCase))
+                    return i;
+
+            return -1;
+        }
+
+        // "ignoreBedrockCosmosUpdates" keeps syncs from touching/removing it.
+        public bool IsProtectedFromUpdates(ImageItem item)
+        {
+            if (item == null || !_itemNodes.TryGetValue(item, out var node) || node == null)
+                return false;
+
+            if (!node.TryGetPropertyValue(ImageDocument.IgnoreUpdatesKey, out var value) || !(value is JsonValue jsonValue))
+                return false;
+
+            if (jsonValue.TryGetValue<bool>(out bool flag))
+                return flag;
+
+            return jsonValue.TryGetValue<string>(out string text) && bool.TryParse(text, out bool parsed) && parsed;
+        }
+
+        public int RemoveItemsById(ISet<string> ids, List<ImageItem> keptProtected = null)
+        {
+            int removed = 0;
+            foreach (var category in Categories)
+            {
+                removed += category.Items.RemoveAll(i =>
+                {
+                    if (string.IsNullOrEmpty(i.Id) || !ids.Contains(i.Id))
+                        return false;
+
+                    if (IsProtectedFromUpdates(i))
+                    {
+                        keptProtected?.Add(i);
+                        return false;
+                    }
+
+                    _itemNodes.Remove(i);
+                    return true;
+                });
+            }
+
+            return removed;
+        }
+
+        // Id, name and protect flag are kept the same since they're customizable. Thumbnail is handled on its own later.
+        private static readonly HashSet<string> UserOwnedItemKeys =
+            new HashSet<string>(StringComparer.Ordinal) { "id", "title", "thumbnail", ImageDocument.IgnoreUpdatesKey };
+
+        public int RefreshItemsFrom(IMenuDocument reference, List<string> changedThumbnailIds = null)
+        {
+            var source = (SkinPackDocument)reference;
+
+            var latestById = new Dictionary<string, ImageItem>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in source.Categories.SelectMany(c => c.Items))
+                if (!string.IsNullOrEmpty(item.Id) && !latestById.ContainsKey(item.Id))
+                    latestById[item.Id] = item;
+
+            int refreshed = 0;
+            foreach (var item in Categories.SelectMany(c => c.Items))
+            {
+                if (string.IsNullOrEmpty(item.Id) || !latestById.TryGetValue(item.Id, out var latest) || IsProtectedFromUpdates(item))
+                    continue;
+
+                if (!_itemNodes.TryGetValue(item, out var node) || node == null ||
+                    !source._itemNodes.TryGetValue(latest, out var latestNode) || latestNode == null)
+                    continue;
+
+                bool changed = false;
+
+                foreach (var pair in latestNode)
+                {
+                    if (UserOwnedItemKeys.Contains(pair.Key))
+                        continue;
+
+                    if (node[pair.Key]?.ToJsonString() == pair.Value?.ToJsonString())
+                        continue;
+
+                    node[pair.Key] = pair.Value?.DeepClone();
+                    changed = true;
+                }
+
+                if (!string.IsNullOrEmpty(latest.ThumbnailUrl) && item.ThumbnailUrl != latest.ThumbnailUrl)
+                {
+                    item.ThumbnailUrl = latest.ThumbnailUrl;
+                    if (latestNode["thumbnail"] != null)
+                        node["thumbnail"] = latestNode["thumbnail"].DeepClone();
+
+                    changedThumbnailIds?.Add(item.Id);
+                    changed = true;
+                }
+
+                if (changed)
+                    refreshed++;
+            }
+
+            return refreshed;
         }
 
         public ImageDocument.MergeResult MergeFromJson(string json, bool allowDuplicateIds)
@@ -311,7 +411,7 @@ namespace BedrockCosmos.App.MenuEditor
                 if (type == "HeaderComponent")
                 {
                     if (component["text"] is JsonObject text)
-                        text["value"] = BuildHeaderText();
+                        text["value"] = BuildHeaderText() + (includeItemCountInCategoryName ? $" ({items.Count})" : "");
                 }
                 else if (type == "ItemListComponent")
                 {
@@ -461,7 +561,7 @@ namespace BedrockCosmos.App.MenuEditor
             string name = StripTrailingCount(Categories.FirstOrDefault()?.Name)?.Trim();
 
             if (string.IsNullOrEmpty(name) || string.Equals(name, CategoryName, StringComparison.Ordinal))
-                return _originalHeader ?? "Bedrock Cosmos Skins";
+                return _originalHeader ?? CategoryName;
 
             return name;
         }

@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.IO;
 using System.Net;
 using System.Threading;
+using System.Threading.Tasks;
 
 // =============================================================================
 // Bedrock Cosmos - Copyright (c) 2026
@@ -31,7 +32,7 @@ namespace BedrockCosmos.App.UI
         private static readonly Dictionary<string, LinkedListNode<string>> RecencyNodes = new Dictionary<string, LinkedListNode<string>>();
         private static readonly HashSet<string> InFlight = new HashSet<string>();
         private static readonly Dictionary<string, DateTime> FailedUntil = new Dictionary<string, DateTime>();
-        private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(20);
         private static readonly object Lock = new object();
 
         // Raised on a background thread once a thumbnail finishes loading.
@@ -41,7 +42,11 @@ namespace BedrockCosmos.App.UI
         {
             lock (Lock)
             {
-                DecodeSize = enabled ? 128 : 64;
+                int decodeSize = enabled ? 128 : 64;
+                if (decodeSize == DecodeSize)
+                    return; // Switching between editors with same quality won't remove thumbnails.
+
+                DecodeSize = decodeSize;
                 PreviewSize = enabled ? 256 : 128;
                 ClearMemoryCache();
             }
@@ -63,6 +68,23 @@ namespace BedrockCosmos.App.UI
             }
 
             return null;
+        }
+
+        // Draws a cached thumbnail while holding the cache lock.
+        public static bool TryDraw(Graphics g, string id, Rectangle destination)
+        {
+            if (string.IsNullOrEmpty(id))
+                return false;
+
+            lock (Lock)
+            {
+                if (!Memory.TryGetValue(id, out var image))
+                    return false;
+
+                Touch(id);
+                g.DrawImage(image, destination);
+                return true;
+            }
         }
 
         // Starts background load for node id/url if it isn't already cached in memory.
@@ -125,6 +147,8 @@ namespace BedrockCosmos.App.UI
                     FailedUntil[id] = DateTime.UtcNow + RetryDelay;
                 }
 
+                // Ask for a repaint once the back-off from failure is over.
+                Task.Delay(RetryDelay + TimeSpan.FromSeconds(1)).ContinueWith(_ => RaiseImageLoaded(id));
                 return;
             }
 
@@ -133,7 +157,7 @@ namespace BedrockCosmos.App.UI
 
         private static Bitmap DownloadAndDownscale(string url, int size)
         {
-            using (var client = new WebClient())
+            using (var client = new TimeoutWebClient())
             {
                 byte[] bytes = client.DownloadData(url);
 
@@ -142,6 +166,22 @@ namespace BedrockCosmos.App.UI
                 {
                     return DownscaleTo(fullSize, size);
                 }
+            }
+        }
+
+        private sealed class TimeoutWebClient : WebClient
+        {
+            protected override WebRequest GetWebRequest(Uri address)
+            {
+                WebRequest request = base.GetWebRequest(address);
+                if (request != null)
+                {
+                    request.Timeout = 30000;
+                    if (request is HttpWebRequest http)
+                        http.ReadWriteTimeout = 30000;
+                }
+
+                return request;
             }
         }
 

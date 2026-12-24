@@ -79,7 +79,7 @@ namespace BedrockCosmos.App.UI
                 Dock = DockStyle.Fill,
                 MultiSelectOnClick = true,
                 SearchMode = ImageTreeView.SearchBarMode.Active,
-                ShowItemCountInHeader = SettingsManager.EditorNodeCount,
+                ShowItemCountInHeader = dataset.Settings.NodeCount,
                 AllowDragging = false,
                 AllowCopying = false,
                 AllowCutting = false,

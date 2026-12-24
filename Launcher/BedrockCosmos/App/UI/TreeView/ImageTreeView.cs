@@ -1481,11 +1481,8 @@ namespace BedrockCosmos.App.UI
             }
             else
             {
-                Image thumbnail = string.IsNullOrEmpty(item.Id) ? null : ImageCache.TryGet(item.Id);
-                if (thumbnail == null)
+                if (!ImageCache.TryDraw(g, item.Id, imageRect))
                     ImageCache.RequestLoad(item.Id, item.ThumbnailUrl, ThumbnailDecodeScale);
-                else
-                    g.DrawImage(thumbnail, imageRect);
             }
 
             using (var brush = new SolidBrush(

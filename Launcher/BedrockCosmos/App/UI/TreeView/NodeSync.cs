@@ -13,7 +13,7 @@ using BedrockCosmos.App.UI;
 // copying, modifying, or distributing this code.
 //
 // MIT License - Full terms: https://opensource.org/licenses/MIT
-// =============================================================================s
+// =============================================================================
 
 namespace BedrockCosmos.App.MenuEditor
 {
@@ -105,7 +105,7 @@ namespace BedrockCosmos.App.MenuEditor
         }
     }
 
-    public static class NodeSync
+    internal static class NodeSync
     {
         public static bool PutNewInNewCapesCategory { get; set; } = false;
         public const string NewCapesCategoryName = "New Capes";
@@ -122,10 +122,15 @@ namespace BedrockCosmos.App.MenuEditor
             public string Message { get; internal set; }
         }
 
-        // Force bypasses the "more than half removed" guard (for a deliberate big change).
-        public static Result Run(string defaultsPath, string customPath, string statePath,
-                                 bool autoAddNew, bool defaultIncludeCounts, bool force = false)
+        // Brings the dataset's saved menu up to date with its default file; adds, drops, refreshes, and records new items.
+        // Force bypasses the "more than half removed" guard for a deliberate big change.
+        public static Result Run(MenuDataset dataset, bool autoAddNew, bool defaultIncludeCounts, bool force = false)
         {
+            string defaultsPath = dataset.DefaultFile;
+            string customPath = dataset.CustomFile;
+            string statePath = dataset.SyncStateFile;
+            string name = dataset.DisplayName;
+
             var result = new Result();
             if (!File.Exists(defaultsPath))
                 return result;
@@ -137,19 +142,19 @@ namespace BedrockCosmos.App.MenuEditor
             if (state.DefaultsStamp == stamp)
                 return result;
 
-            ImageDocument defaults;
+            IMenuDocument defaults;
             try
             {
-                defaults = ImageDocument.LoadFromMarketplaceJson(File.ReadAllText(defaultsPath));
+                defaults = dataset.ParseFile(defaultsPath);
             }
             catch (Exception ex)
             {
                 result.DefaultsDamaged = true;
-                result.Message = "Capes sync skipped: the default Capes.json could not be read (" + ex.Message + ").";
+                result.Message = name + " sync skipped: the default file could not be read (" + ex.Message + ").";
                 return result;
             }
 
-            CapeMenuEditor.ApplyHeaderTitleOverrides(defaults.Categories);
+            dataset.PrepareForDisplay(defaults);
 
             var defaultIds = new HashSet<string>(
                 defaults.Categories.SelectMany(c => c.Items).Select(i => i.Id).Where(id => !string.IsNullOrEmpty(id)),
@@ -158,7 +163,7 @@ namespace BedrockCosmos.App.MenuEditor
             if (defaultIds.Count == 0)
             {
                 result.DefaultsDamaged = true;
-                result.Message = "Capes sync skipped: the default Capes.json has no items (file looks damaged).";
+                result.Message = name + " sync skipped: the default file has no items (file looks damaged).";
                 return result;
             }
 
@@ -167,25 +172,30 @@ namespace BedrockCosmos.App.MenuEditor
             var addedIds = new HashSet<string>(firstRun ? new string[0] : defaultIds.Where(id => !state.KnownIds.Contains(id)), StringComparer.OrdinalIgnoreCase);
             var removedIds = new HashSet<string>(firstRun ? new string[0] : state.KnownIds.Where(id => !defaultIds.Contains(id)), StringComparer.OrdinalIgnoreCase);
 
-            if (!force && !firstRun && removedIds.Count > Math.Max(10, state.KnownIds.Count / 2))
+            // A default file that suddenly lost most of its nodes (damaged update) leaves saved user menus alone.
+            // Default contents are still recorded, otherwise the nodes would never count as new when they come back.
+            bool suspiciousRemoval = !force && !firstRun && removedIds.Count > Math.Max(10, state.KnownIds.Count / 2);
+            if (suspiciousRemoval)
             {
                 result.DefaultsDamaged = true;
-                result.Message = "Capes sync skipped: " + removedIds.Count + " of " + state.KnownIds.Count +
-                                 " known nodes would be removed, which looks like a bad update.";
-                return result;
+                result.Message = name + " sync: " + removedIds.Count + " of " + state.KnownIds.Count +
+                                 " known nodes are gone from the default file, which looks like a bad or older update. Saved menu left untouched.";
+                removedIds.Clear();
+                addedIds.Clear();
+            }
+            else if (File.Exists(customPath))
+            {
+                SyncCustomFile(dataset, defaults, addedIds, removedIds, autoAddNew, defaultIncludeCounts, result);
             }
 
-            if (File.Exists(customPath))
-                SyncCustomFile(defaults, customPath, addedIds, removedIds, autoAddNew, defaultIncludeCounts, result);
-
-            state.UnseenIds.ExceptWith(removedIds);
+            state.UnseenIds.RemoveWhere(id => !defaultIds.Contains(id));
             state.UnseenIds.UnionWith(addedIds);
             state.KnownIds = defaultIds;
             state.DefaultsStamp = stamp;
             state.Save(statePath);
 
             if (addedIds.Count > 0 || removedIds.Count > 0 || result.Refreshed > 0)
-                result.Message = "Capes sync: " + result.Removed + " removed, " + result.Added + " auto-added, " +
+                result.Message = name + " sync: " + result.Removed + " removed, " + result.Added + " auto-added, " +
                                  result.Refreshed + " refreshed, " +
                                  addedIds.Count + " new in defaults" +
                                  (result.KeptProtected > 0 ? ", " + result.KeptProtected + " protected node(s) kept." : ".");
@@ -193,15 +203,16 @@ namespace BedrockCosmos.App.MenuEditor
             return result;
         }
 
-        private static void SyncCustomFile(ImageDocument defaults, string customPath,
+        private static void SyncCustomFile(MenuDataset dataset, IMenuDocument defaults,
                                            HashSet<string> addedIds, HashSet<string> removedIds,
                                            bool autoAddNew, bool defaultIncludeCounts, Result result)
         {
-            ImageDocument user = ImageDocument.LoadFromMarketplaceJson(File.ReadAllText(customPath));
+            string customPath = dataset.CustomFile;
+            IMenuDocument user = dataset.ParseFile(customPath);
 
             // Read before any title overrides.
-            bool includeCounts = CapeMenuEditor.DetectItemCountInHeaders(user.Categories) ?? defaultIncludeCounts;
-            CapeMenuEditor.ApplyHeaderTitleOverrides(user.Categories);
+            bool includeCounts = dataset.DetectItemCountInHeaders(user) ?? defaultIncludeCounts;
+            dataset.PrepareForDisplay(user);
 
             var keptProtected = new List<ImageItem>();
             result.Removed = user.RemoveItemsById(removedIds, keptProtected);
@@ -220,9 +231,9 @@ namespace BedrockCosmos.App.MenuEditor
                     .Where(x => addedIds.Contains(x.Item.Id) && !alreadyHave.Contains(x.Item.Id))
                     .ToList();
 
-                if (PutNewInNewCapesCategory && placements.Count > 0)
+                if (PutNewInNewCapesCategory && user is ImageDocument capes && placements.Count > 0)
                 {
-                    user.EnsureCategory(NewCapesCategoryName, atTop: true);
+                    capes.EnsureCategory(NewCapesCategoryName, atTop: true);
                     placements = placements.Select(p => (Item: p.Item, CategoryName: NewCapesCategoryName)).ToList();
                 }
 
@@ -235,7 +246,7 @@ namespace BedrockCosmos.App.MenuEditor
             File.Copy(customPath, customPath + ".bak", true);
 
             string temp = customPath + ".tmp";
-            File.WriteAllText(temp, user.ToJson(indented: true, includeItemCountInCategoryName: includeCounts));
+            File.WriteAllText(temp, user.ToJson(includeCounts));
             File.Copy(temp, customPath, true);
             File.Delete(temp);
         }
