@@ -133,6 +133,8 @@
             this.DownloadZipButton = new BedrockCosmos.App.UI.RoundButton();
             this.ExportLogsButton = new BedrockCosmos.App.UI.RoundButton();
             this.EditorNodeStatusTimer = new System.Windows.Forms.Timer(this.components);
+            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc = new System.Windows.Forms.Label();
+            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9 = new System.Windows.Forms.Label();
             this.TopPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.AppIcon)).BeginInit();
             this.TabControl.SuspendLayout();
@@ -1097,9 +1099,9 @@
             this.NodeNameLabel.BackColor = System.Drawing.Color.Transparent;
             this.NodeNameLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.NodeNameLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.NodeNameLabel.Location = new System.Drawing.Point(5, -21);
+            this.NodeNameLabel.Location = new System.Drawing.Point(5, 3);
             this.NodeNameLabel.Name = "NodeNameLabel";
-            this.NodeNameLabel.Size = new System.Drawing.Size(260, 44);
+            this.NodeNameLabel.Size = new System.Drawing.Size(260, 20);
             this.NodeNameLabel.TabIndex = 16;
             this.NodeNameLabel.Text = "Name";
             this.NodeNameLabel.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
@@ -2284,6 +2286,28 @@
             this.EditorNodeStatusTimer.Interval = 5000;
             this.EditorNodeStatusTimer.Tick += new System.EventHandler(this.EditorNodeStatusTimer_Tick);
             // 
+            // object_e667ad02_415f_471e_9b9b_a164a021a3cc
+            // 
+            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.BackColor = System.Drawing.Color.Transparent;
+            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.Location = new System.Drawing.Point(5, -21);
+            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.Name = "object_e667ad02_415f_471e_9b9b_a164a021a3cc";
+            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.Size = new System.Drawing.Size(260, 44);
+            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.TabIndex = 16;
+            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
+            // 
+            // object_fe1a94ab_6108_4d88_be0f_dd36227270e9
+            // 
+            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.BackColor = System.Drawing.Color.Transparent;
+            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.Location = new System.Drawing.Point(5, -21);
+            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.Name = "object_fe1a94ab_6108_4d88_be0f_dd36227270e9";
+            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.Size = new System.Drawing.Size(260, 44);
+            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.TabIndex = 16;
+            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
+            // 
             // MainForm
             // 
             this.AccessibleName = "Bedrock Cosmos";
@@ -2429,6 +2453,8 @@
         private App.UI.RoundButton ShowUnownedSkinPacksButton;
         private App.UI.RoundButton ShowSkinPackAdsButton;
         private App.UI.RoundButton PinSkinPacksToTopButton;
+        private System.Windows.Forms.Label object_e667ad02_415f_471e_9b9b_a164a021a3cc;
+        private System.Windows.Forms.Label object_fe1a94ab_6108_4d88_be0f_dd36227270e9;
     }
 }
 

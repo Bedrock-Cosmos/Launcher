@@ -1539,6 +1539,8 @@ namespace BedrockCosmos
                 SetLoadedStamp(editorContext, FileStamp(ActiveFileOf(Dataset))); // Menu in memory stays as is, it isn't a "changed file" to reload.
                 NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ResetJson");
             }
+
+            UpdateSelectedNodeUI();
         }
 
         private void RenameNodeButton_Click(object sender, EventArgs e)
