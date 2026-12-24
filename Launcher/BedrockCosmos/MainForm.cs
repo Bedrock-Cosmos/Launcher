@@ -787,7 +787,11 @@ namespace BedrockCosmos
                 (ResetNodesButton, "Editor.Operation.Reset"),
                 (MarkAllAsSeenButton, "Editor.Operation.MarkAsSeen"),
                 (ShowWarningDialogsButton, "Editor.Setting.ShowWarningDialogs"),
-                (HdThumbnailsButton, "Editor.Setting.HdThumbnails"));
+                (HdThumbnailsButton, "Editor.Setting.HdThumbnails"),
+                (PinSkinPacksToTopButton, "Editor.Setting.PinSkinPacks"),
+                (ShowSkinPackAdsButton, "Editor.Setting.ShowSkinPackAds"),
+                (ShowUnownedSkinPacksButton, "Editor.Setting.ShowUnownedSkinPacks"),
+                (ShowMarketplacePassSkinPacksButton, "Editor.Setting.ShowMarketplaceSkinPacks"));
 
             ApplyEditorContextTooltips();
 
@@ -1007,6 +1011,7 @@ namespace BedrockCosmos
         {
             var button = sender as Control;
             if (button != null) button.Enabled = false;
+            bool isSkinPackContext = context == EditorContexts.SkinPack;
 
             try
             {
@@ -1019,6 +1024,11 @@ namespace BedrockCosmos
                 TabControl.SelectedTab = MenuEditorPage;
                 LoadEditorMenu(Dataset);
                 UpdateNewBadges();
+
+                PinSkinPacksToTopButton.Visible = isSkinPackContext;
+                ShowSkinPackAdsButton.Visible = isSkinPackContext;
+                ShowUnownedSkinPacksButton.Visible = isSkinPackContext;
+                ShowMarketplacePassSkinPacksButton.Visible = isSkinPackContext;
             }
             finally
             {
@@ -1200,6 +1210,26 @@ namespace BedrockCosmos
 
             if (on) UpdateSelectedNodeUI();
             else NodeUuidLabel.Visible = false;
+        }
+
+        private void PinSkinPacksToTopButton_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void ShowSkinPackAdsButton_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void ShowUnownedSkinPacksButton_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void ShowMarketplacePassSkinPacksButton_Click(object sender, EventArgs e)
+        {
+
         }
 
         private void CapeTreeView_SelectionChanged(object sender, EventArgs e)

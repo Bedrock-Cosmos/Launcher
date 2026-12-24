@@ -75,6 +75,10 @@
             this.LanguageDescriptionLabel = new System.Windows.Forms.Label();
             this.LanguageComboBox = new BedrockCosmos.App.UI.GradientComboBox();
             this.MenuEditorPage = new System.Windows.Forms.TabPage();
+            this.ShowMarketplacePassSkinPacksButton = new BedrockCosmos.App.UI.RoundButton();
+            this.ShowUnownedSkinPacksButton = new BedrockCosmos.App.UI.RoundButton();
+            this.ShowSkinPackAdsButton = new BedrockCosmos.App.UI.RoundButton();
+            this.PinSkinPacksToTopButton = new BedrockCosmos.App.UI.RoundButton();
             this.EditorDescriptionPanel = new System.Windows.Forms.Panel();
             this.NodeRarityComboBox = new BedrockCosmos.App.UI.GradientComboBox();
             this.NodeUuidLabel = new System.Windows.Forms.Label();
@@ -853,6 +857,10 @@
             // MenuEditorPage
             // 
             this.MenuEditorPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.MenuEditorPage.Controls.Add(this.ShowMarketplacePassSkinPacksButton);
+            this.MenuEditorPage.Controls.Add(this.ShowUnownedSkinPacksButton);
+            this.MenuEditorPage.Controls.Add(this.ShowSkinPackAdsButton);
+            this.MenuEditorPage.Controls.Add(this.PinSkinPacksToTopButton);
             this.MenuEditorPage.Controls.Add(this.EditorDescriptionPanel);
             this.MenuEditorPage.Controls.Add(this.EditorNamePanel);
             this.MenuEditorPage.Controls.Add(this.MarkAllAsSeenButton);
@@ -887,6 +895,127 @@
             this.MenuEditorPage.Size = new System.Drawing.Size(816, 440);
             this.MenuEditorPage.TabIndex = 6;
             this.MenuEditorPage.Text = "Menu Editor";
+            // 
+            // ShowMarketplacePassSkinPacksButton
+            // 
+            this.ShowMarketplacePassSkinPacksButton.BackColor = System.Drawing.Color.Transparent;
+            this.ShowMarketplacePassSkinPacksButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("ShowMarketplacePassSkinPacksButton.ButtonImage")));
+            this.ShowMarketplacePassSkinPacksButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.ShowMarketplacePassSkinPacksButton.ButtonImageSize = new System.Drawing.Size(24, 24);
+            this.ShowMarketplacePassSkinPacksButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ShowMarketplacePassSkinPacksButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.ShowMarketplacePassSkinPacksButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.ShowMarketplacePassSkinPacksButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.ShowMarketplacePassSkinPacksButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowMarketplacePassSkinPacksButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowMarketplacePassSkinPacksButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowMarketplacePassSkinPacksButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowMarketplacePassSkinPacksButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.ShowMarketplacePassSkinPacksButton.Location = new System.Drawing.Point(15, 328);
+            this.ShowMarketplacePassSkinPacksButton.MinimumSize = new System.Drawing.Size(30, 30);
+            this.ShowMarketplacePassSkinPacksButton.Name = "ShowMarketplacePassSkinPacksButton";
+            this.ShowMarketplacePassSkinPacksButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.ShowMarketplacePassSkinPacksButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowMarketplacePassSkinPacksButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.ShowMarketplacePassSkinPacksButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowMarketplacePassSkinPacksButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowMarketplacePassSkinPacksButton.Radius = 5;
+            this.ShowMarketplacePassSkinPacksButton.Size = new System.Drawing.Size(32, 32);
+            this.ShowMarketplacePassSkinPacksButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.ShowMarketplacePassSkinPacksButton.TabIndex = 51;
+            this.ShowMarketplacePassSkinPacksButton.TooltipText = "Show Marketplace Pass Skin Packs In Game";
+            this.ShowMarketplacePassSkinPacksButton.Click += new System.EventHandler(this.ShowMarketplacePassSkinPacksButton_Click);
+            // 
+            // ShowUnownedSkinPacksButton
+            // 
+            this.ShowUnownedSkinPacksButton.BackColor = System.Drawing.Color.Transparent;
+            this.ShowUnownedSkinPacksButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("ShowUnownedSkinPacksButton.ButtonImage")));
+            this.ShowUnownedSkinPacksButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.ShowUnownedSkinPacksButton.ButtonImageSize = new System.Drawing.Size(24, 24);
+            this.ShowUnownedSkinPacksButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ShowUnownedSkinPacksButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.ShowUnownedSkinPacksButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.ShowUnownedSkinPacksButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.ShowUnownedSkinPacksButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowUnownedSkinPacksButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowUnownedSkinPacksButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowUnownedSkinPacksButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowUnownedSkinPacksButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.ShowUnownedSkinPacksButton.Location = new System.Drawing.Point(15, 297);
+            this.ShowUnownedSkinPacksButton.MinimumSize = new System.Drawing.Size(30, 30);
+            this.ShowUnownedSkinPacksButton.Name = "ShowUnownedSkinPacksButton";
+            this.ShowUnownedSkinPacksButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.ShowUnownedSkinPacksButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowUnownedSkinPacksButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.ShowUnownedSkinPacksButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowUnownedSkinPacksButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowUnownedSkinPacksButton.Radius = 5;
+            this.ShowUnownedSkinPacksButton.Size = new System.Drawing.Size(32, 32);
+            this.ShowUnownedSkinPacksButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.ShowUnownedSkinPacksButton.TabIndex = 50;
+            this.ShowUnownedSkinPacksButton.TooltipText = "Show Unowned Skin Packs In Game";
+            this.ShowUnownedSkinPacksButton.Click += new System.EventHandler(this.ShowUnownedSkinPacksButton_Click);
+            // 
+            // ShowSkinPackAdsButton
+            // 
+            this.ShowSkinPackAdsButton.BackColor = System.Drawing.Color.Transparent;
+            this.ShowSkinPackAdsButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("ShowSkinPackAdsButton.ButtonImage")));
+            this.ShowSkinPackAdsButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.ShowSkinPackAdsButton.ButtonImageSize = new System.Drawing.Size(24, 24);
+            this.ShowSkinPackAdsButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ShowSkinPackAdsButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.ShowSkinPackAdsButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.ShowSkinPackAdsButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.ShowSkinPackAdsButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowSkinPackAdsButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowSkinPackAdsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowSkinPackAdsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowSkinPackAdsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.ShowSkinPackAdsButton.Location = new System.Drawing.Point(15, 266);
+            this.ShowSkinPackAdsButton.MinimumSize = new System.Drawing.Size(30, 30);
+            this.ShowSkinPackAdsButton.Name = "ShowSkinPackAdsButton";
+            this.ShowSkinPackAdsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.ShowSkinPackAdsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowSkinPackAdsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.ShowSkinPackAdsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ShowSkinPackAdsButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ShowSkinPackAdsButton.Radius = 5;
+            this.ShowSkinPackAdsButton.Size = new System.Drawing.Size(32, 32);
+            this.ShowSkinPackAdsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.ShowSkinPackAdsButton.TabIndex = 49;
+            this.ShowSkinPackAdsButton.TooltipText = "Show Skin Pack Ads In Game";
+            this.ShowSkinPackAdsButton.Click += new System.EventHandler(this.ShowSkinPackAdsButton_Click);
+            // 
+            // PinSkinPacksToTopButton
+            // 
+            this.PinSkinPacksToTopButton.BackColor = System.Drawing.Color.Transparent;
+            this.PinSkinPacksToTopButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("PinSkinPacksToTopButton.ButtonImage")));
+            this.PinSkinPacksToTopButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.PinSkinPacksToTopButton.ButtonImageSize = new System.Drawing.Size(24, 24);
+            this.PinSkinPacksToTopButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.PinSkinPacksToTopButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.PinSkinPacksToTopButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.PinSkinPacksToTopButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.PinSkinPacksToTopButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.PinSkinPacksToTopButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.PinSkinPacksToTopButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.PinSkinPacksToTopButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.PinSkinPacksToTopButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.PinSkinPacksToTopButton.Location = new System.Drawing.Point(15, 235);
+            this.PinSkinPacksToTopButton.MinimumSize = new System.Drawing.Size(30, 30);
+            this.PinSkinPacksToTopButton.Name = "PinSkinPacksToTopButton";
+            this.PinSkinPacksToTopButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.PinSkinPacksToTopButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.PinSkinPacksToTopButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.PinSkinPacksToTopButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.PinSkinPacksToTopButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.PinSkinPacksToTopButton.Radius = 5;
+            this.PinSkinPacksToTopButton.Size = new System.Drawing.Size(32, 32);
+            this.PinSkinPacksToTopButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.PinSkinPacksToTopButton.TabIndex = 48;
+            this.PinSkinPacksToTopButton.TooltipText = "Pin Bedrock Cosmos Skin Packs to Top In Game";
+            this.PinSkinPacksToTopButton.Visible = false;
+            this.PinSkinPacksToTopButton.Click += new System.EventHandler(this.PinSkinPacksToTopButton_Click);
             // 
             // EditorDescriptionPanel
             // 
@@ -990,7 +1119,7 @@
             this.MarkAllAsSeenButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.MarkAllAsSeenButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.MarkAllAsSeenButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.MarkAllAsSeenButton.Location = new System.Drawing.Point(15, 345);
+            this.MarkAllAsSeenButton.Location = new System.Drawing.Point(147, 42);
             this.MarkAllAsSeenButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.MarkAllAsSeenButton.Name = "MarkAllAsSeenButton";
             this.MarkAllAsSeenButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
@@ -2296,6 +2425,10 @@
         private App.UI.NotificationButton SettingsButton;
         private System.Windows.Forms.Panel EditorDescriptionPanel;
         private System.Windows.Forms.Panel EditorNamePanel;
+        private App.UI.RoundButton ShowMarketplacePassSkinPacksButton;
+        private App.UI.RoundButton ShowUnownedSkinPacksButton;
+        private App.UI.RoundButton ShowSkinPackAdsButton;
+        private App.UI.RoundButton PinSkinPacksToTopButton;
     }
 }
 
