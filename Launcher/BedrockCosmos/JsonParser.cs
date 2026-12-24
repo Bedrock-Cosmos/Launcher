@@ -378,34 +378,197 @@ namespace BedrockCosmos
 
         internal static string AppendJsonToSkinPackMenu(string originalJsonContent, string jsonToAppendPath)
         {
+            JsonObject originalJson = JsonNode.Parse(originalJsonContent, null, _parseOptions)?.AsObject();
+            JsonArray rows = originalJson?["result"]?["layout"]?[0]?["rows"]?.AsArray();
+
+            if (rows == null)
+            {
+                CosmosConsole.WriteLine(consoleSender, $"Could not find array at path: 'result.layout[0].rows' in {originalJsonContent}");
+                return originalJsonContent;
+            }
+
+            InsertCosmosSkinPackRow(rows, jsonToAppendPath, SettingsManager.PinSkinPacks);
+
+            if (!SettingsManager.ShowSkinPackAds)
+            {
+                RemoveNavButtonRow(rows, "dr.marketplace.get_more_skins");
+                RemoveSkinPackRow(rows, "dr.header.featured_skins");
+            }
+
+            if (!SettingsManager.ShowUnownedSkinPacks)
+                RemoveSkinPackRow(rows, "dr.classic_skins.purchasable");
+
+            if (!SettingsManager.ShowMarketplacePassSkinPacks)
+                RemoveSkinPackRow(rows, "Marketplace Pass");
+
+            return originalJson.ToJsonString();
+        }
+
+        private static void InsertCosmosSkinPackRow(JsonArray rows, string jsonToAppendPath, bool pinToTop)
+        {
             string dividerPath = PathDefinitions.ResponsesDirectory + @"MainPages\VerticalLineDivider_append.json";
 
-            if (File.Exists(jsonToAppendPath))
+            if (!File.Exists(jsonToAppendPath) || !File.Exists(dividerPath))
             {
-                string dividerToAppendContent = File.ReadAllText(dividerPath); // Method includes divider for skins menu
-                string jsonToAppendContent = File.ReadAllText(jsonToAppendPath);
-                JsonObject originalJson = JsonNode.Parse(originalJsonContent, null, _parseOptions)?.AsObject();
-                JsonObject dividerToAppend = JsonNode.Parse(dividerToAppendContent, null, _parseOptions)?.AsObject();
-                JsonObject jsonToAppend = JsonNode.Parse(jsonToAppendContent, null, _parseOptions)?.AsObject();
-                JsonArray targetArray = originalJson?["result"]?["layout"]?[0]?["rows"]?.AsArray();
+                CosmosConsole.WriteLine(consoleSender, $"One or more files were not found: {jsonToAppendPath} / {dividerPath}");
+                return;
+            }
 
-                if (targetArray != null)
-                {
-                    targetArray.Insert(3, JsonNode.Parse(dividerToAppend.ToJsonString(), null, _parseOptions));
-                    targetArray.Insert(4, JsonNode.Parse(jsonToAppend.ToJsonString(), null, _parseOptions));
-                    return originalJson.ToJsonString();
-                }
-                else
-                {
-                    CosmosConsole.WriteLine(consoleSender, $"Could not find array at path: 'result.layout[0].rows' in {originalJsonContent}");
-                    return originalJsonContent;
-                }
+            JsonObject cosmosRow = JsonNode.Parse(File.ReadAllText(jsonToAppendPath), null, _parseOptions)?.AsObject();
+            JsonObject divider = JsonNode.Parse(File.ReadAllText(dividerPath), null, _parseOptions)?.AsObject();
+
+            if (cosmosRow == null || divider == null)
+            {
+                CosmosConsole.WriteLine(consoleSender, "Could not parse the skin pack row or divider.");
+                return;
+            }
+
+            int customIndex = FindRowByTelemetryId(rows, "dr.classic_skins.custom_skin_section_title");
+
+            if (customIndex == -1)
+            {
+                CosmosConsole.WriteLine(consoleSender, "Could not find the custom skins row, adding Cosmos skin packs to the end.");
+                rows.Add(divider);
+                rows.Add(cosmosRow);
+                return;
+            }
+
+            if (pinToTop)
+            {
+                MoveCustomSkinPackList(rows[customIndex].AsObject(), cosmosRow);
+                rows.Insert(customIndex, cosmosRow);
+                rows.Insert(customIndex + 1, divider);
+                return;
+            }
+
+            int dividerIndex = FindDividerAfter(rows, customIndex);
+
+            if (dividerIndex == -1)
+            {
+                rows.Insert(customIndex + 1, divider);
+                rows.Insert(customIndex + 2, cosmosRow);
             }
             else
             {
-                CosmosConsole.WriteLine(consoleSender, $"File not found: {jsonToAppendPath}");
-                return originalJsonContent;
+                rows.Insert(dividerIndex + 1, cosmosRow);
+                rows.Insert(dividerIndex + 2, divider);
             }
+        }
+
+        // Moves the player's own custom skins list under the Cosmos header.
+        private static void MoveCustomSkinPackList(JsonObject customRow, JsonObject cosmosRow)
+        {
+            JsonArray source = customRow["components"]?.AsArray();
+            JsonArray target = cosmosRow["components"]?.AsArray();
+
+            if (source == null || target == null)
+                return;
+
+            JsonNode ownedList = null;
+            foreach (JsonNode component in source)
+            {
+                if (component?["type"]?.GetValue<string>() == "skinPackListComp" &&
+                    component["isOwned"]?.GetValue<bool>() == true)
+                {
+                    ownedList = component;
+                    break;
+                }
+            }
+
+            if (ownedList == null)
+                return;
+
+            for (int i = target.Count - 1; i >= 0; i--)
+            {
+                if (target[i]?["type"]?.GetValue<string>() == "skinPackListComp")
+                    target.RemoveAt(i);
+            }
+
+            int insertIndex = 0;
+            for (int i = 0; i < target.Count; i++)
+            {
+                if (target[i]?["type"]?.GetValue<string>() == "headerComp")
+                {
+                    insertIndex = i + 1;
+                    break;
+                }
+            }
+
+            // Leaves unowned list in old spot to move the custom skin slot up.
+            int ownedIndex = source.IndexOf(ownedList);
+            source[ownedIndex] = new JsonObject
+            {
+                ["isOwned"] = false,
+                ["type"] = "skinPackListComp",
+                ["$type"] = "SkinPackListComponent"
+            };
+            target.Insert(insertIndex, ownedList);
+        }
+
+        private static void RemoveNavButtonRow(JsonArray rows, string navButtonName)
+        {
+            for (int i = rows.Count - 1; i >= 0; i--)
+            {
+                if (rows[i]?["controlId"]?.GetValue<string>() == "NavButtonRow" &&
+                    rows[i].ToJsonString().Contains($"\"{navButtonName}\""))
+                {
+                    rows.RemoveAt(i);
+                }
+            }
+        }
+
+        // Removes a row along with the divider under it. The last row has none under it,
+        // so the divider above it is removed instead.
+        private static void RemoveSkinPackRow(JsonArray rows, string telemetryId)
+        {
+            int rowIndex = FindRowByTelemetryId(rows, telemetryId);
+
+            if (rowIndex == -1)
+            {
+                CosmosConsole.WriteLine(consoleSender, $"Could not find skin pack row to remove: {telemetryId}");
+                return;
+            }
+
+            rows.RemoveAt(rowIndex);
+
+            // Search forward in case another untitled row sits before the divider.
+            int dividerIndex = FindDividerAfter(rows, rowIndex - 1);
+
+            if (dividerIndex != -1)
+                rows.RemoveAt(dividerIndex);
+            else if (rowIndex > 0 && IsDivider(rows[rowIndex - 1]))
+                rows.RemoveAt(rowIndex - 1);
+        }
+
+        private static int FindRowByTelemetryId(JsonArray rows, string telemetryId)
+        {
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (rows[i]?["telemetryId"]?.GetValue<string>() == telemetryId)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        // Stops at the next titled section, so another section's divider is never picked up.
+        private static int FindDividerAfter(JsonArray rows, int index)
+        {
+            for (int i = index + 1; i < rows.Count; i++)
+            {
+                if (IsDivider(rows[i]))
+                    return i;
+
+                if (rows[i]?["telemetryId"] != null)
+                    break;
+            }
+
+            return -1;
+        }
+
+        private static bool IsDivider(JsonNode row)
+        {
+            return row?["controlId"]?.GetValue<string>() == "VerticalLineDivider";
         }
 
         internal static string AppendJsonToEmotesMenu(string originalJsonContent, string emotesPath, string dividerPath)

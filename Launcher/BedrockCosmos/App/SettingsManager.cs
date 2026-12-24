@@ -78,6 +78,10 @@ namespace BedrockCosmos.App
         private static bool _news = true;
         private static readonly EditorContextSettings _editorCapes = new EditorContextSettings();
         private static readonly EditorContextSettings _editorSkinPacks = new EditorContextSettings();
+        private static bool _pinSkinPacks = true;
+        private static bool _showSkinPackAds = true;
+        private static bool _showUnownedSkinPacks = true;
+        private static bool _showMarketplacePassSkinPacks = true;
         private static int _devMenuClicks = 0;
         private static bool _devMenuEnabled = false;
         private static int _portNumber = 8080;
@@ -130,6 +134,30 @@ namespace BedrockCosmos.App
         internal static EditorContextSettings EditorFor(string context)
         {
             return context == "SkinPack" ? _editorSkinPacks : _editorCapes;
+        }
+
+        internal static bool PinSkinPacks
+        {
+            get { return _pinSkinPacks; }
+            set { _pinSkinPacks = value; SaveSettings(); }
+        }
+
+        internal static bool ShowSkinPackAds
+        {
+            get { return _showSkinPackAds; }
+            set { _showSkinPackAds = value; SaveSettings(); }
+        }
+
+        internal static bool ShowUnownedSkinPacks
+        {
+            get { return _showUnownedSkinPacks; }
+            set { _showUnownedSkinPacks = value; SaveSettings(); }
+        }
+
+        internal static bool ShowMarketplacePassSkinPacks
+        {
+            get { return _showMarketplacePassSkinPacks; }
+            set { _showMarketplacePassSkinPacks = value; SaveSettings(); }
         }
 
         internal static int DevMenuClicks
@@ -213,6 +241,10 @@ namespace BedrockCosmos.App
                 EditorHdThumbnailsSkinPacks = _editorSkinPacks.HdThumbnails,
                 EditorNodeIdsCapes = _editorCapes.NodeIds,
                 EditorNodeIdsSkinPacks = _editorSkinPacks.NodeIds,
+                PinSkinPacks = _pinSkinPacks,
+                ShowSkinPackAds = _showSkinPackAds,
+                ShowUnownedSkinPacks = _showUnownedSkinPacks,
+                ShowMarketplacePassSkinPacks = _showMarketplacePassSkinPacks,
                 PortNumber = _portNumber,
                 DevMenuEnabled = _devMenuEnabled,
                 EnableLogging = _enableLogging,
@@ -242,6 +274,10 @@ namespace BedrockCosmos.App
                     try { _news = settings["News"]?.GetValue<bool>() ?? _news; } catch { }
                     _editorCapes.Load(settings, "Capes");
                     _editorSkinPacks.Load(settings, "SkinPacks");
+                    try { _pinSkinPacks = settings["PinSkinPacks"]?.GetValue<bool>() ?? _pinSkinPacks; } catch { }
+                    try { _showSkinPackAds = settings["ShowSkinPackAds"]?.GetValue<bool>() ?? _showSkinPackAds; } catch { }
+                    try { _showUnownedSkinPacks = settings["ShowUnownedSkinPacks"]?.GetValue<bool>() ?? _showUnownedSkinPacks; } catch { }
+                    try { _showMarketplacePassSkinPacks = settings["ShowMarketplacePassSkinPacks"]?.GetValue<bool>() ?? _showMarketplacePassSkinPacks; } catch { }
                     try { _portNumber = settings["PortNumber"]?.GetValue<int>() ?? _portNumber; } catch { }
                     try { _devMenuEnabled = settings["DevMenuEnabled"]?.GetValue<bool>() ?? _devMenuEnabled; } catch { }
                     try { _enableLogging = settings["EnableLogging"]?.GetValue<bool>() ?? _enableLogging; } catch { }

@@ -929,6 +929,10 @@ namespace BedrockCosmos
             SetToggleColor(ShowWarningDialogsButton, prefs.WarningDialogs);
             SetToggleColor(HdThumbnailsButton, prefs.HdThumbnails);
             SetToggleColor(ShowNodeIdsButton, prefs.NodeIds);
+            SetToggleColor(PinSkinPacksToTopButton, SettingsManager.PinSkinPacks);
+            SetToggleColor(ShowSkinPackAdsButton, SettingsManager.ShowSkinPackAds);
+            SetToggleColor(ShowUnownedSkinPacksButton, SettingsManager.ShowUnownedSkinPacks);
+            SetToggleColor(ShowMarketplacePassSkinPacksButton, SettingsManager.ShowMarketplacePassSkinPacks);
             EditorTreeView.ShowItemCountInHeader = prefs.NodeCount;
             ImageCache.SetHighQuality(prefs.HdThumbnails);
         }
@@ -1214,22 +1218,30 @@ namespace BedrockCosmos
 
         private void PinSkinPacksToTopButton_Click(object sender, EventArgs e)
         {
-
+            bool on = !SettingsManager.PinSkinPacks;
+            SettingsManager.PinSkinPacks = on;
+            SetToggleColor(PinSkinPacksToTopButton, on);
         }
 
         private void ShowSkinPackAdsButton_Click(object sender, EventArgs e)
         {
-
+            bool on = !SettingsManager.ShowSkinPackAds;
+            SettingsManager.ShowSkinPackAds = on;
+            SetToggleColor(ShowSkinPackAdsButton, on);
         }
 
         private void ShowUnownedSkinPacksButton_Click(object sender, EventArgs e)
         {
-
+            bool on = !SettingsManager.ShowUnownedSkinPacks;
+            SettingsManager.ShowUnownedSkinPacks = on;
+            SetToggleColor(ShowUnownedSkinPacksButton, on);
         }
 
         private void ShowMarketplacePassSkinPacksButton_Click(object sender, EventArgs e)
         {
-
+            bool on = !SettingsManager.ShowMarketplacePassSkinPacks;
+            SettingsManager.ShowMarketplacePassSkinPacks = on;
+            SetToggleColor(ShowMarketplacePassSkinPacksButton, on);
         }
 
         private void CapeTreeView_SelectionChanged(object sender, EventArgs e)
