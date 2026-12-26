@@ -1488,7 +1488,7 @@ namespace BedrockCosmos
             int count = EditorTreeView.GetSelectedNodeCount();
             e.Cancel = !Confirm(
                 LanguageHandler.Format("Editor.Delete.Text", count, NodeNoun(count)),
-                LanguageHandler.Get("Editor.Delete.Title"));
+                LanguageHandler.Get("Editor.Operation.Delete"));
         }
 
         private void CapeTreeView_AfterDelete(object sender, NodesEventArgs e)
