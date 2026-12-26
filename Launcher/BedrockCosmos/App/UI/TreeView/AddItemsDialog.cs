@@ -33,6 +33,9 @@ namespace BedrockCosmos.App.UI
         private static readonly Color TextColor = Color.FromArgb(153, 153, 153);
 
         private readonly ImageTreeView _picker;
+        private readonly Panel _footer;
+        private readonly Label _destinationLabel;
+        private readonly bool _pickDestination;
         private readonly DarkComboBox _destination;
         private readonly TextBox _newCategoryBox;
         private readonly Label _summary;
@@ -56,6 +59,7 @@ namespace BedrockCosmos.App.UI
         {
             editorContext = dataset.Context;
             bool pickDestination = dataset.AllowsMultipleCategories;
+            _pickDestination = pickDestination;
             int footerTrim = pickDestination ? 0 : 64; // No destination rows when there's only one category.
             var missing = missingCategories.ToList();
             foreach (var category in missing)
@@ -93,13 +97,12 @@ namespace BedrockCosmos.App.UI
             _picker.LoadData(missing);
             _picker.SelectionChanged += (s, e) => UpdateState();
 
-            var footer = new Panel { Dock = DockStyle.Bottom, Height = 112 - footerTrim };
+            _footer = new Panel { Dock = DockStyle.Bottom, Height = 112 - footerTrim };
 
-            var destinationLabel = new Label
+            _destinationLabel = new Label
             {
                 Text = LanguageHandler.Get("Editor.AddMenu.AddTo"),
                 AutoSize = true,
-                Location = new Point(12, 17),
                 Visible = pickDestination
             };
 
@@ -109,9 +112,6 @@ namespace BedrockCosmos.App.UI
                 FlatStyle = FlatStyle.Flat,
                 BackColor = FieldColor,
                 ForeColor = Color.White,
-                Location = new Point(80, 13),
-                Width = footer.Width - 80 - 12,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Visible = pickDestination
             };
 
@@ -132,46 +132,39 @@ namespace BedrockCosmos.App.UI
                 BorderStyle = BorderStyle.FixedSingle,
                 BackColor = FieldColor,
                 ForeColor = TextColor,
-                Location = new Point(80, 43),
-                Width = footer.Width - 80 - 12,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Visible = false
             };
             _newCategoryBox.TextChanged += (s, e) => UpdateState();
 
             _summary = new Label
             {
-                AutoSize = true,
-                Location = new Point(12, 82 - footerTrim),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
+                AutoSize = false,
+                AutoEllipsis = true,
+                TextAlign = ContentAlignment.MiddleLeft
             };
 
             _cancelButton = new DarkButton
             {
                 Text = LanguageHandler.Get("Editor.AddMenu.Cancel"),
                 DialogResult = DialogResult.Cancel,
-                FlatStyle = FlatStyle.Flat,
-                Size = new Size(95, 28),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Right
+                FlatStyle = FlatStyle.Flat
             };
-            _cancelButton.Location = new Point(footer.Width - 12 - _cancelButton.Width, 76 - footerTrim);
 
             _addButton = new DarkButton
             {
                 Text = LanguageHandler.Get("Editor.AddMenu.AddSelected"),
-                FlatStyle = FlatStyle.Flat,
-                Size = new Size(125, 28),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Right
+                FlatStyle = FlatStyle.Flat
             };
-            _addButton.Location = new Point(_cancelButton.Left - 8 - _addButton.Width, 76 - footerTrim);
             _addButton.Click += AddButton_Click;
 
-            footer.Controls.AddRange(new Control[] { destinationLabel, _destination, _newCategoryBox, _summary, _addButton, _cancelButton });
+            _footer.Controls.AddRange(new Control[] { _destinationLabel, _destination, _newCategoryBox, _summary, _addButton, _cancelButton });
 
             Controls.Add(_picker);
-            Controls.Add(footer);
+            Controls.Add(_footer);
 
-            // All sizes above are 96 DPI values; WinForms scales them from here.
+            _footer.Layout += (s, e) => LayoutFooter();
+            _destination.SizeChanged += (s, e) => LayoutFooter();
+
             AutoScaleDimensions = new SizeF(96f, 96f);
             AutoScaleMode = AutoScaleMode.Dpi;
             ResumeLayout(false);
@@ -189,6 +182,71 @@ namespace BedrockCosmos.App.UI
                 Icon = Owner.Icon;
 
             base.OnLoad(e);
+
+            // Fonts, DPI scaling and control handles are all final at this point.
+            LayoutFooter();
+            GrowMinimumWidth();
+        }
+
+        private void LayoutFooter()
+        {
+            int pad = LogicalToDeviceUnits(12);
+            int gap = LogicalToDeviceUnits(8);
+            int width = _footer.ClientSize.Width;
+
+            int fieldX = FieldLeft();
+            int fieldWidth = Math.Max(0, width - fieldX - pad);
+            _destination.SetBounds(fieldX, LogicalToDeviceUnits(13), fieldWidth, _destination.Height);
+            _destinationLabel.Location = new Point(pad,
+                _destination.Top + (_destination.Height - _destinationLabel.Height) / 2);
+
+            int nameTop = Math.Max(LogicalToDeviceUnits(43), _destination.Bottom + LogicalToDeviceUnits(4));
+            _newCategoryBox.SetBounds(fieldX, nameTop, fieldWidth, _newCategoryBox.PreferredHeight);
+
+            int buttonTop = _pickDestination
+                ? Math.Max(LogicalToDeviceUnits(76), _newCategoryBox.Bottom + gap)
+                : pad;
+            int buttonHeight = Math.Max(LogicalToDeviceUnits(28), Font.Height + LogicalToDeviceUnits(10));
+            int cancelWidth = ButtonWidth(_cancelButton, 95);
+            int addWidth = ButtonWidth(_addButton, 95);
+
+            _cancelButton.SetBounds(width - pad - cancelWidth, buttonTop, cancelWidth, buttonHeight);
+            _addButton.SetBounds(_cancelButton.Left - gap - addWidth, buttonTop, addWidth, buttonHeight);
+
+            // The summary gets the space left of the buttons, with room to wrap to two lines.
+            int summaryHeight = Math.Max(buttonHeight, Font.Height * 2);
+            _summary.SetBounds(pad, buttonTop + (buttonHeight - summaryHeight) / 2,
+                Math.Max(0, _addButton.Left - gap - pad), summaryHeight);
+
+            _footer.Height = buttonTop + buttonHeight + gap;
+        }
+
+        private int FieldLeft()
+        {
+            int minimum = LogicalToDeviceUnits(70);
+            if (!_pickDestination)
+                return minimum;
+
+            return Math.Max(minimum,
+                LogicalToDeviceUnits(12) + _destinationLabel.PreferredWidth + LogicalToDeviceUnits(8));
+        }
+
+        private int ButtonWidth(Button button, int minimum)
+        {
+            int textWidth = TextRenderer.MeasureText(button.Text, button.Font, Size.Empty, TextFormatFlags.NoPadding).Width;
+            return Math.Max(LogicalToDeviceUnits(minimum), textWidth + LogicalToDeviceUnits(24));
+        }
+
+        // Stops long translations from squeezing summary or fields when window is narrowed.
+        private void GrowMinimumWidth()
+        {
+            int buttonRow = ButtonWidth(_addButton, 95) + ButtonWidth(_cancelButton, 95)
+                + LogicalToDeviceUnits(180 + 12 * 2 + 8 * 2); // 180 is kept for summary.
+            int fieldRow = FieldLeft() + LogicalToDeviceUnits(200 + 12);
+            int needed = Math.Max(buttonRow, fieldRow) + Width - ClientSize.Width;
+
+            if (needed > MinimumSize.Width)
+                MinimumSize = new Size(needed, MinimumSize.Height);
         }
 
         private DestinationOption SelectedOption => (DestinationOption)_destination.SelectedItem;
@@ -217,7 +275,7 @@ namespace BedrockCosmos.App.UI
             _summary.ForeColor = TextColor;
             _summary.Text = count == 0
                 ? LanguageHandler.Format("Editor.AddMenu.SelectNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower())
-                : LanguageHandler.Format("Editor.Status.Multiselect", count,  count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
+                : LanguageHandler.Format("Editor.Status.Multiselect", count, count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());
             _addButton.Enabled = count > 0;
         }
 
