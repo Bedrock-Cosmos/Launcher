@@ -28,6 +28,9 @@ namespace BedrockCosmos.App.UI
         [Category("Appearance"), DefaultValue(typeof(Color), "0, 188, 71")]
         public Color NewMarkerColor { get; set; } = Color.FromArgb(0, 188, 71);
 
+        [Category("Appearance"), DefaultValue(typeof(Color), "20, 20, 20")]
+        public Color NewMarkerOutlineColor { get; set; } = Color.FromArgb(20, 20, 20);
+
         [Category("Appearance"), DefaultValue(typeof(Point), "0, 0")]
         public Point NewMarkerOffset
         {
@@ -84,7 +87,7 @@ namespace BedrockCosmos.App.UI
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
             using (var fill = new SolidBrush(NewMarkerColor))
-            using (var outline = new Pen(Color.FromArgb(20, 20, 20), 1.5f))
+            using (var outline = new Pen(NewMarkerOutlineColor, 1.5f))
             {
                 g.FillPolygon(fill, points);
                 g.DrawPolygon(outline, points);

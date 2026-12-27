@@ -28,6 +28,9 @@ namespace BedrockCosmos.App.UI
             public override string ToString() => Text;
         }
 
+        // Optional hook for a host app to restyle the dialog. The defaults below apply without it.
+        public static Action<Control> Styler { get; set; }
+
         private static readonly Color BackgroundColor = Color.FromArgb(20, 20, 20);
         private static readonly Color FieldColor = Color.FromArgb(30, 30, 30);
         private static readonly Color TextColor = Color.FromArgb(153, 153, 153);
@@ -173,6 +176,7 @@ namespace BedrockCosmos.App.UI
             AcceptButton = _addButton;
             CancelButton = _cancelButton;
 
+            Styler?.Invoke(this);
             UpdateState();
         }
 
@@ -272,7 +276,7 @@ namespace BedrockCosmos.App.UI
             int count = GetPickedItems().Count;
 
             _newCategoryBox.Visible = SelectedOption.Kind == DestinationKind.New;
-            _summary.ForeColor = TextColor;
+            _summary.ForeColor = ForeColor;
             _summary.Text = count == 0
                 ? LanguageHandler.Format("Editor.AddMenu.SelectNodes", LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower())
                 : LanguageHandler.Format("Editor.Status.Multiselect", count, count == 1 ? LanguageHandler.Get($"Editor.{editorContext}.Text", 1).ToLower() : LanguageHandler.Get($"Editor.{editorContext}.Text", 0).ToLower());

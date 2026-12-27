@@ -16,9 +16,9 @@ namespace BedrockCosmos.App.UI
 {
     internal sealed class ButtonToolTip : ToolTip
     {
-        private static readonly Color BackgroundColor = Color.FromArgb(30, 30, 30);
-        private static readonly Color BorderColor = Color.FromArgb(60, 60, 60);
-        private static readonly Color TextColor = Color.FromArgb(153, 153, 153);
+        public static Color BackgroundColor { get; set; } = Color.FromArgb(30, 30, 30);
+        public static Color BorderColor { get; set; } = Color.FromArgb(60, 60, 60);
+        public static Color TextColor { get; set; } = Color.FromArgb(153, 153, 153);
 
         private const int PaddingX = 8;
         private const int PaddingY = 5;

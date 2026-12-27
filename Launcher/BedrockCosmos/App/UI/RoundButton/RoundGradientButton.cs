@@ -552,6 +552,9 @@ namespace BedrockCosmos.App.UI
 
         public Color NewMarkerColor { get; set; } = Color.FromArgb(0, 188, 71);
 
+        [Category("Appearance"), DefaultValue(typeof(Color), "20, 20, 20")]
+        public Color NewMarkerOutlineColor { get; set; } = Color.FromArgb(20, 20, 20);
+
         private Point _NewMarkerOffset = Point.Empty;
         private int _NewMarkerSize = 12;
 
@@ -600,7 +603,7 @@ namespace BedrockCosmos.App.UI
             };
 
             using (var fill = new SolidBrush(NewMarkerColor))
-            using (var outline = new Pen(Color.FromArgb(20, 20, 20), 1.5f))
+            using (var outline = new Pen(NewMarkerOutlineColor, 1.5f))
             {
                 g.FillPolygon(fill, points);
                 g.DrawPolygon(outline, points);

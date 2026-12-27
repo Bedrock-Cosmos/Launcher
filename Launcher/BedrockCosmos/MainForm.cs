@@ -29,9 +29,6 @@ namespace BedrockCosmos
 {
     public partial class MainForm : Form
     {
-        // Toggle button colors used by the editor settings buttons.
-        private static readonly Color EditorToggleOn = Color.FromArgb(0, 188, 71);
-        private static readonly Color EditorToggleOff = Color.FromArgb(75, 75, 75);
         private static readonly Version NoVersion = new Version(0, 0, 0, 0);
 
         private ImageDocument capesDocument;
@@ -207,6 +204,12 @@ namespace BedrockCosmos
             t.ButtonNormal = t.ButtonHover = t.ButtonPressed = t.DropdownHover = t.SwitchOn = t.ScrollThumbHover = slate;
             t.SwitchOff = t.ScrollThumb = slateDark;
             t.DropdownHoverText = Color.FromArgb(245, 190, 120);
+            t.AccentHover = Color.FromArgb(255, 170, 45);
+            t.Border = slate;
+            t.PanelInset = Color.FromArgb(8, 14, 26);
+            t.InputBackground = slateDark;
+            t.InputText = orange;
+            t.DisabledText = Color.FromArgb(120, 85, 50);
 
             themes.ExcludeFromIconTint(AppIcon, LaunchButton, AboutButton);
             themes.Apply(this, t);
@@ -1165,7 +1168,7 @@ namespace BedrockCosmos
 
         private static void SetToggleColor(RoundButton button, bool on)
         {
-            button.NormalBackColor = button.HoverBackColor = button.PressedBackColor = on ? EditorToggleOn : EditorToggleOff;
+            button.NormalBackColor = button.HoverBackColor = button.PressedBackColor = on ? ThemeManager.Active.Accent : ThemeManager.Active.ButtonNormal;
         }
 
         private void AutoAddNewNodesButton_Click(object sender, EventArgs e)

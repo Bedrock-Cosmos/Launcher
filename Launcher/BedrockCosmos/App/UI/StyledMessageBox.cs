@@ -39,12 +39,16 @@ namespace BedrockCosmos.App.UI
     public sealed class StyledMessageBox : Form
     {
         // Palette
-        private static readonly Color BackdropColor = Color.FromArgb(20, 20, 20);
-        private static readonly Color BarColor = Color.FromArgb(15, 15, 15);
-        private static readonly Color BorderColor = Color.FromArgb(60, 60, 60);
-        private static readonly Color TextColor = Color.FromArgb(153, 153, 153);
-        private static readonly Color Accent = Color.FromArgb(0, 188, 71);
-        private static readonly Color AccentHover = Color.FromArgb(0, 208, 80);
+        public static Color BackdropColor { get; set; } = Color.FromArgb(20, 20, 20);
+        public static Color BarColor { get; set; } = Color.FromArgb(15, 15, 15);
+        public static Color BorderColor { get; set; } = Color.FromArgb(60, 60, 60);
+        public static Color TextColor { get; set; } = Color.FromArgb(153, 153, 153);
+        public static Color Accent { get; set; } = Color.FromArgb(0, 188, 71);
+        public static Color AccentHover { get; set; } = Color.FromArgb(0, 208, 80);
+
+        public static Color PrimaryTextColor { get; set; } = Color.White;
+        public static Color SecondaryColor { get; set; } = Color.FromArgb(75, 75, 75);
+        public static Color SecondaryFillColor { get; set; } = Color.FromArgb(30, 30, 30);
 
         // Layout (pixels at 100% DPI, scaled automatically). Tweak these to resize every dialog.
         private const int MinDialogWidth = 280;   // Narrowest the dialog can get.
@@ -459,8 +463,8 @@ namespace BedrockCosmos.App.UI
 
         private RoundButton CreateButton(StyledMessageBoxButton item, bool primary)
         {
-            var secondaryBorder = Color.FromArgb(75, 75, 75);
-            var secondaryFill = Color.FromArgb(30, 30, 30);
+            var secondaryBorder = SecondaryColor;
+            var secondaryFill = SecondaryFillColor;
 
             var font = new Font("Segoe UI", ButtonFontSize);
             int textWidth = TextRenderer.MeasureText(item.Text, font).Width;
@@ -484,9 +488,9 @@ namespace BedrockCosmos.App.UI
                 button.HoverBackColor = AccentHover;
                 button.HoverFillColor = AccentHover;
                 button.PressedBackColor = Accent;
-                button.ForeColor = Color.White;
-                button.HoverForeColor = Color.White;
-                button.PressedForeColor = Color.White;
+                button.ForeColor = PrimaryTextColor;
+                button.HoverForeColor = PrimaryTextColor;
+                button.PressedForeColor = PrimaryTextColor;
             }
             else
             {

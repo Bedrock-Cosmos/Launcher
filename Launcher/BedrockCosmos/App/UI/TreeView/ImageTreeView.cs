@@ -1951,11 +1951,20 @@ namespace BedrockCosmos.App.UI
             set { if (_deleteMenuItem != null) _deleteMenuItem.Text = value; }
         }
 
+        public Color MenuBackColor { get; set; } = Color.FromArgb(30, 30, 30);
+        public Color MenuTextColor { get; set; } = Color.FromArgb(153, 153, 153);
+        public Color MenuDisabledTextColor { get; set; } = Color.FromArgb(90, 90, 90);
+        public Color MenuBorderColor { get; set; } = Color.FromArgb(60, 60, 60);
+        public Color MenuHoverColor { get; set; } = Color.FromArgb(75, 75, 75);
+        public Color MenuAccentColor { get; set; } = Color.FromArgb(0, 188, 71);
+        public Color RenameBackColor { get; set; } = Color.FromArgb(45, 45, 45);
+        public Color RenameTextColor { get; set; } = Color.White;
+
         private void BuildContextMenu()
         {
             _contextMenu = new ContextMenuStrip
             {
-                Renderer = new DarkContextMenuRenderer(),
+                Renderer = new DarkContextMenuRenderer(this),
                 ShowImageMargin = false,
                 BackColor = Color.FromArgb(30, 30, 30),
                 Font = new Font("Segoe UI", 9F)
@@ -1989,6 +1998,8 @@ namespace BedrockCosmos.App.UI
             // opens rather than after every selection change (cheaper).
             _contextMenu.Opening += (s, e) =>
             {
+                _contextMenu.BackColor = MenuBackColor;
+
                 bool canCopy = CanCopy;
                 bool canCut = CanCut;
                 bool canPaste = CanPaste;
@@ -2088,48 +2099,51 @@ namespace BedrockCosmos.App.UI
 
         private sealed class DarkContextMenuRenderer : ToolStripProfessionalRenderer
         {
-            private static readonly Color MenuTextColor = Color.FromArgb(153, 153, 153);
-            private static readonly Color MenuDisabledTextColor = Color.FromArgb(90, 90, 90);
+            private readonly ImageTreeView _owner;
 
-            public DarkContextMenuRenderer() : base(new DarkContextMenuColorTable()) { }
+            public DarkContextMenuRenderer(ImageTreeView owner) : base(new DarkContextMenuColorTable(owner)) => _owner = owner;
 
             protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
             {
-                e.TextColor = e.Item.Enabled ? MenuTextColor : MenuDisabledTextColor;
+                e.TextColor = e.Item.Enabled ? _owner.MenuTextColor : _owner.MenuDisabledTextColor;
                 base.OnRenderItemText(e);
             }
 
             protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
             {
-                e.ArrowColor = e.Item.Enabled ? MenuTextColor : MenuDisabledTextColor;
+                e.ArrowColor = e.Item.Enabled ? _owner.MenuTextColor : _owner.MenuDisabledTextColor;
                 base.OnRenderArrow(e);
             }
 
             protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
             {
-                using (var pen = new Pen(Color.FromArgb(60, 60, 60)))
+                using (var pen = new Pen(_owner.MenuBorderColor))
                     e.Graphics.DrawRectangle(pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
             }
 
             protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
             {
                 var bounds = new Rectangle(Point.Empty, e.Item.Size);
-                using (var pen = new Pen(Color.FromArgb(60, 60, 60)))
+                using (var pen = new Pen(_owner.MenuBorderColor))
                     e.Graphics.DrawLine(pen, 4, bounds.Height / 2, bounds.Width - 4, bounds.Height / 2);
             }
         }
 
         private sealed class DarkContextMenuColorTable : ProfessionalColorTable
         {
-            public override Color MenuItemSelected => Color.FromArgb(75, 75, 75);
-            public override Color MenuItemSelectedGradientBegin => Color.FromArgb(75, 75, 75);
-            public override Color MenuItemSelectedGradientEnd => Color.FromArgb(75, 75, 75);
-            public override Color MenuItemBorder => Color.FromArgb(0, 188, 71);
-            public override Color MenuBorder => Color.FromArgb(60, 60, 60);
-            public override Color ToolStripDropDownBackground => Color.FromArgb(30, 30, 30);
-            public override Color ImageMarginGradientBegin => Color.FromArgb(30, 30, 30);
-            public override Color ImageMarginGradientMiddle => Color.FromArgb(30, 30, 30);
-            public override Color ImageMarginGradientEnd => Color.FromArgb(30, 30, 30);
+            private readonly ImageTreeView _owner;
+
+            public DarkContextMenuColorTable(ImageTreeView owner) => _owner = owner;
+
+            public override Color MenuItemSelected => _owner.MenuHoverColor;
+            public override Color MenuItemSelectedGradientBegin => _owner.MenuHoverColor;
+            public override Color MenuItemSelectedGradientEnd => _owner.MenuHoverColor;
+            public override Color MenuItemBorder => _owner.MenuAccentColor;
+            public override Color MenuBorder => _owner.MenuBorderColor;
+            public override Color ToolStripDropDownBackground => _owner.MenuBackColor;
+            public override Color ImageMarginGradientBegin => _owner.MenuBackColor;
+            public override Color ImageMarginGradientMiddle => _owner.MenuBackColor;
+            public override Color ImageMarginGradientEnd => _owner.MenuBackColor;
         }
 
         #endregion
@@ -2235,8 +2249,8 @@ namespace BedrockCosmos.App.UI
             _renameTextBox = new TextBox
             {
                 BorderStyle = BorderStyle.FixedSingle,
-                BackColor = Color.FromArgb(45, 45, 45),
-                ForeColor = Color.White,
+                BackColor = RenameBackColor,
+                ForeColor = RenameTextColor,
                 Font = _renameFont,
                 Text = currentText,
                 TextAlign = centered ? HorizontalAlignment.Center : HorizontalAlignment.Left,

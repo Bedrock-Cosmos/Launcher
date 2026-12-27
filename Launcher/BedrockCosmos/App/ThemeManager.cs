@@ -54,6 +54,11 @@ namespace BedrockCosmos.App
         public Color RarityRare { get; set; } = Color.FromArgb(52, 120, 246);
         public Color RarityEpic { get; set; } = Color.FromArgb(163, 73, 214);
         public Color RarityLegendary { get; set; } = Color.FromArgb(240, 180, 30);
+        public Color AccentHover { get; set; } = Color.FromArgb(0, 208, 80); // Primary dialog button hover.
+        public Color PanelInset { get; set; } = Color.FromArgb(22, 22, 22); // Editor description panel, idle tree nodes.
+        public Color InputBackground { get; set; } = Color.FromArgb(45, 45, 45); // Inline rename box.
+        public Color InputText { get; set; } = Color.White;
+        public Color DisabledText { get; set; } = Color.FromArgb(90, 90, 90);
         public Color? IconColor { get; set; } = null;
         public static Theme Dark => new Theme();
 
@@ -65,6 +70,12 @@ namespace BedrockCosmos.App
         private readonly Dictionary<Control, Image> _originals = new Dictionary<Control, Image>();
         private readonly Dictionary<Control, Image> _tinted = new Dictionary<Control, Image>();
         private readonly HashSet<Control> _noTint = new HashSet<Control>(); // Whitelisted from icon tinting.
+
+        private static readonly Theme _fallback = Theme.Dark;
+        private static Theme _active;
+
+        // For app code that recolors controls after Apply (editor toggle buttons).
+        public static Theme Active => _active ?? _fallback;
 
         public Theme Current { get; private set; }
         public event EventHandler ThemeChanged;
@@ -81,6 +92,8 @@ namespace BedrockCosmos.App
             if (theme == null) throw new ArgumentNullException(nameof(theme));
 
             Current = theme;
+            _active = theme;
+            ApplyToPopups(theme);
 
             root.SuspendLayout();
             try { ApplyRecursive(root, theme); }
@@ -89,6 +102,30 @@ namespace BedrockCosmos.App
             root.Invalidate(true); // Custom-drawn controls repaint with new colors.
 
             ThemeChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        // Separate method since outside of main control.
+        private void ApplyToPopups(Theme t)
+        {
+            StyledMessageBox.BackdropColor = t.Background;
+            StyledMessageBox.BarColor = t.BackgroundDeep;
+            StyledMessageBox.BorderColor = t.Border;
+            StyledMessageBox.TextColor = t.Text;
+            StyledMessageBox.Accent = t.Accent;
+            StyledMessageBox.AccentHover = t.AccentHover;
+            StyledMessageBox.PrimaryTextColor = t.TextOnAccent;
+            StyledMessageBox.SecondaryColor = t.ButtonNormal;
+            StyledMessageBox.SecondaryFillColor = t.Surface;
+
+            ButtonToolTip.BackgroundColor = t.Surface;
+            ButtonToolTip.BorderColor = t.Border;
+            ButtonToolTip.TextColor = t.Text;
+
+            AddItemsDialog.Styler = dialog =>
+            {
+                dialog.ForeColor = t.Text;
+                ApplyRecursive(dialog, t);
+            };
         }
 
         private void ApplyRecursive(Control c, Theme t)
@@ -115,6 +152,9 @@ namespace BedrockCosmos.App
                     gb.HoverBackColor = t.Accent;
                     gb.HoverFillColor = t.Accent;
                     gb.PressedBackColor = t.Accent;
+                    gb.NewMarkerColor = t.Accent;
+                    gb.NewMarkerOutlineColor = t.Background;
+                    gb.DisabledOverlayColor = Color.FromArgb(160, t.Background);
                     gb.ForeColor = t.TextOnAccent;
                     gb.HoverForeColor = t.TextOnAccent;
                     gb.PressedForeColor = t.TextOnAccent;
@@ -127,6 +167,9 @@ namespace BedrockCosmos.App
                     rb.HoverBackColor = t.ButtonHover;
                     rb.HoverFillColor = t.ButtonHover;
                     rb.PressedBackColor = t.ButtonPressed;
+                    rb.NewMarkerColor = t.Accent;
+                    rb.NewMarkerOutlineColor = t.Background;
+                    rb.DisabledOverlayColor = Color.FromArgb(160, t.Background);
                     rb.ForeColor = t.Text;
                     rb.HoverForeColor = t.Text;
                     rb.PressedForeColor = t.Text;
@@ -158,7 +201,19 @@ namespace BedrockCosmos.App
 
                 case ImageTreeView tv:
                     tv.BackColor = t.Background;
-                    tv.IdleBackColor = t.Background;
+                    tv.IdleBackColor = t.PanelInset;
+                    tv.MenuBackColor = t.Surface;
+                    tv.MenuTextColor = t.Text;
+                    tv.MenuDisabledTextColor = t.DisabledText;
+                    tv.MenuBorderColor = t.Border;
+                    tv.MenuHoverColor = t.ButtonHover;
+                    tv.MenuAccentColor = t.Accent;
+                    tv.RenameBackColor = t.InputBackground;
+                    tv.RenameTextColor = t.InputText;
+                    tv.SearchBarBackColor = t.Surface;
+                    tv.SearchBarTextColor = t.Text;
+                    tv.SearchBarBorderColor = t.Border;
+                    tv.SearchBarIconColor = t.Text;
                     tv.IdleBorderColor = t.Border;
                     tv.TrackColor = t.Surface;
                     tv.ThumbColor = t.ScrollThumb;
@@ -187,9 +242,34 @@ namespace BedrockCosmos.App
                     l.ForeColor = t.Text;
                     break;
 
+                case DarkButton db:
+                    db.FillColor = t.Surface;
+                    db.HoverFillColor = t.ButtonHover;
+                    db.PressedFillColor = t.ButtonPressed;
+                    db.TextColor = t.Text;
+                    db.BorderColor = db.FocusBorderColor = t.Border;
+                    db.DisabledFillColor = t.Background;
+                    db.DisabledTextColor = t.DisabledText;
+                    db.DisabledBorderColor = t.Border;
+                    break;
+
+                case DarkComboBox dc:
+                    dc.FieldColor = dc.BackColor = t.Surface;
+                    dc.TextColor = dc.ForeColor = t.Text;
+                    dc.HoverItemColor = t.DropdownHover;
+                    dc.BorderColor = dc.FocusBorderColor = t.Border;
+                    dc.HoverBorderColor = t.ComboBorder;
+                    break;
+
                 case Button b:
+                    if (b is NotificationButton nb)
+                    {
+                        nb.NewMarkerColor = t.Accent;
+                        nb.NewMarkerOutlineColor = t.Background;
+                    }
+
                     // Handling for transparent vs colored button backgrounds.
-                    bool inTitleBar = b.Parent != null && b.Parent.GetType() == typeof(Panel);
+                    bool inTitleBar = b.Parent != null && b.Parent.Name == "TopPanel";
                     Color edge = inTitleBar ? t.BackgroundDeep : t.Background;
                     b.FlatAppearance.BorderColor = edge;
                     if (inTitleBar)
@@ -214,8 +294,37 @@ namespace BedrockCosmos.App
                     rtb.ForeColor = t.ConsoleText;
                     break;
 
-                case Panel p: // Title bar.
-                    p.BackColor = t.BackgroundDeep;
+                case CustomScrollBarPanel sp: // Keeps see-through background.
+                    sp.TrackColor = Color.FromArgb(90, t.Surface);
+                    sp.ThumbColor = t.ScrollThumb;
+                    sp.ThumbHoverColor = t.ScrollThumbHover;
+                    break;
+
+                case Panel p:
+                    if (p.Name == "TopPanel") p.BackColor = t.BackgroundDeep;
+                    else if (p.Name == "EditorNamePanel") p.BackColor = t.Surface;
+                    else if (p.Name == "EditorDescriptionPanel") p.BackColor = t.PanelInset;
+                    else if (p.BackColor.A == 255) p.BackColor = t.Background;
+                    break;
+
+                case NumericUpDown n:
+                    n.BackColor = t.Surface;
+                    n.ForeColor = t.Text;
+                    break;
+
+                // Tree view colors its own search/rename boxes.
+                case TextBox tb when !(tb.Parent is ImageTreeView):
+                    tb.BackColor = t.Surface;
+                    tb.ForeColor = t.Text;
+                    break;
+
+                case TransparentTabControl _:
+                    break;
+
+                default:
+                    // List anything this manager doesn't know if debug.
+                    if (!(c.Parent is ImageTreeView) && !(c.Parent is NumericUpDown))
+                        System.Diagnostics.Debug.WriteLine($"ThemeManager: no theme rule for {c.GetType().Name} '{c.Name}'");
                     break;
             }
         }
