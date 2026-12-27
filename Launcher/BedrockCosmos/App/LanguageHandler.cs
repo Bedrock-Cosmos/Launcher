@@ -173,16 +173,26 @@ namespace BedrockCosmos.App
             }
         }
 
-        private static void WriteMissingTranslationReport(string languageCode)
+        public static void WriteMissingTranslationReport()
         {
+            string translationsDir = Path.Combine(PathDefinitions.MiscDirectory, @"MissingTranslations\");
+
             try
             {
                 if (!Directory.Exists(PathDefinitions.MiscDirectory))
                     Directory.CreateDirectory(PathDefinitions.MiscDirectory);
 
-                string path = Path.Combine(PathDefinitions.MiscDirectory, "MissingTranslations." + languageCode + ".txt");
-                var missingKeys = GetMissingKeys(languageCode);
-                File.WriteAllLines(path, missingKeys);
+                if (!Directory.Exists(translationsDir))
+                    Directory.CreateDirectory(translationsDir);
+
+                foreach (var pair in Languages)
+                {
+                    string path = Path.Combine(translationsDir, pair.Value + ".txt");
+                    var missingKeys = GetMissingKeys(pair.Value);
+                    File.WriteAllLines(path, missingKeys);
+                }
+
+                CosmosConsole.WriteLine($"Saved missing translation reports to {translationsDir}");
             }
             catch
             {

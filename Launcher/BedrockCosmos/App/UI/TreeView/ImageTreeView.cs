@@ -26,6 +26,9 @@ namespace BedrockCosmos.App.UI
     {
         #region Events
 
+        // A readable line for each completed edit, for the host app to log.
+        public event Action<string> OperationPerformed;
+
         public event EventHandler SelectionChanged;
         public event EventHandler DataChanged;
 
@@ -2355,6 +2358,7 @@ namespace BedrockCosmos.App.UI
             DataChanged?.Invoke(this, EventArgs.Empty);
 
             OnAfterRename(new RenameEventArgs(target, oldName, newText));
+            Report($"Renamed {(target is ImageCategory ? "category" : "node")} '{oldName}' to '{newText}'.");
         }
 
         private void CancelRename() => RemoveRenameBox();
@@ -2757,6 +2761,8 @@ namespace BedrockCosmos.App.UI
             else if (_dropTargetCategory != null && _draggedItems != null && _draggedItems.Count > 0)
             {
                 List<ImageItem> affectedItems;
+                string source = Describe(_draggedItems);
+                string before = Signature(_draggedItems);
 
                 if (copy)
                 {
@@ -2786,6 +2792,9 @@ namespace BedrockCosmos.App.UI
                 ScrollNodesIntoView(affectedItems);
                 SelectionChanged?.Invoke(this, EventArgs.Empty);
                 DataChanged?.Invoke(this, EventArgs.Empty);
+
+                if (copy || Signature(affectedItems) != before)
+                    Report($"{(copy ? "Drag-copied" : "Dragged")} {source} to {NewNodeLocation(affectedItems)}.");
             }
 
             EndDragState();
@@ -2798,6 +2807,8 @@ namespace BedrockCosmos.App.UI
                 return;
 
             List<ImageCategory> affectedCategories;
+            string source = Describe(_draggedCategories);
+            string before = Signature(_draggedCategories);
 
             if (copy)
             {
@@ -2836,6 +2847,9 @@ namespace BedrockCosmos.App.UI
             ScrollNodesIntoView(affectedCategories);
             SelectionChanged?.Invoke(this, EventArgs.Empty);
             DataChanged?.Invoke(this, EventArgs.Empty);
+
+            if (copy || Signature(affectedCategories) != before)
+                Report($"{(copy ? "Drag-copied" : "Dragged")} {source} to {NewNodeLocation(affectedCategories)}.");
         }
 
         // Walks forward from rawAnchor to nearest item that isn't itself one that's being removed.
@@ -2996,6 +3010,7 @@ namespace BedrockCosmos.App.UI
             Invalidate();
 
             OnAfterCopy(new NodesEventArgs(targets));
+            Report($"Copied {Describe(targets)}.");
         }
 
         public void CutSelection()
@@ -3015,6 +3030,7 @@ namespace BedrockCosmos.App.UI
             Invalidate();
 
             OnAfterCut(new NodesEventArgs(targets));
+            Report($"Cut {Describe(targets)}.");
         }
 
         public void Paste()
@@ -3073,6 +3089,7 @@ namespace BedrockCosmos.App.UI
             var clipboardCategories = _clipboard.OfType<ImageCategory>().ToList();
             var clipboardItems = _clipboard.OfType<ImageItem>().ToList();
             var pastedNodes = new List<object>();
+            string source = Describe(_clipboard);
 
             if (_clipboardIsCut)
             {
@@ -3131,6 +3148,7 @@ namespace BedrockCosmos.App.UI
             DataChanged?.Invoke(this, EventArgs.Empty);
 
             OnAfterPaste(new PasteEventArgs(pastedNodes, wasCut));
+            Report($"Pasted {(wasCut ? "cut" : "copied")} {source} into {NewNodeLocation(pastedNodes)}.");
         }
 
         #endregion
@@ -3354,6 +3372,7 @@ namespace BedrockCosmos.App.UI
 
             Invalidate();
             DataChanged?.Invoke(this, EventArgs.Empty);
+            Report($"Set rarity of {Describe(_selectionOrder)} to {rarity}.");
         }
 
         // Sets the rarity of a specific node.
@@ -3364,6 +3383,7 @@ namespace BedrockCosmos.App.UI
 
             Invalidate();
             DataChanged?.Invoke(this, EventArgs.Empty);
+            Report($"Set rarity of {Describe(new[] { item })} to {rarity}.");
         }
 
         private bool SetItemRarityCore(ImageItem item, ItemRarity rarity)
@@ -3445,6 +3465,7 @@ namespace BedrockCosmos.App.UI
 
             Invalidate();
             DataChanged?.Invoke(this, EventArgs.Empty);
+            Report($"{(enabled ? "Enabled" : "Disabled")} {Describe(_selectionOrder)}.");
         }
 
         // Flips enabled state on current selection.
@@ -3470,6 +3491,7 @@ namespace BedrockCosmos.App.UI
 
             Invalidate();
             DataChanged?.Invoke(this, EventArgs.Empty);
+            Report($"Toggled the enabled state of {Describe(_selectionOrder)}.");
         }
 
         public void SetCategoryEnabled(ImageCategory category, bool enabled)
@@ -3486,6 +3508,7 @@ namespace BedrockCosmos.App.UI
 
             Invalidate();
             DataChanged?.Invoke(this, EventArgs.Empty);
+            Report($"{(enabled ? "Enabled" : "Disabled")} {Describe(new[] { category })}.");
         }
 
         public void ToggleCategoryEnabledState(ImageCategory category)
@@ -3498,6 +3521,7 @@ namespace BedrockCosmos.App.UI
 
             Invalidate();
             DataChanged?.Invoke(this, EventArgs.Empty);
+            Report($"{(category.Items.All(i => i.IsEnabled) ? "Enabled" : "Disabled")} {Describe(new[] { category })}.");
         }
 
         private static bool SetItemEnabledCore(ImageItem item, bool enabled)
@@ -3532,6 +3556,8 @@ namespace BedrockCosmos.App.UI
 
         private void MoveSelected(int direction)
         {
+            string before = Signature(_selectionOrder);
+
             var selectedCategories = new HashSet<ImageCategory>(SelectedCategories);
             if (selectedCategories.Count > 0)
                 MoveWithinList(_categories, selectedCategories, direction);
@@ -3547,6 +3573,13 @@ namespace BedrockCosmos.App.UI
             ScrollNodesIntoView(_selectionOrder);
             Invalidate();
             DataChanged?.Invoke(this, EventArgs.Empty);
+
+            if (Signature(_selectionOrder) != before)
+            {
+                bool onlyCategories = _selectionOrder.All(n => n is ImageCategory);
+                string way = direction < 0 ? (onlyCategories ? "up" : "left") : (onlyCategories ? "down" : "right");
+                Report($"Moved {Describe(_selectionOrder)} {way} with button to {NewNodeLocation(_selectionOrder)}.");
+            }
         }
 
         private static void MoveWithinList<T>(List<T> list, HashSet<T> selected, int direction)
@@ -3583,6 +3616,8 @@ namespace BedrockCosmos.App.UI
 
         private void MoveSelectedToEdge(bool toTop)
         {
+            string before = Signature(_selectionOrder);
+
             var selectedCategoriesInOrder = _selectionOrder.OfType<ImageCategory>().ToList();
             if (selectedCategoriesInOrder.Count > 0)
                 MoveToEdge(_categories, selectedCategoriesInOrder, toTop);
@@ -3598,6 +3633,9 @@ namespace BedrockCosmos.App.UI
             ScrollNodesIntoView(_selectionOrder);
             Invalidate();
             DataChanged?.Invoke(this, EventArgs.Empty);
+
+            if (Signature(_selectionOrder) != before)
+                Report($"Moved {Describe(_selectionOrder)} to the {(toTop ? "start" : "back")} with button, now at {NewNodeLocation(_selectionOrder)}.");
         }
 
         private static void MoveToEdge<T>(List<T> list, List<T> selectedInOrder, bool toTop)
@@ -3608,6 +3646,80 @@ namespace BedrockCosmos.App.UI
             if (toTop) list.InsertRange(0, selectedInOrder);
             else list.AddRange(selectedInOrder);
         }
+
+        #endregion
+
+        #region Operation descriptions
+
+        private void Report(string message) => OperationPerformed?.Invoke(message);
+
+        // For logging, names 1 node and uses count if multiple.
+        private static string Describe(IEnumerable<object> nodes)
+        {
+            var list = nodes.ToList();
+
+            if (list.Count == 1)
+            {
+                if (list[0] is ImageCategory only)
+                    return $"category '{only.Name}' ({Count(only.Items.Count, "node", "nodes")})";
+
+                return $"node '{((ImageItem)list[0]).Title}'";
+            }
+
+            int categories = list.OfType<ImageCategory>().Count();
+            int items = list.Count - categories;
+
+            if (categories == 0) return Count(items, "node", "nodes");
+            if (items == 0) return Count(categories, "category", "categories");
+            return $"{Count(categories, "category", "categories")} and {Count(items, "node", "nodes")}";
+        }
+
+        private static string Count(int count, string one, string many) => $"{count} {(count == 1 ? one : many)}";
+
+        // Where nodes are now, using positions starting at 1.
+        private string NewNodeLocation(IEnumerable<object> nodes)
+        {
+            var list = nodes.ToList();
+            var parts = new List<string>();
+
+            var categories = list.OfType<ImageCategory>().ToList();
+            if (categories.Count > 0)
+                parts.Add($"category list {Positions(categories.Select(c => _categories.IndexOf(c) + 1), _categories.Count)}");
+
+            var groups = list.OfType<ImageItem>()
+                .Where(item => _parentMap.ContainsKey(item))
+                .GroupBy(item => _parentMap[item]);
+
+            foreach (var group in groups)
+                parts.Add($"category '{group.Key.Name}' {Positions(group.Select(i => group.Key.Items.IndexOf(i) + 1), group.Key.Items.Count)}");
+
+            return string.Join("; ", parts);
+        }
+
+        private static string Positions(IEnumerable<int> positions, int total)
+        {
+            var sorted = positions.OrderBy(p => p).ToList();
+
+            if (sorted.Count == 1)
+                return $"position {sorted[0]} of {total}";
+
+            if (sorted[sorted.Count - 1] - sorted[0] == sorted.Count - 1)
+                return $"positions {sorted[0]}-{sorted[sorted.Count - 1]} of {total}";
+
+            return $"{sorted.Count} positions starting at {sorted[0]} of {total}";
+        }
+
+        // Can be used to not log moves without changes.
+        private string Signature(IEnumerable<object> nodes) => string.Join("|", nodes.Select(node =>
+        {
+            if (node is ImageCategory category)
+                return _categories.IndexOf(category).ToString();
+
+            var item = (ImageItem)node;
+            return _parentMap.TryGetValue(item, out var owner)
+                ? $"{_categories.IndexOf(owner)}:{owner.Items.IndexOf(item)}"
+                : "";
+        }));
 
         #endregion
 
@@ -3636,6 +3748,7 @@ namespace BedrockCosmos.App.UI
             ScrollNodeIntoView(category);
             Invalidate();
             DataChanged?.Invoke(this, EventArgs.Empty);
+            Report($"Added category '{category.Name}' at {NewNodeLocation(new[] { category })}.");
             return category;
         }
 
@@ -3700,6 +3813,8 @@ namespace BedrockCosmos.App.UI
             if (before.Cancel)
                 return false;
 
+            string deleted = Describe(targets); // Before nodes are removed.
+
             foreach (var category in targets.OfType<ImageCategory>())
             {
                 foreach (var item in category.Items)
@@ -3723,6 +3838,7 @@ namespace BedrockCosmos.App.UI
             DataChanged?.Invoke(this, EventArgs.Empty);
 
             OnAfterDelete(new NodesEventArgs(targets));
+            Report($"Deleted {deleted}.");
             return true;
         }
 

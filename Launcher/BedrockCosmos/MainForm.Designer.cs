@@ -117,6 +117,9 @@
             this.CancelUpdateButton = new BedrockCosmos.App.UI.RoundButton();
             this.UpdateButton = new BedrockCosmos.App.UI.RoundButton();
             this.DevPage = new System.Windows.Forms.TabPage();
+            this.GetMissingTextsButton = new BedrockCosmos.App.UI.RoundButton();
+            this.ResetResponseUpdatesButton = new BedrockCosmos.App.UI.RoundButton();
+            this.ClearSyncStatesButton = new BedrockCosmos.App.UI.RoundButton();
             this.PortNumberUpDown = new System.Windows.Forms.NumericUpDown();
             this.PortNumberLabel = new System.Windows.Forms.Label();
             this.DetailedLoggingLabel = new System.Windows.Forms.Label();
@@ -133,8 +136,6 @@
             this.DownloadZipButton = new BedrockCosmos.App.UI.RoundButton();
             this.ExportLogsButton = new BedrockCosmos.App.UI.RoundButton();
             this.EditorNodeStatusTimer = new System.Windows.Forms.Timer(this.components);
-            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc = new System.Windows.Forms.Label();
-            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9 = new System.Windows.Forms.Label();
             this.TopPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.AppIcon)).BeginInit();
             this.TabControl.SuspendLayout();
@@ -325,7 +326,7 @@
             // LaunchButton
             // 
             this.LaunchButton.BackColor = System.Drawing.Color.Transparent;
-            this.LaunchButton.ButtonImage = null;
+            this.LaunchButton.ButtonImage = ((System.Drawing.Image)(resources.GetObject("LaunchButton.ButtonImage")));
             this.LaunchButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.LaunchButton.ButtonImageSize = new System.Drawing.Size(0, 0);
             this.LaunchButton.Cursor = System.Windows.Forms.Cursors.Hand;
@@ -1645,10 +1646,18 @@
             this.EditorTreeView.ItemTitleColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.EditorTreeView.LegendaryRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(180)))), ((int)(((byte)(30)))));
             this.EditorTreeView.Location = new System.Drawing.Point(54, 80);
+            this.EditorTreeView.MenuAccentColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.EditorTreeView.MenuBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.EditorTreeView.MenuBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
+            this.EditorTreeView.MenuDisabledTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(90)))), ((int)(((byte)(90)))), ((int)(((byte)(90)))));
+            this.EditorTreeView.MenuHoverColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.EditorTreeView.MenuTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.EditorTreeView.Name = "EditorTreeView";
             this.EditorTreeView.NewMarker = BedrockCosmos.App.UI.NewMarkerMode.UntilClicked;
             this.EditorTreeView.PastePlacement = BedrockCosmos.App.UI.ImageTreeView.PastePosition.Left;
             this.EditorTreeView.RareRarityColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(120)))), ((int)(((byte)(246)))));
+            this.EditorTreeView.RenameBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(45)))));
+            this.EditorTreeView.RenameTextColor = System.Drawing.Color.White;
             this.EditorTreeView.SearchBarBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
             this.EditorTreeView.SearchBarBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.EditorTreeView.SearchBarIconColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
@@ -1939,6 +1948,9 @@
             // DevPage
             // 
             this.DevPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.DevPage.Controls.Add(this.GetMissingTextsButton);
+            this.DevPage.Controls.Add(this.ResetResponseUpdatesButton);
+            this.DevPage.Controls.Add(this.ClearSyncStatesButton);
             this.DevPage.Controls.Add(this.PortNumberUpDown);
             this.DevPage.Controls.Add(this.PortNumberLabel);
             this.DevPage.Controls.Add(this.DetailedLoggingLabel);
@@ -1959,6 +1971,96 @@
             this.DevPage.Size = new System.Drawing.Size(816, 440);
             this.DevPage.TabIndex = 2;
             this.DevPage.Text = "Dev";
+            // 
+            // GetMissingTextsButton
+            // 
+            this.GetMissingTextsButton.BackColor = System.Drawing.Color.Transparent;
+            this.GetMissingTextsButton.ButtonImage = null;
+            this.GetMissingTextsButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.GetMissingTextsButton.ButtonImageSize = new System.Drawing.Size(0, 0);
+            this.GetMissingTextsButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.GetMissingTextsButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.GetMissingTextsButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.GetMissingTextsButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.GetMissingTextsButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.GetMissingTextsButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.GetMissingTextsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.GetMissingTextsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.GetMissingTextsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.GetMissingTextsButton.Location = new System.Drawing.Point(19, 168);
+            this.GetMissingTextsButton.MinimumSize = new System.Drawing.Size(10, 10);
+            this.GetMissingTextsButton.Name = "GetMissingTextsButton";
+            this.GetMissingTextsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.GetMissingTextsButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.GetMissingTextsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.GetMissingTextsButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.GetMissingTextsButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.GetMissingTextsButton.Radius = 5;
+            this.GetMissingTextsButton.Size = new System.Drawing.Size(144, 32);
+            this.GetMissingTextsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.GetMissingTextsButton.TabIndex = 23;
+            this.GetMissingTextsButton.Text = "Get Missing Texts";
+            this.GetMissingTextsButton.Click += new System.EventHandler(this.GetMissingTextsButton_Click);
+            // 
+            // ResetResponseUpdatesButton
+            // 
+            this.ResetResponseUpdatesButton.BackColor = System.Drawing.Color.Transparent;
+            this.ResetResponseUpdatesButton.ButtonImage = null;
+            this.ResetResponseUpdatesButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.ResetResponseUpdatesButton.ButtonImageSize = new System.Drawing.Size(0, 0);
+            this.ResetResponseUpdatesButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ResetResponseUpdatesButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.ResetResponseUpdatesButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.ResetResponseUpdatesButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.ResetResponseUpdatesButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ResetResponseUpdatesButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ResetResponseUpdatesButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ResetResponseUpdatesButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ResetResponseUpdatesButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.ResetResponseUpdatesButton.Location = new System.Drawing.Point(19, 200);
+            this.ResetResponseUpdatesButton.MinimumSize = new System.Drawing.Size(10, 10);
+            this.ResetResponseUpdatesButton.Name = "ResetResponseUpdatesButton";
+            this.ResetResponseUpdatesButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.ResetResponseUpdatesButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ResetResponseUpdatesButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.ResetResponseUpdatesButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ResetResponseUpdatesButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ResetResponseUpdatesButton.Radius = 5;
+            this.ResetResponseUpdatesButton.Size = new System.Drawing.Size(144, 32);
+            this.ResetResponseUpdatesButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.ResetResponseUpdatesButton.TabIndex = 22;
+            this.ResetResponseUpdatesButton.Text = "Reset Resp. Updates";
+            this.ResetResponseUpdatesButton.Click += new System.EventHandler(this.ResetResponseUpdatesButton_Click);
+            // 
+            // ClearSyncStatesButton
+            // 
+            this.ClearSyncStatesButton.BackColor = System.Drawing.Color.Transparent;
+            this.ClearSyncStatesButton.ButtonImage = null;
+            this.ClearSyncStatesButton.ButtonImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.ClearSyncStatesButton.ButtonImageSize = new System.Drawing.Size(0, 0);
+            this.ClearSyncStatesButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ClearSyncStatesButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            this.ClearSyncStatesButton.FilledBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.ClearSyncStatesButton.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.ClearSyncStatesButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ClearSyncStatesButton.HoverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ClearSyncStatesButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ClearSyncStatesButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ClearSyncStatesButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            this.ClearSyncStatesButton.Location = new System.Drawing.Point(19, 264);
+            this.ClearSyncStatesButton.MinimumSize = new System.Drawing.Size(10, 10);
+            this.ClearSyncStatesButton.Name = "ClearSyncStatesButton";
+            this.ClearSyncStatesButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
+            this.ClearSyncStatesButton.NormalBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ClearSyncStatesButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            this.ClearSyncStatesButton.PressedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
+            this.ClearSyncStatesButton.PressedForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
+            this.ClearSyncStatesButton.Radius = 5;
+            this.ClearSyncStatesButton.Size = new System.Drawing.Size(144, 32);
+            this.ClearSyncStatesButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            this.ClearSyncStatesButton.TabIndex = 21;
+            this.ClearSyncStatesButton.Text = "Clear Sync States";
+            this.ClearSyncStatesButton.Click += new System.EventHandler(this.ClearSyncStatesButton_Click);
             // 
             // PortNumberUpDown
             // 
@@ -2131,7 +2233,7 @@
             this.ResetNewsButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.ResetNewsButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.ResetNewsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.ResetNewsButton.Location = new System.Drawing.Point(19, 168);
+            this.ResetNewsButton.Location = new System.Drawing.Point(19, 232);
             this.ResetNewsButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.ResetNewsButton.Name = "ResetNewsButton";
             this.ResetNewsButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
@@ -2161,7 +2263,7 @@
             this.DisableDevMenuButton.HoverFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(75)))));
             this.DisableDevMenuButton.HoverForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
             this.DisableDevMenuButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            this.DisableDevMenuButton.Location = new System.Drawing.Point(19, 200);
+            this.DisableDevMenuButton.Location = new System.Drawing.Point(19, 296);
             this.DisableDevMenuButton.MinimumSize = new System.Drawing.Size(10, 10);
             this.DisableDevMenuButton.Name = "DisableDevMenuButton";
             this.DisableDevMenuButton.NewMarkerColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(188)))), ((int)(((byte)(71)))));
@@ -2285,28 +2387,6 @@
             // 
             this.EditorNodeStatusTimer.Interval = 5000;
             this.EditorNodeStatusTimer.Tick += new System.EventHandler(this.EditorNodeStatusTimer_Tick);
-            // 
-            // object_e667ad02_415f_471e_9b9b_a164a021a3cc
-            // 
-            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.BackColor = System.Drawing.Color.Transparent;
-            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.Location = new System.Drawing.Point(5, -21);
-            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.Name = "object_e667ad02_415f_471e_9b9b_a164a021a3cc";
-            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.Size = new System.Drawing.Size(260, 44);
-            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.TabIndex = 16;
-            this.object_e667ad02_415f_471e_9b9b_a164a021a3cc.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-            // 
-            // object_fe1a94ab_6108_4d88_be0f_dd36227270e9
-            // 
-            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.BackColor = System.Drawing.Color.Transparent;
-            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(153)))), ((int)(((byte)(153)))), ((int)(((byte)(153)))));
-            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.Location = new System.Drawing.Point(5, -21);
-            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.Name = "object_fe1a94ab_6108_4d88_be0f_dd36227270e9";
-            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.Size = new System.Drawing.Size(260, 44);
-            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.TabIndex = 16;
-            this.object_fe1a94ab_6108_4d88_be0f_dd36227270e9.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // MainForm
             // 
@@ -2453,8 +2533,9 @@
         private App.UI.RoundButton ShowUnownedSkinPacksButton;
         private App.UI.RoundButton ShowSkinPackAdsButton;
         private App.UI.RoundButton PinSkinPacksToTopButton;
-        private System.Windows.Forms.Label object_e667ad02_415f_471e_9b9b_a164a021a3cc;
-        private System.Windows.Forms.Label object_fe1a94ab_6108_4d88_be0f_dd36227270e9;
+        private App.UI.RoundButton ClearSyncStatesButton;
+        private App.UI.RoundButton ResetResponseUpdatesButton;
+        private App.UI.RoundButton GetMissingTextsButton;
     }
 }
 

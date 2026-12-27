@@ -114,7 +114,7 @@ namespace BedrockCosmos.App.MenuEditor
         private sealed class SkinPackDataset : MenuDataset
         {
             public override string Context => EditorContexts.SkinPack;
-            public override string DisplayName => "Skin packs";
+            public override string DisplayName => "Skin Packs";
             public override bool UsesRarity => false;
             public override bool AllowsMultipleCategories => false;
             public override int ThumbnailAspectWidth => 16;

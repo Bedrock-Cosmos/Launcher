@@ -42,6 +42,7 @@ namespace BedrockCosmos.App
         public Color Text { get; set; } = Color.FromArgb(153, 153, 153); // Default app text.
         public Color TextOnAccent { get; set; } = Color.White; // Launch button text.
         public Color TextOnSelection { get; set; } = Color.FromArgb(20, 20, 20); // Selected tree header item texts.
+        public Color TextOnWorking { get; set; } = Color.White; // Launch button text while launched.
         public Color Accent { get; set; } = Color.FromArgb(0, 188, 71); // Launch button, tree drop marker and enabled color.
         public Color AccentDark { get; set; } = Color.FromArgb(0, 114, 47);
         public Color Link { get; set; } = Color.LightSkyBlue;
@@ -60,6 +61,8 @@ namespace BedrockCosmos.App
         public Color InputText { get; set; } = Color.White;
         public Color DisabledText { get; set; } = Color.FromArgb(90, 90, 90);
         public Color? IconColor { get; set; } = null;
+        public Color? Highlight { get; set; } = null; // Toggle outlines, enabled nodes, drag lines and "new" markers. Follows Accent unless set.
+        public Color HighlightColor => Highlight ?? Accent;
         public static Theme Dark => new Theme();
 
         public Theme Clone() => (Theme)MemberwiseClone();
@@ -74,7 +77,7 @@ namespace BedrockCosmos.App
         private static readonly Theme _fallback = Theme.Dark;
         private static Theme _active;
 
-        // For app code that recolors controls after Apply (editor toggle buttons).
+        // For app code that recolors controls after Apply (toggle buttons).
         public static Theme Active => _active ?? _fallback;
 
         public Theme Current { get; private set; }
@@ -104,7 +107,7 @@ namespace BedrockCosmos.App
             ThemeChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        // Separate method since outside of main control.
+        // Popups aren't in main form, colors are handed to them here.
         private void ApplyToPopups(Theme t)
         {
             StyledMessageBox.BackdropColor = t.Background;
@@ -152,7 +155,7 @@ namespace BedrockCosmos.App
                     gb.HoverBackColor = t.Accent;
                     gb.HoverFillColor = t.Accent;
                     gb.PressedBackColor = t.Accent;
-                    gb.NewMarkerColor = t.Accent;
+                    gb.NewMarkerColor = t.HighlightColor;
                     gb.NewMarkerOutlineColor = t.Background;
                     gb.DisabledOverlayColor = Color.FromArgb(160, t.Background);
                     gb.ForeColor = t.TextOnAccent;
@@ -167,7 +170,7 @@ namespace BedrockCosmos.App
                     rb.HoverBackColor = t.ButtonHover;
                     rb.HoverFillColor = t.ButtonHover;
                     rb.PressedBackColor = t.ButtonPressed;
-                    rb.NewMarkerColor = t.Accent;
+                    rb.NewMarkerColor = t.HighlightColor;
                     rb.NewMarkerOutlineColor = t.Background;
                     rb.DisabledOverlayColor = Color.FromArgb(160, t.Background);
                     rb.ForeColor = t.Text;
@@ -222,8 +225,8 @@ namespace BedrockCosmos.App
                     tv.ItemTitleColor = t.Text;
                     tv.SelectedBackColor = t.Text;
                     tv.SelectedHeaderTextColor = t.TextOnSelection;
-                    tv.DropIndicatorColor = t.Accent;
-                    tv.EnabledHighlightColor = t.Accent;
+                    tv.DropIndicatorColor = t.HighlightColor;
+                    tv.EnabledHighlightColor = t.HighlightColor;
                     tv.CommonRarityColor = t.RarityCommon;
                     tv.UncommonRarityColor = t.RarityUncommon;
                     tv.RareRarityColor = t.RarityRare;
@@ -264,7 +267,7 @@ namespace BedrockCosmos.App
                 case Button b:
                     if (b is NotificationButton nb)
                     {
-                        nb.NewMarkerColor = t.Accent;
+                        nb.NewMarkerColor = t.HighlightColor;
                         nb.NewMarkerOutlineColor = t.Background;
                     }
 
@@ -294,7 +297,7 @@ namespace BedrockCosmos.App
                     rtb.ForeColor = t.ConsoleText;
                     break;
 
-                case CustomScrollBarPanel sp: // Keeps see-through background.
+                case CustomScrollBarPanel sp: // Keeps transparent background.
                     sp.TrackColor = Color.FromArgb(90, t.Surface);
                     sp.ThumbColor = t.ScrollThumb;
                     sp.ThumbHoverColor = t.ScrollThumbHover;
@@ -312,7 +315,7 @@ namespace BedrockCosmos.App
                     n.ForeColor = t.Text;
                     break;
 
-                // Tree view colors its own search/rename boxes.
+                // The tree view colors its own search and rename boxes.
                 case TextBox tb when !(tb.Parent is ImageTreeView):
                     tb.BackColor = t.Surface;
                     tb.ForeColor = t.Text;
@@ -322,7 +325,7 @@ namespace BedrockCosmos.App
                     break;
 
                 default:
-                    // List anything this manager doesn't know if debug.
+                    // Lists anything manager doesn't know if debug.
                     if (!(c.Parent is ImageTreeView) && !(c.Parent is NumericUpDown))
                         System.Diagnostics.Debug.WriteLine($"ThemeManager: no theme rule for {c.GetType().Name} '{c.Name}'");
                     break;

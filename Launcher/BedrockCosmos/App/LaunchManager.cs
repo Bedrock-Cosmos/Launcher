@@ -249,25 +249,34 @@ namespace BedrockCosmos.App
         {
             if (_launchButton != null)
             {
+                Theme theme = ThemeManager.Active;
+                Color textColor;
+
                 if (color.ToLower() == "purple")
                 {
+                    var purple = Color.FromArgb(138, 0, 234);
                     _launchButton.FilledBackColorBottom = Color.FromArgb(66, 0, 113);
-                    _launchButton.FilledBackColorTop = Color.FromArgb(138, 0, 234);
-                    _launchButton.HoverBackColor = Color.FromArgb(138, 0, 234);
-                    _launchButton.HoverFillColor = Color.FromArgb(138, 0, 234);
-                    _launchButton.NormalBackColor = Color.FromArgb(138, 0, 234);
-                    _launchButton.PressedBackColor = Color.FromArgb(138, 0, 234);
+                    _launchButton.FilledBackColorTop = purple;
+                    _launchButton.HoverBackColor = purple;
+                    _launchButton.HoverFillColor = purple;
+                    _launchButton.NormalBackColor = purple;
+                    _launchButton.PressedBackColor = purple;
+                    textColor = theme.TextOnWorking;
                 }
                 else
                 {
-                    Theme theme = ThemeManager.Active;
                     _launchButton.FilledBackColorBottom = theme.AccentDark;
                     _launchButton.FilledBackColorTop = theme.Accent;
                     _launchButton.HoverBackColor = theme.Accent;
                     _launchButton.HoverFillColor = theme.Accent;
                     _launchButton.NormalBackColor = theme.Accent;
                     _launchButton.PressedBackColor = theme.Accent;
+                    textColor = theme.TextOnAccent;
                 }
+
+                _launchButton.ForeColor = textColor;
+                _launchButton.HoverForeColor = textColor;
+                _launchButton.PressedForeColor = textColor;
             } 
         }
 

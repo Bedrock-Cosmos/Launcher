@@ -66,6 +66,7 @@ namespace BedrockCosmos
             InitializeComponent();
             CreateSkinCountLabel();
             //ApplyHalloweenTheme();
+            ApplyChristmasTheme();
 
             capesSync = NodeSyncState.Load(PathDefinitions.CapesSyncStateFile);
             skinPacksSync = NodeSyncState.Load(PathDefinitions.SkinPacksSyncStateFile);
@@ -81,6 +82,8 @@ namespace BedrockCosmos
                 else
                     capesDirty = true;
             };
+            EditorTreeView.OperationPerformed += message =>
+                CosmosConsole.WriteLine($"{MenuDataset.For(treeContext).DisplayName} - {message}");
             UpdateNewBadges();
 
             TabControl.MakeTransparent();
@@ -210,6 +213,38 @@ namespace BedrockCosmos
             t.InputBackground = slateDark;
             t.InputText = orange;
             t.DisabledText = Color.FromArgb(120, 85, 50);
+
+            themes.ExcludeFromIconTint(AppIcon, LaunchButton, AboutButton);
+            themes.Apply(this, t);
+        }
+
+        private void ApplyChristmasTheme()
+        {
+            var night = Color.FromArgb(22, 27, 41);
+            var white = Color.FromArgb(255, 255, 255);
+            var slate = Color.FromArgb(53, 61, 86);
+            var slateDark = Color.FromArgb(36, 41, 56);
+            var frost = Color.FromArgb(187, 205, 255);
+            var blue = Color.FromArgb(77, 115, 183);
+
+            var t = Theme.Dark.Clone();
+            t.BackgroundDeep = t.Surface = t.ComboDivider = t.ComboDividerShadow = t.SwitchOff = night;
+            t.Accent = t.ComboBorder = t.ComboArrow = t.DropdownHoverAccent = t.SwitchKnob = t.Text = t.ScrollThumb = (Color)(t.IconColor = white);
+            t.AccentDark = frost;
+            t.ButtonNormal = t.ButtonHover = t.DropdownHover = t.ButtonPressed = t.SwitchOn = slate;
+            t.ScrollThumbHover = Color.FromArgb(200, 200, 200);
+            t.Highlight = Theme.Dark.Accent;
+            t.TextOnAccent = blue;
+            t.TextOnSelection = night;
+            t.TextOnWorking = white;
+            t.DropdownHoverText = white;
+            t.AccentHover = Color.FromArgb(222, 232, 255);
+            t.Border = slate;
+            t.Background = slateDark;
+            t.PanelInset = slateDark;
+            t.InputBackground = slateDark;
+            t.InputText = white;
+            t.DisabledText = Color.FromArgb(110, 122, 156);
 
             themes.ExcludeFromIconTint(AppIcon, LaunchButton, AboutButton);
             themes.Apply(this, t);
@@ -526,17 +561,6 @@ namespace BedrockCosmos
             finally { foreach (var p in processes) p.Dispose(); }
         }
 
-        private async void FixProxyHangButton_Click(object sender, EventArgs e)
-        {
-            if (SettingsManager.ProxyStarted)
-                return;
-
-            await Task.Run(() => controller.StartProxy());
-
-            controller.Stop();
-            CosmosConsole.WriteLine("Reset proxy.");
-        }
-
         private void AboutButton_Click(object sender, EventArgs e)
         {
             TabControl.SelectedTab = AboutPage;
@@ -650,6 +674,29 @@ namespace BedrockCosmos
             DevConsole.Text = "";
         }
 
+        private async void FixProxyHangButton_Click(object sender, EventArgs e)
+        {
+            if (SettingsManager.ProxyStarted)
+                return;
+
+            await Task.Run(() => controller.StartProxy());
+
+            controller.Stop();
+            CosmosConsole.WriteLine("Reset proxy.");
+        }
+
+        private void GetMissingTextsButton_Click(object sender, EventArgs e)
+        {
+            LanguageHandler.WriteMissingTranslationReport();
+        }
+
+        private void ResetResponseUpdatesButton_Click(object sender, EventArgs e)
+        {
+            File.WriteAllText(Path.Combine(PathDefinitions.MiscDirectory, "ResponsesVersion.txt"), "1");
+            launchManager.SetCurrentVersions();
+            CosmosConsole.WriteLine("Set responses version to 1.");
+        }
+
         private void ResetNewsButton_Click(object sender, EventArgs e)
         {
             File.Delete(Path.Combine(PathDefinitions.MiscDirectory, "NewsHistory.json"));
@@ -658,6 +705,27 @@ namespace BedrockCosmos
 
             NewsManager.ResetNewsVariables();
             CosmosConsole.WriteLine("Reset news.");
+        }
+
+        private async void ClearSyncStatesButton_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                File.Delete(PathDefinitions.CapesSyncStateFile);
+                File.Delete(PathDefinitions.SkinPacksSyncStateFile);
+            }
+            catch (Exception ex)
+            {
+                CosmosConsole.WriteLine($"Could not clear editor sync states: {ex.Message}");
+                return;
+            }
+
+            capesSync = new NodeSyncState();
+            skinPacksSync = new NodeSyncState();
+            EditorTreeView.ClearNewMarkers();
+            UpdateNewBadges();
+            await SyncAndRefreshMenusAsync();
+            CosmosConsole.WriteLine($"Cleared editor sync states.");
         }
 
         private void DisableDevMenuButton_Click(object sender, EventArgs e)
@@ -1041,6 +1109,8 @@ namespace BedrockCosmos
             {
                 if (button != null) button.Enabled = true;
             }
+
+            CosmosConsole.WriteLine("Opened Menu Editor. Updated editor context to " + (isSkinPackContext ? $"{EditorContexts.SkinPack}." : $"{EditorContexts.Cape}."));
         }
 
         // Updates dataset's saved menu from its default file (does nothing if unsaved edits).
@@ -1166,9 +1236,14 @@ namespace BedrockCosmos
             }
         }
 
+        // For logs due to actions in menu editor (to separate contexts).
+        private void LogEditor(string message) => CosmosConsole.WriteLine($"{Dataset.DisplayName} - {message}");
+
+        private void LogEditorToggle(string setting, bool on) => CosmosConsole.WriteLine($"{setting} ({Dataset.DisplayName}) {(on ? "enabled" : "disabled")}.");
+
         private static void SetToggleColor(RoundButton button, bool on)
         {
-            button.NormalBackColor = button.HoverBackColor = button.PressedBackColor = on ? ThemeManager.Active.Accent : ThemeManager.Active.ButtonNormal;
+            button.NormalBackColor = button.HoverBackColor = button.PressedBackColor = on ? ThemeManager.Active.HighlightColor : ThemeManager.Active.ButtonNormal;
         }
 
         private void AutoAddNewNodesButton_Click(object sender, EventArgs e)
@@ -1176,6 +1251,7 @@ namespace BedrockCosmos
             bool on = !Prefs.AutoAddNew;
             Prefs.AutoAddNew = on;
             SetToggleColor(AutoAddNewNodesButton, on);
+            LogEditorToggle("Auto Add New Nodes", on);
         }
 
         private void ShowNodeCountButton_Click(object sender, EventArgs e)
@@ -1188,6 +1264,7 @@ namespace BedrockCosmos
             Prefs.NodeCount = enabled;
             EditorTreeView.ShowItemCountInHeader = enabled;
             SetToggleColor(ShowNodeCountButton, enabled);
+            LogEditorToggle("Show Node Count", enabled);
         }
 
         private void ShowWarningDialogsButton_Click(object sender, EventArgs e)
@@ -1195,6 +1272,7 @@ namespace BedrockCosmos
             bool on = !Prefs.WarningDialogs;
             Prefs.WarningDialogs = on;
             SetToggleColor(ShowWarningDialogsButton, on);
+            LogEditorToggle("Show Warning Dialogs", on);
         }
 
         private void HDThumbnailsButton_Click(object sender, EventArgs e)
@@ -1202,6 +1280,7 @@ namespace BedrockCosmos
             bool on = !Prefs.HdThumbnails;
             Prefs.HdThumbnails = on;
             SetToggleColor(HdThumbnailsButton, on);
+            LogEditorToggle("HD Thumbnails", on);
 
             ImageCache.SetHighQuality(on);
             EditorTreeView.Invalidate();
@@ -1214,6 +1293,7 @@ namespace BedrockCosmos
             bool on = !Prefs.NodeIds;
             Prefs.NodeIds = on;
             SetToggleColor(ShowNodeIdsButton, on);
+            LogEditorToggle("Show Node IDs", on);
 
             if (on) UpdateSelectedNodeUI();
             else NodeUuidLabel.Visible = false;
@@ -1224,6 +1304,7 @@ namespace BedrockCosmos
             bool on = !SettingsManager.PinSkinPacks;
             SettingsManager.PinSkinPacks = on;
             SetToggleColor(PinSkinPacksToTopButton, on);
+            CosmosConsole.WriteLine(on ? "Pin Skin Packs To Top enabled." : "Pin Skin Packs To Top disabled.");
         }
 
         private void ShowSkinPackAdsButton_Click(object sender, EventArgs e)
@@ -1231,6 +1312,7 @@ namespace BedrockCosmos
             bool on = !SettingsManager.ShowSkinPackAds;
             SettingsManager.ShowSkinPackAds = on;
             SetToggleColor(ShowSkinPackAdsButton, on);
+            CosmosConsole.WriteLine(on ? "Show Skin Pack Ads enabled." : "Show Skin Pack Ads disabled.");
         }
 
         private void ShowUnownedSkinPacksButton_Click(object sender, EventArgs e)
@@ -1238,6 +1320,7 @@ namespace BedrockCosmos
             bool on = !SettingsManager.ShowUnownedSkinPacks;
             SettingsManager.ShowUnownedSkinPacks = on;
             SetToggleColor(ShowUnownedSkinPacksButton, on);
+            CosmosConsole.WriteLine(on ? "Show Unowned Skin Packs enabled." : "Show Unowned Skin Packs disabled.");
         }
 
         private void ShowMarketplacePassSkinPacksButton_Click(object sender, EventArgs e)
@@ -1245,6 +1328,7 @@ namespace BedrockCosmos
             bool on = !SettingsManager.ShowMarketplacePassSkinPacks;
             SettingsManager.ShowMarketplacePassSkinPacks = on;
             SetToggleColor(ShowMarketplacePassSkinPacksButton, on);
+            CosmosConsole.WriteLine(on ? "Show Marketplace Pass Skin Packs enabled." : "Show Marketplace Pass Skin Packs disabled.");
         }
 
         private void CapeTreeView_SelectionChanged(object sender, EventArgs e)
@@ -1389,6 +1473,7 @@ namespace BedrockCosmos
         {
             ActiveSync.MarkAllSeen(Dataset.SyncStateFile);
             EditorTreeView.ClearNewMarkers();
+            LogEditor("Marked all nodes as read.");
             UpdateNewBadges();
         }
 
@@ -1464,7 +1549,9 @@ namespace BedrockCosmos
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
 
+                var existing = new HashSet<ImageCategory>(document.Categories);
                 var added = document.AddItemsFrom(catalog, dialog.Placements);
+                LogAddedNodes(document, existing, added);
                 foreach (var item in added) item.IsNew = false;
 
                 sync.MarkSeen(added, dataset.SyncStateFile);
@@ -1475,6 +1562,22 @@ namespace BedrockCosmos
                 BindTree();
                 EditorTreeView.SelectNodes(added.Cast<object>());
                 NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.AddedNodes", added.Count, NodeNoun(added.Count));
+            }
+        }
+
+        private void LogAddedNodes(IMenuDocument document, HashSet<ImageCategory> existing, IEnumerable<ImageItem> added)
+        {
+            var categories = document.Categories.ToList();
+
+            for (int c = 0; c < categories.Count; c++)
+                if (!existing.Contains(categories[c]))
+                    LogEditor($"Added category '{categories[c].Name}' at position {c + 1} of {categories.Count}.");
+
+            foreach (var item in added)
+            {
+                var category = categories.FirstOrDefault(c => c.Items.Contains(item));
+                if (category != null)
+                    LogEditor($"Added node '{item.Title}' to category '{category.Name}' at position {category.Items.IndexOf(item) + 1} of {category.Items.Count}.");
             }
         }
 
@@ -1542,6 +1645,7 @@ namespace BedrockCosmos
                 ActiveDirty = true; // Differs from what is saved until saved.
                 ActiveSync.ApplyNewFlags(ActiveDocument.Categories);
                 BindTree();
+                LogEditor("Reset the menu UI to default (not saved yet).");
                 NodeStatusLabel.Text = LanguageHandler.Format("Editor.Status.ResetNodes", NodeNoun(0, lower: false));
             }
             else if (result == resetJson)
@@ -1551,6 +1655,7 @@ namespace BedrockCosmos
                     return;
 
                 File.Delete(Dataset.CustomFile);
+                LogEditor($"Reset the JSON: removed the custom file at {Dataset.CustomFile}.");
                 SetLoadedStamp(editorContext, FileStamp(ActiveFileOf(Dataset))); // Menu in memory stays as is, it isn't a "changed file" to reload.
                 NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ResetJson");
             }
@@ -1610,6 +1715,7 @@ namespace BedrockCosmos
             File.WriteAllText(Dataset.CustomFile, MenuJson(), Encoding.UTF8);
             SetLoadedStamp(editorContext, FileStamp(Dataset.CustomFile));
             ActiveDirty = false;
+            LogEditor($"Saved menu to {Dataset.CustomFile}.");
             NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.SavedNodes");
         }
 
@@ -1634,6 +1740,7 @@ namespace BedrockCosmos
                     return;
 
                 File.WriteAllText(dialog.FileName, MenuJson(), Encoding.UTF8);
+                LogEditor($"Exported menu to {dialog.FileName}.");
                 NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ExportedNodes");
             }
         }
@@ -1672,11 +1779,16 @@ namespace BedrockCosmos
             string jsonContent = File.ReadAllText(filePath);
 
             if (!JsonParser.LooksLikeJson(jsonContent))
+            {
+                LogEditor($"Could not import {filePath}, does not look like JSON.");
                 return;
+            }
+
+            bool merged = clicked == merge && ActiveDocument != null;
 
             try
             {
-                if (clicked == merge && ActiveDocument != null)
+                if (merged)
                 {
                     ImageDocument.MergeResult result = ActiveDocument.MergeFromJson(jsonContent, !EditorTreeView.GenerateNewIdOnCopy);
                     RefreshFromCatalog(ActiveDocument);
@@ -1710,6 +1822,7 @@ namespace BedrockCosmos
                 return;
             }
 
+            LogEditor($"Imported {filePath} ({(merged ? "merged into" : "overwrote")} the current menu).");
             NodeStatusLabel.Text = LanguageHandler.Get("Editor.Status.ImportedNodes");
         }
 
