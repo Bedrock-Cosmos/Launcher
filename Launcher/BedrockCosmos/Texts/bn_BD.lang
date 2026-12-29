@@ -102,7 +102,6 @@ Editor.Import.OverwriteButton=ওভাররাইট করুন
 Editor.DuplicateFound.Title=ডুপ্লিকেট এন্ট্রি পাওয়া গেছে
 Editor.DuplicateFound.Text=ইমপোর্ট করা এক বা একাধিক {0} আপনার মেনু কনফিগারেশনে আগে থেকেই ছিল। ইমপোর্ট করা JSON ফাইলের সাথে মিলিয়ে এই {0} অবস্থান আপডেট করা হয়েছে।
 Editor.Status.Multiselect={0} {1} নির্বাচিত হয়েছে।
-Editor.Status.ImportFailed=Could not import that file.
 Editor.Status.AddFull=আপনার মেনুতে ইতিমধ্যেই প্রতিটি {0} রয়েছে।
 Editor.Status.AddedNodes={0} {1} যোগ করা হয়েছে!
 Editor.Status.RemovedNodes={0} সরানো হয়েছে!
