@@ -1,4 +1,5 @@
 ﻿using BedrockCosmos.App;
+using BedrockCosmos.Data;
 using System;
 using System.Collections.Concurrent;
 using System.IO;
@@ -16,7 +17,7 @@ using Titanium.Web.Proxy.Models;
 using Titanium.Web.Proxy.StreamExtended.Network;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -554,6 +555,14 @@ namespace BedrockCosmos.Proxy
                 localPath = (Path.Combine(PathDefinitions.CustomJsonsDirectory, @"Capes.json"));
 
             string jsonContent = JsonParser.ReadJsonFileContent(localPath);
+
+            if (localPath.EndsWith("Capes.json") && !JsonParser.ContainsNodes(jsonContent))
+            {
+                var emptyUserData = e.UserData as CustomUserData;
+                emptyUserData.RequestLogs = emptyUserData.RequestLogs + $"└── On Response: {Path.GetFileName(localPath)} has no nodes, so the original response was left as is.\n";
+                return;
+            }
+
             e.SetResponseBodyString(jsonContent);
             //CosmosConsole.WriteLine("Parser", $"Replaced response for {e.HttpClient.Request.Url} using {Path.GetFileName(localPath)}");
 

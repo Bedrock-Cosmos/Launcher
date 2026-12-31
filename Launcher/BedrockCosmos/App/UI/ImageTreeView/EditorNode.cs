@@ -1,5 +1,5 @@
 ﻿// =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -21,7 +21,7 @@ namespace BedrockCosmos.App.UI
     }
 
     // Child node under the expandable parent, like a specific cape or skin pack.
-    public sealed class ImageItem
+    public sealed class EditorNode
     {
         public string Id { get; set; } // Marketplace UUID.
         public string Title { get; set; }

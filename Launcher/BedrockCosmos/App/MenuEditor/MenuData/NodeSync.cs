@@ -6,7 +6,7 @@ using System.Text.Json;
 using BedrockCosmos.App.UI;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -62,7 +62,7 @@ namespace BedrockCosmos.App.MenuEditor
             }
         }
 
-        public void ApplyNewFlags(IEnumerable<ImageCategory> categories)
+        public void ApplyNewFlags(IEnumerable<EditorCategory> categories)
         {
             foreach (var category in categories)
                 foreach (var item in category.Items)
@@ -72,7 +72,7 @@ namespace BedrockCosmos.App.MenuEditor
         // True when something is flagged new.
         public bool HasUnseen => UnseenIds.Count > 0;
 
-        public bool HasUnseenMissingFrom(IEnumerable<ImageCategory> menuCategories)
+        public bool HasUnseenMissingFrom(IEnumerable<EditorCategory> menuCategories)
         {
             if (UnseenIds.Count == 0)
                 return false;
@@ -93,7 +93,7 @@ namespace BedrockCosmos.App.MenuEditor
             Save(path);
         }
 
-        public void MarkSeen(IEnumerable<ImageItem> items, string path)
+        public void MarkSeen(IEnumerable<EditorNode> items, string path)
         {
             bool changed = false;
             foreach (var item in items)
@@ -214,7 +214,7 @@ namespace BedrockCosmos.App.MenuEditor
             bool includeCounts = dataset.DetectItemCountInHeaders(user) ?? defaultIncludeCounts;
             dataset.PrepareForDisplay(user);
 
-            var keptProtected = new List<ImageItem>();
+            var keptProtected = new List<EditorNode>();
             result.Removed = user.RemoveItemsById(removedIds, keptProtected);
             result.KeptProtected = keptProtected.Count;
 
@@ -231,7 +231,7 @@ namespace BedrockCosmos.App.MenuEditor
                     .Where(x => addedIds.Contains(x.Item.Id) && !alreadyHave.Contains(x.Item.Id))
                     .ToList();
 
-                if (PutNewInNewCapesCategory && user is ImageDocument capes && placements.Count > 0)
+                if (PutNewInNewCapesCategory && user is CapeDocument capes && placements.Count > 0)
                 {
                     capes.EnsureCategory(NewCapesCategoryName, atTop: true);
                     placements = placements.Select(p => (Item: p.Item, CategoryName: NewCapesCategoryName)).ToList();

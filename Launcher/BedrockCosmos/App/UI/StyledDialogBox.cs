@@ -36,7 +36,7 @@ namespace BedrockCosmos.App.UI
         internal DialogResult Result { get; }
     }
 
-    public sealed class StyledMessageBox : Form
+    public sealed class StyledDialogBox : Form
     {
         // Palette
         public static Color BackdropColor { get; set; } = Color.FromArgb(20, 20, 20);
@@ -93,7 +93,7 @@ namespace BedrockCosmos.App.UI
             Image customIcon = null,
             bool? showCloseButton = null)
         {
-            using (var dialog = new StyledMessageBox(owner, text, caption ?? DefaultCaption,
+            using (var dialog = new StyledDialogBox(owner, text, caption ?? DefaultCaption,
                 ItemsFor(buttons), icon, (int)defaultButton / 256, customIcon, showCloseButton))
             {
                 return dialog.ShowDialog(owner);
@@ -124,7 +124,7 @@ namespace BedrockCosmos.App.UI
             if (buttons == null || buttons.Count == 0)
                 throw new ArgumentException("At least one button is required.", nameof(buttons));
 
-            using (var dialog = new StyledMessageBox(owner, text, caption ?? DefaultCaption,
+            using (var dialog = new StyledDialogBox(owner, text, caption ?? DefaultCaption,
                 buttons, icon, defaultButtonIndex, customIcon, showCloseButton))
             {
                 dialog.ShowDialog(owner);
@@ -132,9 +132,9 @@ namespace BedrockCosmos.App.UI
             }
         }
 
-        public static StyledMessageBox ShowBusy(IWin32Window owner, string text, string caption = null, Image customIcon = null)
+        public static StyledDialogBox ShowBusy(IWin32Window owner, string text, string caption = null, Image customIcon = null)
         {
-            var dialog = new StyledMessageBox(owner, text, caption ?? DefaultCaption,
+            var dialog = new StyledDialogBox(owner, text, caption ?? DefaultCaption,
                 new List<StyledMessageBoxButton>(), MessageBoxIcon.None, 0, customIcon, false);
             dialog.Show(owner);
             dialog.Refresh();
@@ -158,7 +158,7 @@ namespace BedrockCosmos.App.UI
 
         private int S(int value) => (int)Math.Round(value * _scale);
 
-        private StyledMessageBox(IWin32Window owner, string text, string caption,
+        private StyledDialogBox(IWin32Window owner, string text, string caption,
             IList<StyledMessageBoxButton> items, MessageBoxIcon icon, int defaultIndex, Image customIcon, bool? showCloseButton)
         {
             _scale = DeviceDpi / 96f;

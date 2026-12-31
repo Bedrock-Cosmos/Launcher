@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -12,7 +12,7 @@ using System.Runtime.InteropServices;
 // MIT License - Full terms: https://opensource.org/licenses/MIT
 // =============================================================================
 
-namespace BedrockCosmos.App
+namespace BedrockCosmos.App.Launch
 {
     [ComImport, Guid("F58E3884-1F75-4C66-9127-A66161818693"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IGameProtocolProvider

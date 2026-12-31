@@ -1,7 +1,9 @@
 ﻿using AutoUpdaterDotNET;
 using BedrockCosmos.App;
+using BedrockCosmos.App.Launch;
 using BedrockCosmos.App.MenuEditor;
 using BedrockCosmos.App.UI;
+using BedrockCosmos.Data;
 using BedrockCosmos.Proxy;
 using System;
 using System.Collections.Generic;
@@ -16,7 +18,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -31,7 +33,7 @@ namespace BedrockCosmos
     {
         private static readonly Version NoVersion = new Version(0, 0, 0, 0);
 
-        private ImageDocument capesDocument;
+        private CapeDocument capesDocument;
         private SkinPackDocument skinPackDocument;
         private LaunchManager launchManager;
         private static ProxyController controller;
@@ -87,7 +89,7 @@ namespace BedrockCosmos
             UpdateNewBadges();
 
             TabControl.MakeTransparent();
-            StyledMessageBox.TitleBarImage = AppIcon.BackgroundImage;
+            StyledDialogBox.TitleBarImage = AppIcon.BackgroundImage;
 
             string backgroundPath = Path.Combine(PathDefinitions.AppDirectory, "Background.png");
             if (File.Exists(backgroundPath))
@@ -944,7 +946,7 @@ namespace BedrockCosmos
             if (context == EditorContexts.SkinPack)
                 skinPackDocument = (SkinPackDocument)document;
             else
-                capesDocument = (ImageDocument)document;
+                capesDocument = (CapeDocument)document;
         }
 
         private bool IsDirty(string context) => context == EditorContexts.SkinPack ? skinPacksDirty : capesDirty;
@@ -1045,7 +1047,7 @@ namespace BedrockCosmos
 
             if (!online && !haveResponses)
             {
-                StyledMessageBox.Show(this,
+                StyledDialogBox.Show(this,
                     LanguageHandler.Get("Editor.NoInternet.Text"),
                     LanguageHandler.Get("Editor.NoInternet.Title"),
                     MessageBoxButtons.OK,
@@ -1055,7 +1057,7 @@ namespace BedrockCosmos
             }
 
             if (online && (!haveResponses || launchManager.CheckResponsesUpdate()))
-                using (StyledMessageBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
+                using (StyledDialogBox.ShowBusy(this, LanguageHandler.Get("Editor.Fetching.Message")))
                     await launchManager.UpdateResponses();
 
             return true;
@@ -1371,7 +1373,7 @@ namespace BedrockCosmos
             {
                 switch (EditorTreeView.SelectedNodes.FirstOrDefault())
                 {
-                    case ImageItem item:
+                    case EditorNode item:
                         NodeNameLabel.Text = item.Title;
                         NodeUuidLabel.Text = item.Id;
                         NodeUuidLabel.Visible = Prefs.NodeIds;
@@ -1379,7 +1381,7 @@ namespace BedrockCosmos
                         ShowSkinCount(skinPackDocument?.GetSkinCount(item));
                         break;
 
-                    case ImageCategory category:
+                    case EditorCategory category:
                         NodeNameLabel.Text = category.Name;
                         NodeUuidLabel.Visible = false;
                         NodeRarityComboBox.Text = "-";
@@ -1537,7 +1539,7 @@ namespace BedrockCosmos
             NodeSyncState sync = ActiveSync;
             sync.ApplyNewFlags(available);
 
-            using (var dialog = new AddItemsDialog(available, document.Categories, dataset))
+            using (var dialog = new AddItemsDialogBox(available, document.Categories, dataset))
             {
                 dialog.NewMarker = NewMarkerMode.UntilClicked;
                 dialog.NewItemsSeen += items =>
@@ -1549,7 +1551,7 @@ namespace BedrockCosmos
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
 
-                var existing = new HashSet<ImageCategory>(document.Categories);
+                var existing = new HashSet<EditorCategory>(document.Categories);
                 var added = document.AddItemsFrom(catalog, dialog.Placements);
                 LogAddedNodes(document, existing, added);
                 foreach (var item in added) item.IsNew = false;
@@ -1565,7 +1567,7 @@ namespace BedrockCosmos
             }
         }
 
-        private void LogAddedNodes(IMenuDocument document, HashSet<ImageCategory> existing, IEnumerable<ImageItem> added)
+        private void LogAddedNodes(IMenuDocument document, HashSet<EditorCategory> existing, IEnumerable<EditorNode> added)
         {
             var categories = document.Categories.ToList();
 
@@ -1608,7 +1610,7 @@ namespace BedrockCosmos
             var yes = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.Yes"));
             var no = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Dialog.No"));
 
-            var result = StyledMessageBox.Show(this, text, title, new[] { yes, no },
+            var result = StyledDialogBox.Show(this, text, title, new[] { yes, no },
                 MessageBoxIcon.Warning, showCloseButton: true);
 
             return result == yes;
@@ -1619,7 +1621,7 @@ namespace BedrockCosmos
             var resetUi = new StyledMessageBoxButton(LanguageHandler.Get("Editor.ResetMenuUi.Title"));
             var resetJson = new StyledMessageBoxButton(LanguageHandler.Get("Editor.ResetJson.Title"));
 
-            var result = StyledMessageBox.Show(this,
+            var result = StyledDialogBox.Show(this,
                 LanguageHandler.Get("Editor.Reset.Text"),
                 LanguageHandler.Get("Editor.Operation.Reset"),
                 new[] { resetUi, resetJson },
@@ -1766,7 +1768,7 @@ namespace BedrockCosmos
             var merge = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Import.MergeButton"));
             var overwrite = new StyledMessageBoxButton(LanguageHandler.Get("Editor.Import.OverwriteButton"));
 
-            var clicked = StyledMessageBox.Show(this,
+            var clicked = StyledDialogBox.Show(this,
                 LanguageHandler.Get("Editor.Import.Text"),
                 LanguageHandler.Get("Editor.Import.Title"),
                 new[] { merge, overwrite },
@@ -1790,7 +1792,7 @@ namespace BedrockCosmos
             {
                 if (merged)
                 {
-                    ImageDocument.MergeResult result = ActiveDocument.MergeFromJson(jsonContent, !EditorTreeView.GenerateNewIdOnCopy);
+                    CapeDocument.MergeResult result = ActiveDocument.MergeFromJson(jsonContent, !EditorTreeView.GenerateNewIdOnCopy);
                     RefreshFromCatalog(ActiveDocument);
                     ActiveSync.ApplyNewFlags(ActiveDocument.Categories);
                     ActiveDirty = true;
@@ -1798,7 +1800,7 @@ namespace BedrockCosmos
 
                     if (Prefs.WarningDialogs && result.HadDuplicates)
                     {
-                        StyledMessageBox.Show(
+                        StyledDialogBox.Show(
                             this,
                             LanguageHandler.Format("Editor.DuplicateFound.Text", NodeNoun()),
                             LanguageHandler.Get("Editor.DuplicateFound.Title"),

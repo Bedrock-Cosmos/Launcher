@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using BedrockCosmos.App.UI;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -110,21 +110,21 @@ namespace BedrockCosmos.App
         // Popups aren't in main form, colors are handed to them here.
         private void ApplyToPopups(Theme t)
         {
-            StyledMessageBox.BackdropColor = t.Background;
-            StyledMessageBox.BarColor = t.BackgroundDeep;
-            StyledMessageBox.BorderColor = t.Border;
-            StyledMessageBox.TextColor = t.Text;
-            StyledMessageBox.Accent = t.Accent;
-            StyledMessageBox.AccentHover = t.AccentHover;
-            StyledMessageBox.PrimaryTextColor = t.TextOnAccent;
-            StyledMessageBox.SecondaryColor = t.ButtonNormal;
-            StyledMessageBox.SecondaryFillColor = t.Surface;
+            StyledDialogBox.BackdropColor = t.Background;
+            StyledDialogBox.BarColor = t.BackgroundDeep;
+            StyledDialogBox.BorderColor = t.Border;
+            StyledDialogBox.TextColor = t.Text;
+            StyledDialogBox.Accent = t.Accent;
+            StyledDialogBox.AccentHover = t.AccentHover;
+            StyledDialogBox.PrimaryTextColor = t.TextOnAccent;
+            StyledDialogBox.SecondaryColor = t.ButtonNormal;
+            StyledDialogBox.SecondaryFillColor = t.Surface;
 
             ButtonToolTip.BackgroundColor = t.Surface;
             ButtonToolTip.BorderColor = t.Border;
             ButtonToolTip.TextColor = t.Text;
 
-            AddItemsDialog.Styler = dialog =>
+            AddItemsDialogBox.Styler = dialog =>
             {
                 dialog.ForeColor = t.Text;
                 ApplyRecursive(dialog, t);

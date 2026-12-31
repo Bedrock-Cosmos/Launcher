@@ -4,7 +4,7 @@ using System.Drawing;
 using System.IO;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -96,18 +96,18 @@ namespace BedrockCosmos.App.MenuEditor
             public override string ExportFileName => "Capes.json";
             public override bool HasLocalData => File.Exists(PathDefinitions.DefaultCapesFile) || File.Exists(PathDefinitions.CustomCapesFile);
 
-            public override IMenuDocument ParseFile(string path) => ImageDocument.LoadFromMarketplaceJson(File.ReadAllText(path));
+            public override IMenuDocument ParseFile(string path) => CapeDocument.LoadFromMarketplaceJson(File.ReadAllText(path));
 
-            public override IMenuDocument ParseImport(string json) => ImageDocument.LoadFromMarketplaceJson(json);
+            public override IMenuDocument ParseImport(string json) => CapeDocument.LoadFromMarketplaceJson(json);
 
             public override void PrepareForDisplay(IMenuDocument document)
             {
-                CapeMenuEditor.ApplyHeaderTitleOverrides(document.Categories);
+                CapeHeaders.ApplyHeaderTitleOverrides(document.Categories);
             }
 
             public override bool? DetectItemCountInHeaders(IMenuDocument document)
             {
-                return CapeMenuEditor.DetectItemCountInHeaders(document.Categories);
+                return CapeHeaders.DetectItemCountInHeaders(document.Categories);
             }
         }
 

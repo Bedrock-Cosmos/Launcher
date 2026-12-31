@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -211,10 +211,10 @@ namespace BedrockCosmos.App.UI
 
         #region Data
 
-        private List<ImageCategory> _categories = new List<ImageCategory>();
-        private readonly Dictionary<ImageItem, ImageCategory> _parentMap = new Dictionary<ImageItem, ImageCategory>();
+        private List<EditorCategory> _categories = new List<EditorCategory>();
+        private readonly Dictionary<EditorNode, EditorCategory> _parentMap = new Dictionary<EditorNode, EditorCategory>();
 
-        public IReadOnlyList<ImageCategory> Categories => _categories;
+        public IReadOnlyList<EditorCategory> Categories => _categories;
 
         #endregion
 
@@ -228,13 +228,13 @@ namespace BedrockCosmos.App.UI
 
         private sealed class HeaderVisualRow : VisualRow
         {
-            public ImageCategory Category;
+            public EditorCategory Category;
         }
 
         private sealed class ItemsVisualRow : VisualRow
         {
-            public ImageCategory Category;
-            public List<ImageItem> Items;
+            public EditorCategory Category;
+            public List<EditorNode> Items;
             public int StartIndex; // Index in the laid-out item list of the row's first item (same as Category.Items when not filtering).
         }
 
@@ -252,13 +252,13 @@ namespace BedrockCosmos.App.UI
 
         public IReadOnlyList<object> SelectedNodes => _selectionOrder; // Selected items in the order they were selected.
 
-        public IEnumerable<ImageItem> SelectedItems => _selectionOrder.OfType<ImageItem>();
+        public IEnumerable<EditorNode> SelectedItems => _selectionOrder.OfType<EditorNode>();
 
-        public IEnumerable<ImageCategory> SelectedCategories => _selectionOrder.OfType<ImageCategory>();
+        public IEnumerable<EditorCategory> SelectedCategories => _selectionOrder.OfType<EditorCategory>();
 
         public int GetSelectedNodeCount()
         {
-            var covered = new HashSet<ImageItem>();
+            var covered = new HashSet<EditorNode>();
 
             foreach (var category in SelectedCategories)
                 foreach (var item in category.Items)
@@ -345,9 +345,9 @@ namespace BedrockCosmos.App.UI
         private Point _dragCandidateLocation;
 
         private bool _isDragging;
-        private List<ImageItem> _draggedItems;
-        private ImageCategory _dropTargetCategory;
-        private ImageItem _dropTargetBeforeItem;
+        private List<EditorNode> _draggedItems;
+        private EditorCategory _dropTargetCategory;
+        private EditorNode _dropTargetBeforeItem;
 
         private int _dropTargetGlobalIndex = -1; // Insertion index used by moving/copying. -1 = no target.
 
@@ -355,11 +355,11 @@ namespace BedrockCosmos.App.UI
 
         private int _dropTargetLocalSlot; // Slot where caret renders.
 
-        private List<ImageCategory> _draggedCategories; // Non-null while dragging one or more categories.
+        private List<EditorCategory> _draggedCategories; // Non-null while dragging one or more categories.
 
         private bool _categoryDropHasTarget; // True once a valid category reorder target has been resolved.
 
-        private ImageCategory _categoryDropBeforeCategory; // The category the dragged group should land before. null appends at the end of top-level list.
+        private EditorCategory _categoryDropBeforeCategory; // The category the dragged group should land before. null appends at the end of top-level list.
 
         #endregion
 
@@ -489,10 +489,10 @@ namespace BedrockCosmos.App.UI
 
         #region Loading data
 
-        public void LoadData(IEnumerable<ImageCategory> categories)
+        public void LoadData(IEnumerable<EditorCategory> categories)
         {
             // Replaces all data, clears selection, and rebuilds layout.
-            _categories = categories as List<ImageCategory> ?? categories?.ToList() ?? new List<ImageCategory>();
+            _categories = categories as List<EditorCategory> ?? categories?.ToList() ?? new List<EditorCategory>();
             RebuildParentMap();
             ClearSelectionInternal();
             _pinnedVisible.Clear();
@@ -547,25 +547,25 @@ namespace BedrockCosmos.App.UI
         private sealed class FilterResult
         {
             public bool Visible;
-            public List<ImageItem> Items;
-            private HashSet<ImageItem> _set;
+            public List<EditorNode> Items;
+            private HashSet<EditorNode> _set;
 
-            public bool Contains(ImageItem item)
+            public bool Contains(EditorNode item)
             {
                 if (_set == null)
-                    _set = new HashSet<ImageItem>(Items);
+                    _set = new HashSet<EditorNode>(Items);
 
                 return _set.Contains(item);
             }
         }
 
-        private readonly Dictionary<ImageCategory, FilterResult> _filterCache = new Dictionary<ImageCategory, FilterResult>();
+        private readonly Dictionary<EditorCategory, FilterResult> _filterCache = new Dictionary<EditorCategory, FilterResult>();
 
         // Nodes added/changed during a search stay visible until search changes.
         private readonly HashSet<object> _pinnedVisible = new HashSet<object>();
 
         // While filtering, expand/collapse is tracked here instead of in Category.IsExpanded, so searching never changes the saved data.
-        private readonly HashSet<ImageCategory> _filterCollapsed = new HashSet<ImageCategory>();
+        private readonly HashSet<EditorCategory> _filterCollapsed = new HashSet<EditorCategory>();
 
         private Color _searchBarBackColor = Color.FromArgb(30, 30, 30);
         private Color _searchBarTextColor = Color.FromArgb(153, 153, 153);
@@ -945,7 +945,7 @@ namespace BedrockCosmos.App.UI
                 SelectionChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        private bool CategoryNameMatches(ImageCategory category)
+        private bool CategoryNameMatches(EditorCategory category)
         {
             string name = category.Name?.Trim() ?? string.Empty;
 
@@ -956,13 +956,13 @@ namespace BedrockCosmos.App.UI
             return string.Equals(withoutCount, _appliedSearch, StringComparison.OrdinalIgnoreCase);
         }
 
-        private bool ItemMatches(ImageItem item)
+        private bool ItemMatches(EditorNode item)
         {
             return item.Title != null && item.Title.IndexOf(_appliedSearch, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         // Returns the items of a category to lay out, shows category if full name is typed.
-        private List<ImageItem> GetVisibleItems(ImageCategory category, out bool categoryVisible)
+        private List<EditorNode> GetVisibleItems(EditorCategory category, out bool categoryVisible)
         {
             if (!IsFiltering)
             {
@@ -975,7 +975,7 @@ namespace BedrockCosmos.App.UI
             return result.Items;
         }
 
-        private FilterResult GetFilterResult(ImageCategory category)
+        private FilterResult GetFilterResult(EditorCategory category)
         {
             if (!_filterCache.TryGetValue(category, out var result))
             {
@@ -986,7 +986,7 @@ namespace BedrockCosmos.App.UI
             return result;
         }
 
-        private FilterResult ComputeFilterResult(ImageCategory category)
+        private FilterResult ComputeFilterResult(EditorCategory category)
         {
             if (CategoryNameMatches(category) || _pinnedVisible.Contains(category))
                 return new FilterResult { Visible = true, Items = category.Items };
@@ -1000,16 +1000,16 @@ namespace BedrockCosmos.App.UI
             if (!IsFiltering)
                 return true;
 
-            if (node is ImageCategory category)
+            if (node is EditorCategory category)
                 return GetFilterResult(category).Visible;
 
-            if (node is ImageItem item && _parentMap.TryGetValue(item, out var owner))
+            if (node is EditorNode item && _parentMap.TryGetValue(item, out var owner))
                 return GetFilterResult(owner).Contains(item);
 
             return false;
         }
 
-        private bool IsCategoryExpanded(ImageCategory category)
+        private bool IsCategoryExpanded(EditorCategory category)
         {
             return IsFiltering ? !_filterCollapsed.Contains(category) : category.IsExpanded;
         }
@@ -1148,7 +1148,7 @@ namespace BedrockCosmos.App.UI
                     return true;
                 }
 
-                if (row is ItemsVisualRow itemsRow && node is ImageItem item && itemsRow.Items.Contains(item))
+                if (row is ItemsVisualRow itemsRow && node is EditorNode item && itemsRow.Items.Contains(item))
                 {
                     top = row.Top;
                     bottom = row.Top + row.Height;
@@ -1427,7 +1427,7 @@ namespace BedrockCosmos.App.UI
                 g.DrawLine(pen, 0, y, width, y);
         }
 
-        private void DrawItemCell(Graphics g, ImageItem item, int x, int y)
+        private void DrawItemCell(Graphics g, EditorNode item, int x, int y)
         {
             bool selected = _selectionSet.Contains(item);
             bool beingDragged = _isDragging && _draggedItems != null && _draggedItems.Contains(item);
@@ -1681,10 +1681,10 @@ namespace BedrockCosmos.App.UI
 
             var hit = HitTest(ToViewport(e.Location));
 
-            if (NewMarker == NewMarkerMode.UntilClicked && hit.Node is ImageItem clickedItem)
+            if (NewMarker == NewMarkerMode.UntilClicked && hit.Node is EditorNode clickedItem)
                 MarkSeen(new[] { clickedItem });
 
-            if (hit.Node is ImageCategory hitCategory)
+            if (hit.Node is EditorCategory hitCategory)
             {
 
                 if (hit.OnHeaderArrow)
@@ -1712,7 +1712,7 @@ namespace BedrockCosmos.App.UI
             bool shift = (ModifierKeys & Keys.Shift) == Keys.Shift;
 
             // Both items and category headers can be dragged, dragging disabled whens searching.
-            bool isDraggableCandidate = AllowDragging && !IsFiltering && (hit.Node is ImageItem || hit.Node is ImageCategory);
+            bool isDraggableCandidate = AllowDragging && !IsFiltering && (hit.Node is EditorNode || hit.Node is EditorCategory);
 
             if (isDraggableCandidate && _selectionSet.Contains(hit.Node) && !shift)
             {
@@ -1843,7 +1843,7 @@ namespace BedrockCosmos.App.UI
             var hit = HitTest(ToViewport(e.Location));
 
             // Prevents caret from being affected by double-clicking to expand a tree.
-            if (hit.Node is ImageCategory category && !hit.OnHeaderArrow /*&& !hit.OnHeaderIndicator*/) // Can uncomment if OnHeaderIndicator functionality is re-enabled.
+            if (hit.Node is EditorCategory category && !hit.OnHeaderArrow /*&& !hit.OnHeaderIndicator*/) // Can uncomment if OnHeaderIndicator functionality is re-enabled.
                 ToggleCategoryExpansion(category);
         }
 
@@ -2226,12 +2226,12 @@ namespace BedrockCosmos.App.UI
             string currentText;
             bool centered;
 
-            if (node is ImageCategory category)
+            if (node is EditorCategory category)
             {
                 currentText = category.Name;
                 centered = false;
             }
-            else if (node is ImageItem item)
+            else if (node is EditorNode item)
             {
                 currentText = item.Title;
                 centered = true;
@@ -2245,7 +2245,7 @@ namespace BedrockCosmos.App.UI
                 return;
 
             _renameTarget = node;
-            _renameFont = node is ImageCategory
+            _renameFont = node is EditorCategory
                 ? new Font("Segoe UI", 10f, FontStyle.Bold)
                 : new Font("Segoe UI", 7.5f);
 
@@ -2312,9 +2312,9 @@ namespace BedrockCosmos.App.UI
                 return;
 
             string oldName;
-            if (target is ImageCategory oldCategory)
+            if (target is EditorCategory oldCategory)
                 oldName = oldCategory.Name;
-            else if (target is ImageItem oldItem)
+            else if (target is EditorNode oldItem)
                 oldName = oldItem.Title;
             else
                 return;
@@ -2329,11 +2329,11 @@ namespace BedrockCosmos.App.UI
 
             newText = before.NewName.Trim();
 
-            if (target is ImageCategory category)
+            if (target is EditorCategory category)
             {
                 category.Name = newText;
             }
-            else if (target is ImageItem item)
+            else if (target is EditorNode item)
             {
                 item.Title = newText;
 
@@ -2358,7 +2358,7 @@ namespace BedrockCosmos.App.UI
             DataChanged?.Invoke(this, EventArgs.Empty);
 
             OnAfterRename(new RenameEventArgs(target, oldName, newText));
-            Report($"Renamed {(target is ImageCategory ? "category" : "node")} '{oldName}' to '{newText}'.");
+            Report($"Renamed {(target is EditorCategory ? "category" : "node")} '{oldName}' to '{newText}'.");
         }
 
         private void CancelRename() => RemoveRenameBox();
@@ -2494,7 +2494,7 @@ namespace BedrockCosmos.App.UI
                     return true;
                 }
 
-                if (row is ItemsVisualRow itemsRow && node is ImageItem item)
+                if (row is ItemsVisualRow itemsRow && node is EditorNode item)
                 {
                     int index = itemsRow.Items.IndexOf(item);
                     if (index < 0)
@@ -2573,18 +2573,18 @@ namespace BedrockCosmos.App.UI
             _isDragging = true;
             _pendingSelectClick = false;
 
-            if (_dragCandidateNode is ImageCategory candidateCategory)
+            if (_dragCandidateNode is EditorCategory candidateCategory)
             {
                 _draggedCategories = _selectionSet.Contains(candidateCategory)
                     ? SelectedCategories.ToList()
-                    : new List<ImageCategory> { candidateCategory };
+                    : new List<EditorCategory> { candidateCategory };
                 _draggedItems = null;
             }
             else
             {
                 _draggedItems = _selectionSet.Contains(_dragCandidateNode)
                     ? SelectedItems.ToList()
-                    : new List<ImageItem> { (ImageItem)_dragCandidateNode };
+                    : new List<EditorNode> { (EditorNode)_dragCandidateNode };
                 _draggedCategories = null;
             }
 
@@ -2625,7 +2625,7 @@ namespace BedrockCosmos.App.UI
             }
 
             var row = _rows[rowIndex];
-            ImageCategory hoveredCategory = (row as HeaderVisualRow)?.Category ?? (row as ItemsVisualRow)?.Category;
+            EditorCategory hoveredCategory = (row as HeaderVisualRow)?.Category ?? (row as ItemsVisualRow)?.Category;
 
             if (hoveredCategory == null || !TryGetCategoryBlockBounds(hoveredCategory, out int blockTop, out int blockBottom))
             {
@@ -2649,7 +2649,7 @@ namespace BedrockCosmos.App.UI
         }
 
         // Finds the top/bottom content-space bounds spanning every visual row (header and item rows alike) that belongs to the given category.
-        private bool TryGetCategoryBlockBounds(ImageCategory category, out int top, out int bottom)
+        private bool TryGetCategoryBlockBounds(EditorCategory category, out int top, out int bottom)
         {
             top = 0;
             bottom = 0;
@@ -2723,7 +2723,7 @@ namespace BedrockCosmos.App.UI
         // Resolves an x coordinate within an items row to an insertion anchor:
         // Hovering the left half of a cell (& gap before it) targets "insert before the item".
         // Hovering the right half of a cell (& gap after it) targets "insert after that item".
-        private ImageItem ResolveDropAnchor(ItemsVisualRow row, int x, out int globalIndex, out int localSlot)
+        private EditorNode ResolveDropAnchor(ItemsVisualRow row, int x, out int globalIndex, out int localSlot)
         {
             int cellStride = ItemWidth + ItemPadding;
             int localX = x - ItemPadding;
@@ -2760,7 +2760,7 @@ namespace BedrockCosmos.App.UI
             }
             else if (_dropTargetCategory != null && _draggedItems != null && _draggedItems.Count > 0)
             {
-                List<ImageItem> affectedItems;
+                List<EditorNode> affectedItems;
                 string source = Describe(_draggedItems);
                 string before = Signature(_draggedItems);
 
@@ -2806,7 +2806,7 @@ namespace BedrockCosmos.App.UI
             if (!_categoryDropHasTarget || _draggedCategories == null || _draggedCategories.Count == 0)
                 return;
 
-            List<ImageCategory> affectedCategories;
+            List<EditorCategory> affectedCategories;
             string source = Describe(_draggedCategories);
             string before = Signature(_draggedCategories);
 
@@ -2853,7 +2853,7 @@ namespace BedrockCosmos.App.UI
         }
 
         // Walks forward from rawAnchor to nearest item that isn't itself one that's being removed.
-        private static ImageItem ResolveStableAnchor(ImageCategory category, ImageItem rawAnchor, ICollection<ImageItem> movingItems)
+        private static EditorNode ResolveStableAnchor(EditorCategory category, EditorNode rawAnchor, ICollection<EditorNode> movingItems)
         {
             if (rawAnchor == null || !movingItems.Contains(rawAnchor))
                 return rawAnchor;
@@ -2870,7 +2870,7 @@ namespace BedrockCosmos.App.UI
         }
 
         // Same idea as ResolveStableAnchor but for top-level categories.
-        private ImageCategory ResolveStableCategoryAnchor(ImageCategory rawAnchor, ICollection<ImageCategory> movingCategories)
+        private EditorCategory ResolveStableCategoryAnchor(EditorCategory rawAnchor, ICollection<EditorCategory> movingCategories)
         {
             if (rawAnchor == null || !movingCategories.Contains(rawAnchor))
                 return rawAnchor;
@@ -2906,7 +2906,7 @@ namespace BedrockCosmos.App.UI
         }
 
         // Expands a category automatically if AutoExpandCategoryOnInsert is turned on and it's currently collapsed.
-        private void MaybeAutoExpand(ImageCategory category)
+        private void MaybeAutoExpand(EditorCategory category)
         {
             if (AutoExpandCategoryOnInsert && category != null && !category.IsExpanded)
                 category.IsExpanded = true;
@@ -2915,7 +2915,7 @@ namespace BedrockCosmos.App.UI
                 _filterCollapsed.Remove(category);
         }
 
-        public void MoveItemToCategory(ImageItem item, ImageCategory targetCategory, ImageItem insertBefore = null)
+        public void MoveItemToCategory(EditorNode item, EditorCategory targetCategory, EditorNode insertBefore = null)
         {
             if (item == null || targetCategory == null)
                 return;
@@ -2928,12 +2928,12 @@ namespace BedrockCosmos.App.UI
             MaybeAutoExpand(targetCategory);
         }
 
-        public ImageItem CopyItemToCategory(ImageItem item, ImageCategory targetCategory, ImageItem insertBefore = null, string newId = null)
+        public EditorNode CopyItemToCategory(EditorNode item, EditorCategory targetCategory, EditorNode insertBefore = null, string newId = null)
         {
             if (!AllowCopying || item == null || targetCategory == null)
                 return null;
 
-            var copy = new ImageItem
+            var copy = new EditorNode
             {
                 Id = newId ?? (GenerateNewIdOnCopy ? Guid.NewGuid().ToString() : item.Id),
                 Title = item.Title,
@@ -2949,29 +2949,29 @@ namespace BedrockCosmos.App.UI
             return copy;
         }
 
-        private static void InsertItem(ImageCategory category, ImageItem item, ImageItem insertBefore)
+        private static void InsertItem(EditorCategory category, EditorNode item, EditorNode insertBefore)
         {
             int index = insertBefore != null ? category.Items.IndexOf(insertBefore) : -1;
             if (index < 0) category.Items.Add(item);
             else category.Items.Insert(index, item);
         }
 
-        public ImageCategory CopyCategory(ImageCategory category, ImageCategory insertBefore = null)
+        public EditorCategory CopyCategory(EditorCategory category, EditorCategory insertBefore = null)
         {
             if (!AllowCopying || category == null)
                 return null;
 
-            var copy = new ImageCategory
+            var copy = new EditorCategory
             {
                 Name = category.Name,
                 IsExpanded = category.IsExpanded,
                 Tag = category.Tag,
-                Items = new List<ImageItem>()
+                Items = new List<EditorNode>()
             };
 
             foreach (var item in category.Items)
             {
-                var itemCopy = new ImageItem
+                var itemCopy = new EditorNode
                 {
                     Id = GenerateNewIdOnCopy ? Guid.NewGuid().ToString() : item.Id,
                     Title = item.Title,
@@ -3048,12 +3048,12 @@ namespace BedrockCosmos.App.UI
             if (before.Cancel)
                 return;
 
-            ImageCategory targetCategory = null;
-            ImageItem insertBeforeItem = null;
-            ImageCategory insertBeforeCategory = null;
+            EditorCategory targetCategory = null;
+            EditorNode insertBeforeItem = null;
+            EditorCategory insertBeforeCategory = null;
 
             object firstSelected = _selectionOrder.FirstOrDefault();
-            if (firstSelected is ImageCategory selectedCategory)
+            if (firstSelected is EditorCategory selectedCategory)
             {
                 targetCategory = selectedCategory;
 
@@ -3067,7 +3067,7 @@ namespace BedrockCosmos.App.UI
                     insertBeforeCategory = categoryIndex < _categories.Count ? _categories[categoryIndex] : null;
                 }
             }
-            else if (firstSelected is ImageItem selectedItem && _parentMap.TryGetValue(selectedItem, out var owner))
+            else if (firstSelected is EditorNode selectedItem && _parentMap.TryGetValue(selectedItem, out var owner))
             {
                 targetCategory = owner;
 
@@ -3086,8 +3086,8 @@ namespace BedrockCosmos.App.UI
                 targetCategory = _categories[0];
             }
 
-            var clipboardCategories = _clipboard.OfType<ImageCategory>().ToList();
-            var clipboardItems = _clipboard.OfType<ImageItem>().ToList();
+            var clipboardCategories = _clipboard.OfType<EditorCategory>().ToList();
+            var clipboardItems = _clipboard.OfType<EditorNode>().ToList();
             var pastedNodes = new List<object>();
             string source = Describe(_clipboard);
 
@@ -3275,8 +3275,8 @@ namespace BedrockCosmos.App.UI
         }
 
         public NewMarkerMode NewMarker { get; set; } = NewMarkerMode.UntilClicked;
-        public event Action<IReadOnlyList<ImageItem>> NewItemsSeen;
-        private readonly List<ImageItem> _visibleNew = new List<ImageItem>();
+        public event Action<IReadOnlyList<EditorNode>> NewItemsSeen;
+        private readonly List<EditorNode> _visibleNew = new List<EditorNode>();
         private readonly Timer _seenTimer = new Timer { Interval = 1500 };
 
         private void OnSeenTimerTick(object sender, EventArgs e)
@@ -3293,7 +3293,7 @@ namespace BedrockCosmos.App.UI
             MarkSeen(_visibleNew.ToList());
         }
 
-        private void MarkSeen(IReadOnlyList<ImageItem> items)
+        private void MarkSeen(IReadOnlyList<EditorNode> items)
         {
             var changed = items.Where(i => i.IsNew).ToList();
             if (changed.Count == 0) return;
@@ -3317,7 +3317,7 @@ namespace BedrockCosmos.App.UI
 
         #region Expand / collapse
 
-        public void ToggleCategoryExpansion(ImageCategory category)
+        public void ToggleCategoryExpansion(EditorCategory category)
         {
             if (IsFiltering)
             {
@@ -3376,7 +3376,7 @@ namespace BedrockCosmos.App.UI
         }
 
         // Sets the rarity of a specific node.
-        public void SetItemRarity(ImageItem item, ItemRarity rarity)
+        public void SetItemRarity(EditorNode item, ItemRarity rarity)
         {
             if (item == null || !SetItemRarityCore(item, rarity))
                 return;
@@ -3386,7 +3386,7 @@ namespace BedrockCosmos.App.UI
             Report($"Set rarity of {Describe(new[] { item })} to {rarity}.");
         }
 
-        private bool SetItemRarityCore(ImageItem item, ItemRarity rarity)
+        private bool SetItemRarityCore(EditorNode item, ItemRarity rarity)
         {
             if (!AllowRarity)
                 return false;
@@ -3417,18 +3417,18 @@ namespace BedrockCosmos.App.UI
             return changed;
         }
 
-        private List<ImageItem> GetSelectedItemsIncludingCategories()
+        private List<EditorNode> GetSelectedItemsIncludingCategories()
         {
-            var result = new List<ImageItem>();
-            var seen = new HashSet<ImageItem>();
+            var result = new List<EditorNode>();
+            var seen = new HashSet<EditorNode>();
 
             foreach (var node in _selectionOrder)
             {
-                if (node is ImageItem item)
+                if (node is EditorNode item)
                 {
                     if (seen.Add(item)) result.Add(item);
                 }
-                else if (node is ImageCategory category)
+                else if (node is EditorCategory category)
                 {
                     foreach (var child in category.Items)
                         if (seen.Add(child)) result.Add(child);
@@ -3449,11 +3449,11 @@ namespace BedrockCosmos.App.UI
 
             foreach (var node in _selectionOrder)
             {
-                if (node is ImageItem item)
+                if (node is EditorNode item)
                 {
                     changed |= SetItemEnabledCore(item, enabled);
                 }
-                else if (node is ImageCategory category)
+                else if (node is EditorCategory category)
                 {
                     foreach (var childItem in category.Items)
                         changed |= SetItemEnabledCore(childItem, enabled);
@@ -3475,12 +3475,12 @@ namespace BedrockCosmos.App.UI
 
             foreach (var node in _selectionOrder)
             {
-                if (node is ImageItem item)
+                if (node is EditorNode item)
                 {
                     item.IsEnabled = !item.IsEnabled;
                     changed = true;
                 }
-                else if (node is ImageCategory category && category.Items.Count > 0)
+                else if (node is EditorCategory category && category.Items.Count > 0)
                 {
                     changed |= ToggleCategoryEnabledCore(category);
                 }
@@ -3494,7 +3494,7 @@ namespace BedrockCosmos.App.UI
             Report($"Toggled the enabled state of {Describe(_selectionOrder)}.");
         }
 
-        public void SetCategoryEnabled(ImageCategory category, bool enabled)
+        public void SetCategoryEnabled(EditorCategory category, bool enabled)
         {
             if (category == null)
                 return;
@@ -3511,7 +3511,7 @@ namespace BedrockCosmos.App.UI
             Report($"{(enabled ? "Enabled" : "Disabled")} {Describe(new[] { category })}.");
         }
 
-        public void ToggleCategoryEnabledState(ImageCategory category)
+        public void ToggleCategoryEnabledState(EditorCategory category)
         {
             if (category == null || category.Items.Count == 0)
                 return;
@@ -3524,7 +3524,7 @@ namespace BedrockCosmos.App.UI
             Report($"{(category.Items.All(i => i.IsEnabled) ? "Enabled" : "Disabled")} {Describe(new[] { category })}.");
         }
 
-        private static bool SetItemEnabledCore(ImageItem item, bool enabled)
+        private static bool SetItemEnabledCore(EditorNode item, bool enabled)
         {
             if (item.IsEnabled == enabled)
                 return false;
@@ -3534,7 +3534,7 @@ namespace BedrockCosmos.App.UI
         }
 
         // Returns true if anything actually changed.
-        private static bool ToggleCategoryEnabledCore(ImageCategory category)
+        private static bool ToggleCategoryEnabledCore(EditorCategory category)
         {
             bool allEnabled = category.Items.All(i => i.IsEnabled);
             bool newValue = !allEnabled;
@@ -3558,7 +3558,7 @@ namespace BedrockCosmos.App.UI
         {
             string before = Signature(_selectionOrder);
 
-            var selectedCategories = new HashSet<ImageCategory>(SelectedCategories);
+            var selectedCategories = new HashSet<EditorCategory>(SelectedCategories);
             if (selectedCategories.Count > 0)
                 MoveWithinList(_categories, selectedCategories, direction);
 
@@ -3567,7 +3567,7 @@ namespace BedrockCosmos.App.UI
                 .Where(group => group.Key != null);
 
             foreach (var group in itemGroups)
-                MoveWithinList(group.Key.Items, new HashSet<ImageItem>(group), direction);
+                MoveWithinList(group.Key.Items, new HashSet<EditorNode>(group), direction);
 
             RebuildLayout();
             ScrollNodesIntoView(_selectionOrder);
@@ -3576,7 +3576,7 @@ namespace BedrockCosmos.App.UI
 
             if (Signature(_selectionOrder) != before)
             {
-                bool onlyCategories = _selectionOrder.All(n => n is ImageCategory);
+                bool onlyCategories = _selectionOrder.All(n => n is EditorCategory);
                 string way = direction < 0 ? (onlyCategories ? "up" : "left") : (onlyCategories ? "down" : "right");
                 Report($"Moved {Describe(_selectionOrder)} {way} with button to {NewNodeLocation(_selectionOrder)}.");
             }
@@ -3618,11 +3618,11 @@ namespace BedrockCosmos.App.UI
         {
             string before = Signature(_selectionOrder);
 
-            var selectedCategoriesInOrder = _selectionOrder.OfType<ImageCategory>().ToList();
+            var selectedCategoriesInOrder = _selectionOrder.OfType<EditorCategory>().ToList();
             if (selectedCategoriesInOrder.Count > 0)
                 MoveToEdge(_categories, selectedCategoriesInOrder, toTop);
 
-            var itemGroups = _selectionOrder.OfType<ImageItem>()
+            var itemGroups = _selectionOrder.OfType<EditorNode>()
                 .GroupBy(item => _parentMap.TryGetValue(item, out var owner) ? owner : null)
                 .Where(group => group.Key != null);
 
@@ -3660,13 +3660,13 @@ namespace BedrockCosmos.App.UI
 
             if (list.Count == 1)
             {
-                if (list[0] is ImageCategory only)
+                if (list[0] is EditorCategory only)
                     return $"category '{only.Name}' ({Count(only.Items.Count, "node", "nodes")})";
 
-                return $"node '{((ImageItem)list[0]).Title}'";
+                return $"node '{((EditorNode)list[0]).Title}'";
             }
 
-            int categories = list.OfType<ImageCategory>().Count();
+            int categories = list.OfType<EditorCategory>().Count();
             int items = list.Count - categories;
 
             if (categories == 0) return Count(items, "node", "nodes");
@@ -3682,11 +3682,11 @@ namespace BedrockCosmos.App.UI
             var list = nodes.ToList();
             var parts = new List<string>();
 
-            var categories = list.OfType<ImageCategory>().ToList();
+            var categories = list.OfType<EditorCategory>().ToList();
             if (categories.Count > 0)
                 parts.Add($"category list {Positions(categories.Select(c => _categories.IndexOf(c) + 1), _categories.Count)}");
 
-            var groups = list.OfType<ImageItem>()
+            var groups = list.OfType<EditorNode>()
                 .Where(item => _parentMap.ContainsKey(item))
                 .GroupBy(item => _parentMap[item]);
 
@@ -3712,10 +3712,10 @@ namespace BedrockCosmos.App.UI
         // Can be used to not log moves without changes.
         private string Signature(IEnumerable<object> nodes) => string.Join("|", nodes.Select(node =>
         {
-            if (node is ImageCategory category)
+            if (node is EditorCategory category)
                 return _categories.IndexOf(category).ToString();
 
-            var item = (ImageItem)node;
+            var item = (EditorNode)node;
             return _parentMap.TryGetValue(item, out var owner)
                 ? $"{_categories.IndexOf(owner)}:{owner.Items.IndexOf(item)}"
                 : "";
@@ -3725,15 +3725,15 @@ namespace BedrockCosmos.App.UI
 
         #region Add / remove
 
-        public ImageCategory AddCategory(string name)
+        public EditorCategory AddCategory(string name)
         {
-            var category = new ImageCategory { Name = name, Items = new List<ImageItem>() };
-            ImageCategory anchor = null;
+            var category = new EditorCategory { Name = name, Items = new List<EditorNode>() };
+            EditorCategory anchor = null;
             object firstSelected = _selectionOrder.FirstOrDefault();
 
-            if (firstSelected is ImageCategory selectedCategory)
+            if (firstSelected is EditorCategory selectedCategory)
                 anchor = selectedCategory;
-            else if (firstSelected is ImageItem selectedItem && _parentMap.TryGetValue(selectedItem, out var owner))
+            else if (firstSelected is EditorNode selectedItem && _parentMap.TryGetValue(selectedItem, out var owner))
                 anchor = owner;
 
             int anchorIndex = anchor != null ? _categories.IndexOf(anchor) : -1;
@@ -3752,17 +3752,17 @@ namespace BedrockCosmos.App.UI
             return category;
         }
 
-        public ImageItem AddItem(string title, string thumbnailUrl, string id = null, ItemRarity rarity = ItemRarity.None) // Adds child node.
+        public EditorNode AddItem(string title, string thumbnailUrl, string id = null, ItemRarity rarity = ItemRarity.None) // Adds child node.
         {
-            ImageCategory targetCategory = null;
+            EditorCategory targetCategory = null;
             int insertIndex = -1;
 
             object firstSelected = _selectionOrder.FirstOrDefault();
-            if (firstSelected is ImageCategory category)
+            if (firstSelected is EditorCategory category)
             {
                 targetCategory = category;
             }
-            else if (firstSelected is ImageItem existingItem && _parentMap.TryGetValue(existingItem, out var owner))
+            else if (firstSelected is EditorNode existingItem && _parentMap.TryGetValue(existingItem, out var owner))
             {
                 targetCategory = owner;
                 insertIndex = owner.Items.IndexOf(existingItem) + 1;
@@ -3775,7 +3775,7 @@ namespace BedrockCosmos.App.UI
             if (targetCategory == null)
                 return null;
 
-            var newItem = new ImageItem
+            var newItem = new EditorNode
             {
                 Id = id ?? Guid.NewGuid().ToString(),
                 Title = string.IsNullOrEmpty(title) ? "New Item" : title,
@@ -3815,7 +3815,7 @@ namespace BedrockCosmos.App.UI
 
             string deleted = Describe(targets); // Before nodes are removed.
 
-            foreach (var category in targets.OfType<ImageCategory>())
+            foreach (var category in targets.OfType<EditorCategory>())
             {
                 foreach (var item in category.Items)
                     _parentMap.Remove(item);
@@ -3823,7 +3823,7 @@ namespace BedrockCosmos.App.UI
                 _categories.Remove(category);
             }
 
-            foreach (var item in targets.OfType<ImageItem>())
+            foreach (var item in targets.OfType<EditorNode>())
             {
                 if (_parentMap.TryGetValue(item, out var owner))
                     owner.Items.Remove(item);
@@ -3850,8 +3850,8 @@ namespace BedrockCosmos.App.UI
         public NodesEventArgs(IEnumerable<object> nodes) { Nodes = nodes.ToList().AsReadOnly(); }
 
         public IReadOnlyList<object> Nodes { get; }
-        public IEnumerable<ImageCategory> Categories => Nodes.OfType<ImageCategory>();
-        public IEnumerable<ImageItem> Items => Nodes.OfType<ImageItem>();
+        public IEnumerable<EditorCategory> Categories => Nodes.OfType<EditorCategory>();
+        public IEnumerable<EditorNode> Items => Nodes.OfType<EditorNode>();
     }
 
     public class NodesCancelEventArgs : CancelEventArgs
@@ -3859,8 +3859,8 @@ namespace BedrockCosmos.App.UI
         public NodesCancelEventArgs(IEnumerable<object> nodes) { Nodes = nodes.ToList().AsReadOnly(); }
 
         public IReadOnlyList<object> Nodes { get; }
-        public IEnumerable<ImageCategory> Categories => Nodes.OfType<ImageCategory>();
-        public IEnumerable<ImageItem> Items => Nodes.OfType<ImageItem>();
+        public IEnumerable<EditorCategory> Categories => Nodes.OfType<EditorCategory>();
+        public IEnumerable<EditorNode> Items => Nodes.OfType<EditorNode>();
     }
 
     public class PasteCancelEventArgs : NodesCancelEventArgs

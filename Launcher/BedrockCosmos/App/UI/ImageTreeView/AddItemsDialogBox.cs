@@ -6,7 +6,7 @@ using System.Linq;
 using System.Windows.Forms;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 namespace BedrockCosmos.App.UI
 {
-    public sealed class AddItemsDialog : Form
+    public sealed class AddItemsDialogBox : Form
     {
         private enum DestinationKind { Original, Existing, New }
 
@@ -47,18 +47,18 @@ namespace BedrockCosmos.App.UI
         private string editorContext = "Cape";
 
         // Item to name of its category.
-        private readonly Dictionary<ImageItem, string> _originalCategory = new Dictionary<ImageItem, string>();
+        private readonly Dictionary<EditorNode, string> _originalCategory = new Dictionary<EditorNode, string>();
 
         // Keeps items in their original positions if possible, used in Original Category.
         public bool KeepDefaultOrder { get; private set; } = true;
 
-        public List<(ImageItem Item, string CategoryName)> Placements { get; private set; } =
-            new List<(ImageItem Item, string CategoryName)>();
+        public List<(EditorNode Item, string CategoryName)> Placements { get; private set; } =
+            new List<(EditorNode Item, string CategoryName)>();
 
         // missingCategories: categories from the default JSON containing ONLY items the user doesn't have.
         // userCategories: the user's current categories (including custom ones) for the destination dropdown.
         // dataset decides the node dimensions, rarity, and if user can pick a destination category.
-        internal AddItemsDialog(IEnumerable<ImageCategory> missingCategories, IEnumerable<ImageCategory> userCategories, MenuDataset dataset)
+        internal AddItemsDialogBox(IEnumerable<EditorCategory> missingCategories, IEnumerable<EditorCategory> userCategories, MenuDataset dataset)
         {
             editorContext = dataset.Context;
             bool pickDestination = dataset.AllowsMultipleCategories;
@@ -257,13 +257,13 @@ namespace BedrockCosmos.App.UI
 
         public NewMarkerMode NewMarker { set { _picker.NewMarker = value; } }
 
-        public event Action<IReadOnlyList<ImageItem>> NewItemsSeen
+        public event Action<IReadOnlyList<EditorNode>> NewItemsSeen
         {
             add { _picker.NewItemsSeen += value; }
             remove { _picker.NewItemsSeen -= value; }
         }
 
-        private List<ImageItem> GetPickedItems()
+        private List<EditorNode> GetPickedItems()
         {
             return _picker.SelectedItems
                 .Concat(_picker.SelectedCategories.SelectMany(c => c.Items))
@@ -309,7 +309,7 @@ namespace BedrockCosmos.App.UI
             DialogResult = DialogResult.OK;
         }
 
-        private string ResolveCategoryName(ImageItem item, DestinationOption option, string newName)
+        private string ResolveCategoryName(EditorNode item, DestinationOption option, string newName)
         {
             switch (option.Kind)
             {

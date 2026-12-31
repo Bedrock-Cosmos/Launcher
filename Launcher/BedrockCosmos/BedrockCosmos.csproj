@@ -180,15 +180,15 @@
   <ItemGroup>
     <Compile Include="App\CosmosConsole.cs" />
     <Compile Include="App\DiscordRichPresence.cs" />
-    <Compile Include="App\GameProtocolProvider.cs" />
+    <Compile Include="App\Launch\GameProtocolProvider.cs" />
     <Compile Include="App\LanguageHandler.cs" />
-    <Compile Include="App\LaunchManager.cs" />
-    <Compile Include="App\MenuEditor\CapeMenuEditor.cs" />
-    <Compile Include="App\MenuEditor\MenuDataset.cs" />
-    <Compile Include="App\MenuEditor\SkinPackDocument.cs" />
+    <Compile Include="App\Launch\LaunchManager.cs" />
+    <Compile Include="App\MenuEditor\Capes\CapeHeaders.cs" />
+    <Compile Include="App\MenuEditor\MenuData\MenuDataset.cs" />
+    <Compile Include="App\MenuEditor\SkinPacks\SkinPackDocument.cs" />
     <Compile Include="App\PathDefinitions.cs" />
     <Compile Include="App\SettingsManager.cs" />
-    <Compile Include="App\SingleInstanceHelper.cs" />
+    <Compile Include="App\Launch\SingleInstanceHelper.cs" />
     <Compile Include="App\ThemeManager.cs" />
     <Compile Include="App\UI\CustomScrollBarPanel.cs">
       <SubType>Component</SubType>
@@ -211,7 +211,7 @@
     <Compile Include="App\UI\RoundButton\RoundGradientButton.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="App\UI\StyledMessageBox.cs" />
+    <Compile Include="App\UI\StyledDialogBox.cs" />
     <Compile Include="App\UI\Switch.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -219,29 +219,29 @@
     <Compile Include="App\UI\TransparentTabControl.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="App\UI\TreeView\AddItemsDialog.cs">
+    <Compile Include="App\UI\ImageTreeView\AddItemsDialogBox.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="App\UI\TreeView\NodeSync.cs" />
-    <Compile Include="App\UI\TreeView\ImageCategory.cs" />
-    <Compile Include="App\UI\TreeView\IMenuDocument.cs" />
-    <Compile Include="App\UI\TreeView\ImageDocument.cs" />
-    <Compile Include="App\UI\TreeView\ImageTreeView.cs">
+    <Compile Include="App\MenuEditor\MenuData\NodeSync.cs" />
+    <Compile Include="App\UI\ImageTreeView\EditorCategory.cs" />
+    <Compile Include="App\MenuEditor\MenuData\IMenuDocument.cs" />
+    <Compile Include="App\MenuEditor\Capes\CapeDocument.cs" />
+    <Compile Include="App\UI\ImageTreeView\ImageTreeView.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="App\UI\TreeView\ImageItem.cs" />
-    <Compile Include="App\UI\TreeView\ImageCache.cs" />
-    <Compile Include="App\UriHandler.cs" />
-    <Compile Include="App\WindowHelper.cs" />
+    <Compile Include="App\UI\ImageTreeView\EditorNode.cs" />
+    <Compile Include="App\UI\ImageTreeView\ImageCache.cs" />
+    <Compile Include="App\Launch\UriHandler.cs" />
+    <Compile Include="App\Launch\WindowHelper.cs" />
     <Compile Include="MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="MainForm.Designer.cs">
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Endpoint.cs" />
-    <Compile Include="JsonData.cs" />
-    <Compile Include="JsonParser.cs" />
+    <Compile Include="Data\Endpoint.cs" />
+    <Compile Include="Data\JsonData.cs" />
+    <Compile Include="Data\JsonParser.cs" />
     <Compile Include="App\NewsManager.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

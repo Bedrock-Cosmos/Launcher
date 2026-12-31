@@ -1,4 +1,4 @@
-﻿using BedrockCosmos.App.MenuEditor;
+﻿using BedrockCosmos.App.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -16,16 +16,16 @@ using System.Text.RegularExpressions;
 // MIT License - Full terms: https://opensource.org/licenses/MIT
 // =============================================================================
 
-namespace BedrockCosmos.App.UI
+namespace BedrockCosmos.App.MenuEditor
 {
     // Loads category/item data out of marketplace JSON response.
-    public sealed class ImageDocument : IMenuDocument
+    public sealed class CapeDocument : IMenuDocument
     {
         private readonly JsonNode _root;
 
-        private readonly Dictionary<ImageCategory, JsonObject> _categoryNodes = new Dictionary<ImageCategory, JsonObject>();
-        private readonly Dictionary<ImageCategory, JsonArray> _categoryOwningRowsArray = new Dictionary<ImageCategory, JsonArray>();
-        private readonly Dictionary<ImageItem, JsonObject> _itemNodes = new Dictionary<ImageItem, JsonObject>();
+        private readonly Dictionary<EditorCategory, JsonObject> _categoryNodes = new Dictionary<EditorCategory, JsonObject>();
+        private readonly Dictionary<EditorCategory, JsonArray> _categoryOwningRowsArray = new Dictionary<EditorCategory, JsonArray>();
+        private readonly Dictionary<EditorNode, JsonObject> _itemNodes = new Dictionary<EditorNode, JsonObject>();
         private JsonArray _primaryRowsArray;
 
         private const int MaxItemsPerList = 400; // Ceiling for the game, not real item count.
@@ -158,42 +158,42 @@ namespace BedrockCosmos.App.UI
   ]
 }";
 
-        public List<ImageCategory> Categories { get; } = new List<ImageCategory>(); // Node operations (copy, move, etc.) are all stored here.
+        public List<EditorCategory> Categories { get; } = new List<EditorCategory>(); // Node operations (copy, move, etc.) are all stored here.
 
         public Func<string, JsonObject> NewRowFactory { get; set; } // Optional override for how a brand-new category's underlying JSON row is built - receives the category name.
 
         public Func<JsonObject> NewItemFactory { get; set; } // Optional override for how a brand-new item's underlying JSON object is built - used only when no sibling exists to clone.
 
-        private ImageDocument(JsonNode root)
+        private CapeDocument(JsonNode root)
         {
             _root = root;
         }
 
-        List<ImageCategory> IMenuDocument.GetMissingCategories(IMenuDocument catalog, bool includeExisting)
-            => GetMissingCategories((ImageDocument)catalog, includeExisting);
+        List<EditorCategory> IMenuDocument.GetMissingCategories(IMenuDocument catalog, bool includeExisting)
+            => GetMissingCategories((CapeDocument)catalog, includeExisting);
 
-        List<ImageItem> IMenuDocument.AddItemsFrom(IMenuDocument catalog, IEnumerable<(ImageItem Item, string CategoryName)> placements, bool keepDefaultOrder)
-            => AddItemsFrom((ImageDocument)catalog, placements, keepDefaultOrder);
+        List<EditorNode> IMenuDocument.AddItemsFrom(IMenuDocument catalog, IEnumerable<(EditorNode Item, string CategoryName)> placements, bool keepDefaultOrder)
+            => AddItemsFrom((CapeDocument)catalog, placements, keepDefaultOrder);
 
         MergeResult IMenuDocument.MergeFromJson(string json, bool allowDuplicateIds)
             => MergeFromMarketplaceJson(json, allowDuplicateIds);
 
         int IMenuDocument.RefreshItemsFrom(IMenuDocument reference, List<string> changedThumbnailIds)
-            => RefreshItemsFrom((ImageDocument)reference, changedThumbnailIds);
+            => RefreshItemsFrom((CapeDocument)reference, changedThumbnailIds);
 
         string IMenuDocument.ToJson(bool includeItemCountInCategoryName)
             => ToJson(true, includeItemCountInCategoryName);
 
-        public static ImageDocument CreateEmpty()
+        public static CapeDocument CreateEmpty()
         {
-            return new ImageDocument(new JsonObject()); // Makes from no source JSON.
+            return new CapeDocument(new JsonObject()); // Makes from no source JSON.
         }
 
         // Parses GridLists from marketplace JSON into ImageTreeView.
-        public static ImageDocument LoadFromMarketplaceJson(string json)
+        public static CapeDocument LoadFromMarketplaceJson(string json)
         {
             JsonNode root = JsonNode.Parse(json);
-            var document = new ImageDocument(root);
+            var document = new CapeDocument(root);
 
             var rowsArrays = new List<JsonArray>();
             FindRowsArrays(root, rowsArrays);
@@ -240,17 +240,17 @@ namespace BedrockCosmos.App.UI
             if (itemsArray == null)
                 return;
 
-            var category = new ImageCategory
+            var category = new EditorCategory
             {
                 Name = categoryName ?? "Unnamed",
-                Items = new List<ImageItem>()
+                Items = new List<EditorNode>()
             };
 
             foreach (var itemNode in itemsArray.OfType<JsonObject>())
             {
                 try
                 {
-                    var item = new ImageItem
+                    var item = new EditorNode
                     {
                         Id = GetString(itemNode["id"]),
                         Title = GetString(itemNode["title"]),
@@ -282,10 +282,10 @@ namespace BedrockCosmos.App.UI
 
             // Incoming items that were NOT copied because their Id already existed
             // (or appeared earlier in the same file).
-            public List<ImageItem> SkippedDuplicates { get; } = new List<ImageItem>();
+            public List<EditorNode> SkippedDuplicates { get; } = new List<EditorNode>();
 
             // Existing items that were moved to the position given by the new JSON.
-            public List<ImageItem> RepositionedItems { get; } = new List<ImageItem>();
+            public List<EditorNode> RepositionedItems { get; } = new List<EditorNode>();
 
             public int DuplicatesSkipped => SkippedDuplicates.Count;
             public int ItemsRepositioned => RepositionedItems.Count;
@@ -298,11 +298,11 @@ namespace BedrockCosmos.App.UI
                 throw new ArgumentException("JSON is empty.", nameof(json));
 
             // Parsed first, so malformed JSON throws before anything is modified.
-            ImageDocument incoming = LoadFromMarketplaceJson(json);
+            CapeDocument incoming = LoadFromMarketplaceJson(json);
             var result = new MergeResult();
 
             // Existing items by Id, and Ids already handled from the incoming file.
-            var existingById = new Dictionary<string, ImageItem>(StringComparer.OrdinalIgnoreCase);
+            var existingById = new Dictionary<string, EditorNode>(StringComparer.OrdinalIgnoreCase);
             var seenIncomingIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             if (!allowDuplicateIds)
@@ -315,7 +315,7 @@ namespace BedrockCosmos.App.UI
 
             foreach (var incomingCategory in incoming.Categories)
             {
-                var placements = new List<(ImageItem item, bool isNew, ImageItem incomingItem)>();
+                var placements = new List<(EditorNode item, bool isNew, EditorNode incomingItem)>();
 
                 foreach (var incomingItem in incomingCategory.Items)
                 {
@@ -342,12 +342,12 @@ namespace BedrockCosmos.App.UI
                 if (placements.Count == 0 && incomingCategory.Items.Count > 0) // Ignores empty categories.
                     continue;
 
-                string name = CapeMenuEditor.NormalizeCategoryName(incomingCategory.Name);
-                ImageCategory target = FindCategoryForMerge(name);
+                string name = CapeHeaders.NormalizeCategoryName(incomingCategory.Name);
+                EditorCategory target = FindCategoryForMerge(name);
 
                 if (target == null)
                 {
-                    target = new ImageCategory { Name = name };
+                    target = new EditorCategory { Name = name };
                     Categories.Add(target); // End of the list, JSON row is built on export.
                     result.CategoriesCreated++;
                 }
@@ -367,7 +367,7 @@ namespace BedrockCosmos.App.UI
                     else
                     {
                         // Find the category that currently holds this item.
-                        ImageCategory currentOwner = null;
+                        EditorCategory currentOwner = null;
                         foreach (var category in Categories)
                         {
                             if (category.Items.Contains(placement.item))
@@ -391,9 +391,9 @@ namespace BedrockCosmos.App.UI
             return result;
         }
 
-        private ImageCategory FindCategoryForMerge(string normalizedName)
+        private EditorCategory FindCategoryForMerge(string normalizedName)
         {
-            CategoryRole role = GetRole(new ImageCategory { Name = normalizedName });
+            CategoryRole role = GetRole(new EditorCategory { Name = normalizedName });
 
             foreach (var category in Categories)
             {
@@ -418,7 +418,7 @@ namespace BedrockCosmos.App.UI
 
         private void SyncAllRowsArrays(bool includeItemCountInCategoryName = false)
         {
-            var categoriesByArray = new Dictionary<JsonArray, List<ImageCategory>>();
+            var categoriesByArray = new Dictionary<JsonArray, List<EditorCategory>>();
 
             foreach (var category in Categories)
             {
@@ -428,7 +428,7 @@ namespace BedrockCosmos.App.UI
 
                 if (!categoriesByArray.TryGetValue(targetArray, out var list))
                 {
-                    list = new List<ImageCategory>();
+                    list = new List<EditorCategory>();
                     categoriesByArray[targetArray] = list;
                 }
 
@@ -439,12 +439,12 @@ namespace BedrockCosmos.App.UI
             foreach (var owningArray in _categoryOwningRowsArray.Values)
             {
                 if (!categoriesByArray.ContainsKey(owningArray))
-                    categoriesByArray[owningArray] = new List<ImageCategory>();
+                    categoriesByArray[owningArray] = new List<EditorCategory>();
             }
 
             // Ensure every category has a backing row node, rewrite its header, and detach every item
             // array's existing children so item nodes can be reclaimed by whichever category they now belong to.
-            var itemListComponentsByCategory = new List<(JsonObject component, ImageCategory category)>();
+            var itemListComponentsByCategory = new List<(JsonObject component, EditorCategory category)>();
 
             foreach (var category in Categories)
             {
@@ -492,7 +492,7 @@ namespace BedrockCosmos.App.UI
                 SyncRowSlots(pair.Key, pair.Value, includeItemCountInCategoryName); // Rebuild the row layout within each rows array.
         }
 
-        private JsonObject GetOrCreateRowNode(ImageCategory category)
+        private JsonObject GetOrCreateRowNode(EditorCategory category)
         {
             if (_categoryNodes.TryGetValue(category, out var existing))
                 return existing;
@@ -514,7 +514,7 @@ namespace BedrockCosmos.App.UI
                 itemsArray.RemoveAt(0);
         }
 
-        private void RebuildItemsArray(JsonObject itemListComponent, ImageCategory category)
+        private void RebuildItemsArray(JsonObject itemListComponent, EditorCategory category)
         {
             var itemsArray = (JsonArray)itemListComponent["items"];
 
@@ -565,7 +565,7 @@ namespace BedrockCosmos.App.UI
                 itemListComponent["totalItems"] = MaxItemsPerList;
         }
 
-        private void SyncRowSlots(JsonArray rowsArray, List<ImageCategory> categoriesForThisArray, bool includeItemCountInCategoryName)
+        private void SyncRowSlots(JsonArray rowsArray, List<EditorCategory> categoriesForThisArray, bool includeItemCountInCategoryName)
         {
             // Empties the array, keeping only rows we don't manage.
             var leadingRows = new List<JsonNode>();
@@ -668,7 +668,7 @@ namespace BedrockCosmos.App.UI
             return string.IsNullOrEmpty(name) ? name : TrailingCountRegex.Replace(name, "");
         }
 
-        private static CategoryRole GetRole(ImageCategory category)
+        private static CategoryRole GetRole(EditorCategory category)
         {
             string name = StripTrailingCount(category.Name)?.Trim();
 
@@ -688,13 +688,13 @@ namespace BedrockCosmos.App.UI
             return CategoryRole.Standard;
         }
 
-        public List<ImageCategory> GetMissingCategories(ImageDocument defaults, bool includeExisting = false)
+        public List<EditorCategory> GetMissingCategories(CapeDocument defaults, bool includeExisting = false)
         {
             var have = new HashSet<string>(
                 Categories.SelectMany(c => c.Items).Select(i => i.Id).Where(id => !string.IsNullOrEmpty(id)),
                 StringComparer.OrdinalIgnoreCase);
 
-            var result = new List<ImageCategory>();
+            var result = new List<EditorCategory>();
             foreach (var category in defaults.Categories)
             {
                 var available = category.Items
@@ -702,21 +702,21 @@ namespace BedrockCosmos.App.UI
                     .ToList();
 
                 if (available.Count > 0)
-                    result.Add(new ImageCategory { Name = category.Name, Items = available, IsExpanded = true });
+                    result.Add(new EditorCategory { Name = category.Name, Items = available, IsExpanded = true });
             }
             return result;
         }
 
         // Returns the category with this name (first match, or by role for Default/Creator Capes), creating it if needed.
         // A created category goes to the top or the end.
-        public ImageCategory EnsureCategory(string name, bool atTop = false)
+        public EditorCategory EnsureCategory(string name, bool atTop = false)
         {
-            string normalized = CapeMenuEditor.NormalizeCategoryName(name);
-            ImageCategory existing = FindCategoryForMerge(normalized);
+            string normalized = CapeHeaders.NormalizeCategoryName(name);
+            EditorCategory existing = FindCategoryForMerge(normalized);
             if (existing != null)
                 return existing;
 
-            var created = new ImageCategory { Name = normalized, IsExpanded = true };
+            var created = new EditorCategory { Name = normalized, IsExpanded = true };
             if (atTop)
                 Categories.Insert(0, created);
             else
@@ -725,12 +725,12 @@ namespace BedrockCosmos.App.UI
             return created;
         }
 
-        public List<ImageItem> AddItemsFrom(ImageDocument source, IEnumerable<(ImageItem Item, string CategoryName)> placements,
+        public List<EditorNode> AddItemsFrom(CapeDocument source, IEnumerable<(EditorNode Item, string CategoryName)> placements,
             bool keepDefaultOrder = true)
         {
             // Where every source item sits (category, position in category).
-            var sourceCategoryOf = new Dictionary<ImageItem, int>();
-            var sourceIndexOf = new Dictionary<ImageItem, int>();
+            var sourceCategoryOf = new Dictionary<EditorNode, int>();
+            var sourceIndexOf = new Dictionary<EditorNode, int>();
             for (int cat = 0; cat < source.Categories.Count; cat++)
             {
                 var items = source.Categories[cat].Items;
@@ -746,15 +746,15 @@ namespace BedrockCosmos.App.UI
                 .ThenBy(p => sourceIndexOf.TryGetValue(p.Item, out int itemIndex) ? itemIndex : int.MaxValue)
                 .ToList();
 
-            var added = new List<ImageItem>();
+            var added = new List<EditorNode>();
             foreach (var p in ordered)
             {
-                string name = CapeMenuEditor.NormalizeCategoryName(p.CategoryName);
-                ImageCategory target = FindCategoryForMerge(name);
+                string name = CapeHeaders.NormalizeCategoryName(p.CategoryName);
+                EditorCategory target = FindCategoryForMerge(name);
 
                 if (target == null)
                 {
-                    target = new ImageCategory { Name = name, IsExpanded = true };
+                    target = new EditorCategory { Name = name, IsExpanded = true };
                     int categoryIndex = keepDefaultOrder ? FindCategoryInsertIndex(name, source) : Categories.Count;
                     Categories.Insert(categoryIndex, target);
                 }
@@ -773,7 +773,7 @@ namespace BedrockCosmos.App.UI
             return added;
         }
 
-        private int FindCategoryInsertIndex(string name, ImageDocument source)
+        private int FindCategoryInsertIndex(string name, CapeDocument source)
         {
             int sourceIndex = source.Categories.FindIndex(c => string.Equals(
                 StripTrailingCount(c.Name)?.Trim(), name?.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -784,7 +784,7 @@ namespace BedrockCosmos.App.UI
             int previousIndex = -1;
             for (int k = sourceIndex - 1; k >= 0 && previousIndex < 0; k--)
             {
-                var neighbour = FindCategoryForMerge(CapeMenuEditor.NormalizeCategoryName(source.Categories[k].Name));
+                var neighbour = FindCategoryForMerge(CapeHeaders.NormalizeCategoryName(source.Categories[k].Name));
                 if (neighbour != null)
                     previousIndex = Categories.IndexOf(neighbour);
             }
@@ -792,7 +792,7 @@ namespace BedrockCosmos.App.UI
             int nextIndex = -1;
             for (int k = sourceIndex + 1; k < source.Categories.Count && nextIndex < 0; k++)
             {
-                var neighbour = FindCategoryForMerge(CapeMenuEditor.NormalizeCategoryName(source.Categories[k].Name));
+                var neighbour = FindCategoryForMerge(CapeHeaders.NormalizeCategoryName(source.Categories[k].Name));
                 if (neighbour != null)
                     nextIndex = Categories.IndexOf(neighbour);
             }
@@ -811,8 +811,8 @@ namespace BedrockCosmos.App.UI
             return Categories.Count;
         }
 
-        private static int FindItemInsertIndex(ImageCategory target, ImageItem item, ImageDocument source,
-            Dictionary<ImageItem, int> sourceCategoryOf, Dictionary<ImageItem, int> sourceIndexOf)
+        private static int FindItemInsertIndex(EditorCategory target, EditorNode item, CapeDocument source,
+            Dictionary<EditorNode, int> sourceCategoryOf, Dictionary<EditorNode, int> sourceIndexOf)
         {
             if (!sourceCategoryOf.TryGetValue(item, out int categoryIndex) ||
                 !sourceIndexOf.TryGetValue(item, out int position))
@@ -842,7 +842,7 @@ namespace BedrockCosmos.App.UI
             return target.Items.Count;
         }
 
-        private static int IndexOfId(List<ImageItem> items, string id)
+        private static int IndexOfId(List<EditorNode> items, string id)
         {
             if (string.IsNullOrEmpty(id))
                 return -1;
@@ -857,7 +857,7 @@ namespace BedrockCosmos.App.UI
         // Can also use "ignoreBedrockCosmosUpdates": true in Capes.json to stop a cape from updating.
         public const string IgnoreUpdatesKey = "ignoreBedrockCosmosUpdates";
 
-        public bool IsProtectedFromUpdates(ImageItem item)
+        public bool IsProtectedFromUpdates(EditorNode item)
         {
             if (item == null || !_itemNodes.TryGetValue(item, out var node) || node == null)
                 return false;
@@ -885,9 +885,9 @@ namespace BedrockCosmos.App.UI
         private static readonly HashSet<string> UserOwnedItemKeys =
             new HashSet<string>(StringComparer.Ordinal) { "id", "title", "rarity", "thumbnail", IgnoreUpdatesKey };
 
-        public int RefreshItemsFrom(ImageDocument source, List<string> changedThumbnailIds = null)
+        public int RefreshItemsFrom(CapeDocument source, List<string> changedThumbnailIds = null)
         {
-            var latestById = new Dictionary<string, ImageItem>(StringComparer.OrdinalIgnoreCase);
+            var latestById = new Dictionary<string, EditorNode>(StringComparer.OrdinalIgnoreCase);
             foreach (var category in source.Categories)
                 foreach (var item in category.Items)
                     if (!string.IsNullOrEmpty(item.Id) && !latestById.ContainsKey(item.Id))
@@ -942,7 +942,7 @@ namespace BedrockCosmos.App.UI
             return refreshed;
         }
 
-        public int RemoveItemsById(ISet<string> ids, List<ImageItem> keptProtected = null)
+        public int RemoveItemsById(ISet<string> ids, List<EditorNode> keptProtected = null)
         {
             int removed = 0;
             foreach (var category in Categories)
@@ -970,7 +970,7 @@ namespace BedrockCosmos.App.UI
             return text;
         }
 
-        private static JsonObject BuildHeaderText(ImageCategory category, bool includeItemCount)
+        private static JsonObject BuildHeaderText(EditorCategory category, bool includeItemCount)
         {
             switch (GetRole(category))
             {
@@ -990,7 +990,7 @@ namespace BedrockCosmos.App.UI
             }
         }
 
-        private static JsonObject BuildCreatorTitleRow(ImageCategory category, bool includeItemCount)
+        private static JsonObject BuildCreatorTitleRow(EditorCategory category, bool includeItemCount)
         {
             var row = ParseObject(CreatorTitleRowJson);
             var header = (JsonObject)((JsonArray)row["components"])[0];

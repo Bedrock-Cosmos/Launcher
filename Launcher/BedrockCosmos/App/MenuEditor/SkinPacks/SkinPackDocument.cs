@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 // =============================================================================
-// Bedrock Cosmos - Copyright (c) 2026
+// Bedrock Cosmos - Copyright (c) 2026 - 2027
 //
 // This file is part of Bedrock Cosmos, licensed under the MIT License.
 // You must read and agree to the terms of the MIT License before using,
@@ -100,9 +100,9 @@ namespace BedrockCosmos.App.MenuEditor
 
         // MENU document: the selector-form JSON of each item, written out as is.
         // CATALOG document: the raw storefront JSON of each item, converted when the item is added to a menu.
-        private readonly Dictionary<ImageItem, JsonObject> _itemNodes = new Dictionary<ImageItem, JsonObject>();
+        private readonly Dictionary<EditorNode, JsonObject> _itemNodes = new Dictionary<EditorNode, JsonObject>();
 
-        public List<ImageCategory> Categories { get; } = new List<ImageCategory>();
+        public List<EditorCategory> Categories { get; } = new List<EditorCategory>();
 
         // Things worth logging after loading (damaged files, entries that can't be used).
         public List<string> LoadWarnings { get; } = new List<string>();
@@ -113,7 +113,7 @@ namespace BedrockCosmos.App.MenuEditor
             string header = GetHeaderText(row);
             _originalHeader = StripTrailingCount(header)?.Trim();
             HeaderHasCount = header == null ? (bool?)null : TrailingCountRegex.IsMatch(header);
-            Categories.Add(new ImageCategory { Name = CategoryName, IsExpanded = true });
+            Categories.Add(new EditorCategory { Name = CategoryName, IsExpanded = true });
         }
 
         public static SkinPackDocument CreateEmpty()
@@ -143,7 +143,7 @@ namespace BedrockCosmos.App.MenuEditor
             return document;
         }
 
-        public int? GetSkinCount(ImageItem item)
+        public int? GetSkinCount(EditorNode item)
         {
             if (!_itemNodes.TryGetValue(item, out var node))
             {
@@ -183,15 +183,15 @@ namespace BedrockCosmos.App.MenuEditor
         }
 
         // Used for Add Skin Pack menu contents, grouped by creator (ex. "Minecraft's Skin Packs").
-        public List<ImageCategory> GetMissingCategories(IMenuDocument catalog, bool includeExisting = false)
+        public List<EditorCategory> GetMissingCategories(IMenuDocument catalog, bool includeExisting = false)
         {
             var source = (SkinPackDocument)catalog;
             var have = new HashSet<string>(
                 Categories.SelectMany(c => c.Items).Select(i => i.Id).Where(id => !string.IsNullOrEmpty(id)),
                 StringComparer.OrdinalIgnoreCase);
 
-            var groups = new List<ImageCategory>();
-            var byName = new Dictionary<string, ImageCategory>(StringComparer.OrdinalIgnoreCase);
+            var groups = new List<EditorCategory>();
+            var byName = new Dictionary<string, EditorCategory>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var item in source.Categories.SelectMany(c => c.Items))
             {
@@ -201,7 +201,7 @@ namespace BedrockCosmos.App.MenuEditor
                 string name = GroupNameFor(source, item);
                 if (!byName.TryGetValue(name, out var group))
                 {
-                    group = new ImageCategory { Name = name, IsExpanded = true };
+                    group = new EditorCategory { Name = name, IsExpanded = true };
                     byName[name] = group;
                     groups.Add(group);
                 }
@@ -212,7 +212,7 @@ namespace BedrockCosmos.App.MenuEditor
             return groups;
         }
 
-        private static string GroupNameFor(SkinPackDocument source, ImageItem item)
+        private static string GroupNameFor(SkinPackDocument source, EditorNode item)
         {
             string creator = null;
             if (source._itemNodes.TryGetValue(item, out var node))
@@ -223,13 +223,13 @@ namespace BedrockCosmos.App.MenuEditor
         }
 
         // Adds (and sorts if possible) picked catalog items.
-        public List<ImageItem> AddItemsFrom(IMenuDocument catalog, IEnumerable<(ImageItem Item, string CategoryName)> placements,
+        public List<EditorNode> AddItemsFrom(IMenuDocument catalog, IEnumerable<(EditorNode Item, string CategoryName)> placements,
             bool keepDefaultOrder = true)
         {
             var source = (SkinPackDocument)catalog;
 
             var catalogItems = source.Categories.SelectMany(c => c.Items).ToList();
-            var catalogOrder = new Dictionary<ImageItem, int>();
+            var catalogOrder = new Dictionary<EditorNode, int>();
             for (int i = 0; i < catalogItems.Count; i++)
                 catalogOrder[catalogItems[i]] = i;
 
@@ -238,7 +238,7 @@ namespace BedrockCosmos.App.MenuEditor
                 StringComparer.OrdinalIgnoreCase);
 
             var target = EnsureCategory();
-            var added = new List<ImageItem>();
+            var added = new List<EditorNode>();
 
             foreach (var placement in placements.OrderBy(p => catalogOrder.TryGetValue(p.Item, out int position) ? position : int.MaxValue))
             {
@@ -261,7 +261,7 @@ namespace BedrockCosmos.App.MenuEditor
             return added;
         }
 
-        private static int FindInsertIndex(List<ImageItem> menuItems, List<ImageItem> catalogItems, int position)
+        private static int FindInsertIndex(List<EditorNode> menuItems, List<EditorNode> catalogItems, int position)
         {
             int previousIndex = -1;
             for (int i = position - 1; i >= 0 && previousIndex < 0; i--)
@@ -283,7 +283,7 @@ namespace BedrockCosmos.App.MenuEditor
             return menuItems.Count;
         }
 
-        private static int IndexOfId(List<ImageItem> items, string id)
+        private static int IndexOfId(List<EditorNode> items, string id)
         {
             if (string.IsNullOrEmpty(id))
                 return -1;
@@ -296,12 +296,12 @@ namespace BedrockCosmos.App.MenuEditor
         }
 
         // "ignoreBedrockCosmosUpdates" keeps syncs from touching/removing it.
-        public bool IsProtectedFromUpdates(ImageItem item)
+        public bool IsProtectedFromUpdates(EditorNode item)
         {
             if (item == null || !_itemNodes.TryGetValue(item, out var node) || node == null)
                 return false;
 
-            if (!node.TryGetPropertyValue(ImageDocument.IgnoreUpdatesKey, out var value) || !(value is JsonValue jsonValue))
+            if (!node.TryGetPropertyValue(CapeDocument.IgnoreUpdatesKey, out var value) || !(value is JsonValue jsonValue))
                 return false;
 
             if (jsonValue.TryGetValue<bool>(out bool flag))
@@ -310,7 +310,7 @@ namespace BedrockCosmos.App.MenuEditor
             return jsonValue.TryGetValue<string>(out string text) && bool.TryParse(text, out bool parsed) && parsed;
         }
 
-        public int RemoveItemsById(ISet<string> ids, List<ImageItem> keptProtected = null)
+        public int RemoveItemsById(ISet<string> ids, List<EditorNode> keptProtected = null)
         {
             int removed = 0;
             foreach (var category in Categories)
@@ -336,13 +336,13 @@ namespace BedrockCosmos.App.MenuEditor
 
         // Id, name and protect flag are kept the same since they're customizable. Thumbnail is handled on its own later.
         private static readonly HashSet<string> UserOwnedItemKeys =
-            new HashSet<string>(StringComparer.Ordinal) { "id", "title", "thumbnail", ImageDocument.IgnoreUpdatesKey };
+            new HashSet<string>(StringComparer.Ordinal) { "id", "title", "thumbnail", CapeDocument.IgnoreUpdatesKey };
 
         public int RefreshItemsFrom(IMenuDocument reference, List<string> changedThumbnailIds = null)
         {
             var source = (SkinPackDocument)reference;
 
-            var latestById = new Dictionary<string, ImageItem>(StringComparer.OrdinalIgnoreCase);
+            var latestById = new Dictionary<string, EditorNode>(StringComparer.OrdinalIgnoreCase);
             foreach (var item in source.Categories.SelectMany(c => c.Items))
                 if (!string.IsNullOrEmpty(item.Id) && !latestById.ContainsKey(item.Id))
                     latestById[item.Id] = item;
@@ -388,13 +388,13 @@ namespace BedrockCosmos.App.MenuEditor
             return refreshed;
         }
 
-        public ImageDocument.MergeResult MergeFromJson(string json, bool allowDuplicateIds)
+        public CapeDocument.MergeResult MergeFromJson(string json, bool allowDuplicateIds)
         {
             if (string.IsNullOrWhiteSpace(json))
                 throw new ArgumentException("JSON is empty.", nameof(json));
 
             var offers = ExtractSkinPackOffers(json); // Throws before anything is changed.
-            var result = new ImageDocument.MergeResult();
+            var result = new CapeDocument.MergeResult();
             AppendOffers(offers, keepExisting: true, result: result);
             return result;
         }
@@ -513,7 +513,7 @@ namespace BedrockCosmos.App.MenuEditor
         }
 
         // Adds offers that aren't in the menu yet.
-        private void AppendOffers(IEnumerable<JsonObject> offers, bool keepExisting, ImageDocument.MergeResult result)
+        private void AppendOffers(IEnumerable<JsonObject> offers, bool keepExisting, CapeDocument.MergeResult result)
         {
             var target = EnsureCategory();
             var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -543,12 +543,12 @@ namespace BedrockCosmos.App.MenuEditor
         }
 
         // Category all packs live in.
-        private ImageCategory EnsureCategory()
+        private EditorCategory EnsureCategory()
         {
             var category = Categories.FirstOrDefault();
             if (category == null)
             {
-                category = new ImageCategory { Name = CategoryName, IsExpanded = true };
+                category = new EditorCategory { Name = CategoryName, IsExpanded = true };
                 Categories.Add(category);
             }
 
@@ -585,9 +585,9 @@ namespace BedrockCosmos.App.MenuEditor
             return row["components"] is JsonArray components ? components.OfType<JsonObject>().ToList() : new List<JsonObject>();
         }
 
-        private static ImageItem CreateItem(JsonObject node)
+        private static EditorNode CreateItem(JsonObject node)
         {
-            return new ImageItem
+            return new EditorNode
             {
                 Id = GetString(node["id"]),
                 Title = GetString(node["title"]),
