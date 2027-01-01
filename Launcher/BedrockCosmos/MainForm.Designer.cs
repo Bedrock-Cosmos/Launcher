@@ -37,6 +37,7 @@
             this.CloseButton = new System.Windows.Forms.Button();
             this.TrayIcon = new System.Windows.Forms.NotifyIcon(this.components);
             this.BackgroundModeTimer = new System.Windows.Forms.Timer(this.components);
+            this.EditorNodeStatusTimer = new System.Windows.Forms.Timer(this.components);
             this.TabControl = new BedrockCosmos.App.UI.TransparentTabControl();
             this.HomePage = new System.Windows.Forms.TabPage();
             this.SettingsButton = new BedrockCosmos.App.UI.NotificationButton();
@@ -135,7 +136,6 @@
             this.EnableLoggingSwitch = new BedrockCosmos.App.UI.Switch();
             this.DownloadZipButton = new BedrockCosmos.App.UI.RoundButton();
             this.ExportLogsButton = new BedrockCosmos.App.UI.RoundButton();
-            this.EditorNodeStatusTimer = new System.Windows.Forms.Timer(this.components);
             this.TopPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.AppIcon)).BeginInit();
             this.TabControl.SuspendLayout();
@@ -242,6 +242,11 @@
             // 
             this.BackgroundModeTimer.Interval = 2500;
             this.BackgroundModeTimer.Tick += new System.EventHandler(this.BackgroundModeTimer_Tick);
+            // 
+            // EditorNodeStatusTimer
+            // 
+            this.EditorNodeStatusTimer.Interval = 5000;
+            this.EditorNodeStatusTimer.Tick += new System.EventHandler(this.EditorNodeStatusTimer_Tick);
             // 
             // TabControl
             // 
@@ -2382,11 +2387,6 @@
             this.ExportLogsButton.TabIndex = 8;
             this.ExportLogsButton.Text = "Export Logs";
             this.ExportLogsButton.Click += new System.EventHandler(this.ExportLogsButton_Click);
-            // 
-            // EditorNodeStatusTimer
-            // 
-            this.EditorNodeStatusTimer.Interval = 5000;
-            this.EditorNodeStatusTimer.Tick += new System.EventHandler(this.EditorNodeStatusTimer_Tick);
             // 
             // MainForm
             // 

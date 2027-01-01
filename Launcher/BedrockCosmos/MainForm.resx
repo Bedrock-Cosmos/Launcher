@@ -121,7 +121,7 @@
   <data name="AppIcon.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DQAACw0B7QfALAAADBtJREFUeF7tmnlwE9cZwJFxgBzNAAm002kSmiZl0rRpmhDIH2mblrQz7Uwapi3h
+        EgAACxIB0t1+/AAADBtJREFUeF7tmnlwE9cZwJFxgBzNAAm002kSmiZl0rRpmhDIH2mblrQz7Uwapi3h
         HCCkEAIBc8QhgHYl7a5srZ7B9yFfsrEl2ZZlyRjf2PJ9Aja2ZGMbH8i3AVu2LEuyJX2dVSMi1EKBADaO
         fzPvn91P7+n9dvV9+95q3rw55phjjjnmeKzAMIzFZmMs9+PfC3CcsxjD8L9hGPYPNht7zv38rIbD4S4M
         j4jwHjMYJswWy2RgYOAuNhvzdI+btXC43F9pm5qv2u0ATMvKys7FMGyJe9yshMsjFoWEhtFmy6Td9o0A
@@ -269,6 +269,9 @@
   <metadata name="BackgroundModeTimer.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>116, 17</value>
   </metadata>
+  <metadata name="EditorNodeStatusTimer.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>296, 17</value>
+  </metadata>
   <data name="SettingsButton.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
@@ -293,7 +296,7 @@
   <data name="AboutButton.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DQAACw0B7QfALAAAAVxJREFUaEPtzzsOwjAQRVH2zX5o2QMlFTUroE2XDhoklCOZYRwiIzFXepXH77Pb
+        DAAACwwBP0AiyAAAAVxJREFUaEPtzzsOwjAQRVH2zX5o2QMlFTUroE2XDhoklCOZYRwiIzFXepXH77Pb
         FS+O5/N9jfQbhsWy0m8YFstKv2FYLCv9NsNgdZmmhW7z/Fbe67c/HBayTzcGKYtZXHmvXw2JMEhZzOLK
         e/2+NkRjgy0m3ov/vTe/e5hGBllEvBf/e29+DdHIIIuI9+J/783/2hCDJXqX6N5hNaSGNN4luu8eEhXX
         OIt+or/39msO81Ajg7LoJ/p7b78aYlAW/UR/7+338RCNt8bi5p+u14VqyNbUkOwQgyT7Hvlb3PsaYpBk
@@ -305,7 +308,7 @@
   <data name="LaunchButton.ButtonImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAAVQAAABkCAYAAADZn8isAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DgAACw4BQL7hQQAAG2dJREFUeF7tnYtXVFeWxv1TZ6ZnJh0TY3wkUWNiNOnuqGnR+EqrAVQUNT7AdxTw
+        DAAACwwBP0AiyAAAG2dJREFUeF7tnYtXVFeWxv1TZ6ZnJh0TY3wkUWNiNOnuqGnR+EqrAVQUNT7AdxTw
         hQ80r46iqJnuTsRHOv1IOoCQNVN71nfO+W7t2lRBAQVVUPu31rduwq17uCXyc9/zqnnrT+bkg5M54ZE5
         9aWELNszIG/sHghH5p2DwyGrDw1nX1uucvaPIme+imk4nRuVFXsHQlYdGJa3DwyHI/LFn0W+/LPIyS9i
         8P3xvZEPTuWy8HvyHhHcC7PhdE5+fyqX3QOyfG+8t4J7OZMP7ue0ev3X34ncTrH3j8yrEar589N595Ph
@@ -895,9 +898,6 @@ Bedrock Cosmos will always remain free and open-source. Our Discord and GitHub i
         JiKfdmiiNRoJaKIAAAAASUVORK5CYII=
 </value>
   </data>
-  <metadata name="EditorNodeStatusTimer.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>296, 17</value>
-  </metadata>
   <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         AAABAAEAQEAAAAEAIACADQAAFgAAAIlQTkcNChoKAAAADUlIRFIAAABAAAAAQAgGAAAAqmlx3gAADUdJ
